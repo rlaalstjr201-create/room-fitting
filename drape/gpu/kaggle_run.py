@@ -3,13 +3,13 @@ T4 with a time limit, the jobs one after another after one setup, the output dow
 (fetch_result.py), as from Colab.
 
 The week's hours are shared out by gpu_budget.py: jobs that do not fit what is left of today's share are not started
-and go to Colab (exit 3). Every run is logged there, from the push until it ends, whatever its end.
+and go to Modal (exit 3; modal_run.py), then to Colab. Every run is logged there, from the push until it ends, whatever its end.
 
 python drape/gpu/kaggle_run.py <name>:<fabric> [<name>:<fabric> ...] [minutes, else by the number of garments: limit()]
   Send jobs together: the machine's start and the setup (about 1.5 min) are paid once.
   exit 0   each job's line ends with the path of <name>_worn.npz, for product_build.py --result
   exit 1   a run failed or its result is refused: what was said, and the log's last lines
-  exit 3   not started: today's Kaggle share does not hold them, run them on Colab
+  exit 3   not started: today's Kaggle share does not hold them, run them with modal_run.py
 The token is read from ~/.config/bodyscan/keys.env (KAGGLE_API_TOKEN) and never printed.
 """
 import json
@@ -149,7 +149,7 @@ def main(jobs, minutes=None):
     need = START + len(jobs) * PER_JOB
     if gpu_budget.where(time.time(), log["runs"], log["week_hours"], log["reset"], need) != "kaggle":
         left = gpu_budget.share(time.time(), log["runs"], log["week_hours"], log["reset"])[2]
-        print(f"today's Kaggle share does not hold {need:.2f} h ({left:.2f} h left): run them on Colab")
+        print(f"today's Kaggle share does not hold {need:.2f} h ({left:.2f} h left): run them with drape/gpu/modal_run.py, on Colab if that refuses too")
         return 3
     owner = user()
     data = upload(owner, [n for n, _ in jobs])

@@ -1,7 +1,7 @@
 """From a product page to a garment in the 3D viewer, in three stages (user, 2026-12-14):
 
     1 make      python drape/product_build.py products/m<id> <size> [--body runs/model160a_s]
-    2 compute   on the free GPU: the file and the line to run there are printed by stage 1 (Colab first, Kaggle when Colab's hours are used up)
+    2 compute   on the free GPU: the file and the line to run there are printed by stage 1 (Kaggle, then Modal, then Colab, each within its share of the day)
     3 judge     python drape/product_build.py products/m<id> <size> --result <result.npz>
 
 Each half ends in one line, ANSWER: "broken at <pattern|upload|cloth|texture>" with what failed and the command that makes that
@@ -448,8 +448,12 @@ def main():
     rep.save(status_now="waiting for the GPU" if rep.r["status"] == "ok" else None, chart=str(chart), label=label, fabric=FABRIC[kind], kind=kind, body=B, mesh=file_hash(mesh))
     if up:
         run = f"cd /content/j && bash host.sh setup && bash host.sh garment {name} {FABRIC[kind]}"
-        print(f"next, on the free GPU, {up.relative_to(ROOT).as_posix()}:\n  Colab first (file to /content): !rm -rf /content/j && unzip -qo /content/{name}.zip -d /content/j && {run}"
-              f"\n  Kaggle if Colab has no hours left (file as a private dataset): !rm -rf /content/j && mkdir -p /content && cp -r /kaggle/input/datasets/*/{name} /content/j && {run}\nthen python drape/gpu/fetch_result.py {name}: exit 0 and the path for --result, or 1 and what is wrong")
+        zipped = up.relative_to(ROOT).as_posix()
+        print(f"next, on the free GPU, {zipped}:\n  Kaggle: python drape/gpu/kaggle_run.py {name}:{FABRIC[kind]}"
+              f"\n  Modal if that ends in exit 3: python drape/gpu/modal_run.py {zipped} 20 <folder> -- 'mkdir -p /kaggle/working; bash host.sh setup && "
+              f"bash host.sh garment {name} {FABRIC[kind]} && cp /kaggle/working/{name}_worn* /content/out/'"
+              f"\n  Colab if that ends in exit 3 too (file to /content): !rm -rf /content/j && unzip -qo /content/{name}.zip -d /content/j && {run}"
+              f"\n    then python drape/gpu/fetch_result.py {name}: exit 0 and the path for --result, or 1 and what is wrong")
 
 
 def sleeves(C, front, back, cuff_w, rep):

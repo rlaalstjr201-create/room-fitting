@@ -2,7 +2,8 @@
 
 Hours not used on a day roll forward and are spread over the days left (user, 2026-12-19): today's share is what was left
 when the day began, divided by the days left counting today. Hours used today do not shrink today's share; the last day
-before the reset may use all that is left. A job that does not fit today's share goes to Colab instead.
+before the reset may use all that is left. A job that does not fit today's share goes to Modal
+instead (modal_run.py, which has a share of its own), and to Colab when that is used up too (user, 2026-12-23).
 A share can grow past what one day holds (one machine at a time) when most of the week stood idle: then hours are left
 over however they are spent; in a third of random weeks with a day in three idle, the last day's share was above 20 h.
 
@@ -46,8 +47,8 @@ def share(now, runs, week_hours, reset):
 
 
 def where(now, runs, week_hours, reset, job_hours=0.25, margin=0.1):
-    """'kaggle' when the job fits what is left of today's share, else 'colab'"""
-    return "kaggle" if share(now, runs, week_hours, reset)[2] >= job_hours + margin else "colab"
+    """'kaggle' when the job fits what is left of today's share, else 'modal'"""
+    return "kaggle" if share(now, runs, week_hours, reset)[2] >= job_hours + margin else "modal"
 
 
 def load(path=LOG):

@@ -5,7 +5,7 @@ or raising as a failed upload does). Old results from earlier runs lie in the re
       old one)
   (2) property: the exit is 0 only when every garment ended stage 3 ok with exit 0
   (3) property: one GPU run for all the garments that passed stage 1, none when no garment did
-  (4) property: each garment's line says what happened: stopped at stage 1, ready for Colab, the GPU run failed, result
+  (4) property: each garment's line says what happened: stopped at stage 1, ready for Modal, the GPU run failed, result
       not accepted, or stage 3's status; one product given twice is refused before anything runs
 Planted faults that must fail: FAULT=label (Colab garments called not accepted), FAULT=stale (any result in the folder
 taken, however old), FAULT=each (a GPU run per garment). Run: python drape/test_make_garment.py <seed>"""
@@ -16,7 +16,7 @@ import make_garment as mg
 
 FAULT = os.environ.get("FAULT", "")
 if FAULT == "label":
-    src = open(mg.__file__, encoding="utf-8").read().replace('"ready for Colab', '"the GPU result was not accepted')
+    src = open(mg.__file__, encoding="utf-8").read().replace('"ready for Modal', '"the GPU result was not accepted')
     exec(compile(src, mg.__file__, "exec"), mg.__dict__)
 
 
@@ -25,7 +25,7 @@ def outcome(fate, run):
     if fate == "stop":
         return "stopped after stage 1"
     if run != "ok":
-        return {"short": "ready for Colab", "raise": "the GPU run failed"}[run]
+        return {"short": "ready for Modal", "raise": "the GPU run failed"}[run]
     return "the GPU result was not accepted" if fate == "lost" else "stage 3: " + {"ok": "ok", "bad3": "review", "exit3": "ok (exit 1)"}[fate]
 
 
