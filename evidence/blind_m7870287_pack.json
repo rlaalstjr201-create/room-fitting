@@ -1,19 +1,18 @@
 {
- "garment": "84d617fa34322363",
- "page": "8db55942fa9f3d9e",
+ "garment": "dc5df0323cb987ac",
+ "page": "453003c9e051157b",
  "worn": "c8f034278f4f2908",
- "id": "121019ed",
+ "id": "669539ee",
  "judges": [
-  "66be04",
-  "aac6b7"
+  "26af1e",
+  "a7943c"
  ],
  "models": [
   "opus",
   "sonnet"
  ],
- "pictures": "0fe8716aac9fbc2a",
+ "pictures": "808042f979867439",
  "refused": [
-  "66be04",
-  "aac6b7"
+  "26af1e"
  ]
 }
