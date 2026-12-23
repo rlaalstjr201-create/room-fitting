@@ -1,7 +1,7 @@
 """The last movement of putting a garment on made otherwise: the arms reach forwards and hang again, instead of being lifted sideways.
 Only the body moves; nothing pushes the cloth. Question (2026-12-23): does the back's cloth then fold over at the armpits, as in the worn photo?
   python drape/exp/reach.py <run> <job.npz> <out.npz> <deg forwards> [deg the collarbones go along] [share of the way up, apart]      on this PC: the poses
-  python reach.py wear <job.npz> <fabric> <worn.npz> <out.npz> <poses.npz>                                on the GPU host, instead of ppf_crumple.py"""
+  python reach.py wear <job.npz> <fabric> <worn.npz> <out.npz> <poses.npz> [friction]                                on the GPU host, instead of ppf_crumple.py"""
 import json
 import os
 import shutil
@@ -43,8 +43,11 @@ def poses(run, job, out, deg, along="0", apart="0"):
     np.savez_compressed(out, A=A.astype(np.float32), BF=BF)
 
 
-def wear(job, fabric, worn, out, file):
+def wear(job, fabric, worn, out, file, friction="0.4"):
+    import ppf_cloth as P
     import ppf_crumple as C
+    own = P.params
+    P.params = lambda fab: own(fab, friction=float(friction))      # 0.4 is the default there, not measured
     name = os.path.splitext(os.path.basename(out))[0] + "_reach.npz"
     shutil.copy(worn, name)
     A, up = np.load(file)["A"].astype(float), C.lifts
@@ -56,4 +59,4 @@ def wear(job, fabric, worn, out, file):
 
 
 if __name__ == "__main__":
-    wear(*sys.argv[2:7]) if sys.argv[1] == "wear" else poses(*sys.argv[1:7])
+    wear(*sys.argv[2:8]) if sys.argv[1] == "wear" else poses(*sys.argv[1:7])
