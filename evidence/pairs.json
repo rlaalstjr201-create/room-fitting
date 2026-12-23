@@ -1657,5 +1657,57 @@
    "6": "right",
    "why": "1: the shirt is almost identical in both, but on the left the arms hang in a more natural standing pose and there are slightly more soft creases low on the body, while on the right the arms are held out like a mannequin; the left's sleeves still flare stiffly away from the arms. 2: the left shows a few more soft diagonal folds on the lower side panel, while the right's side is flatter and smoother; the difference is small. 3: the print and drape are practically the same, but the right's arms hang naturally beside the shirt while the left's are spread out stiffly; the right's sleeves still stand out wide and stiff. 4: the right has faint soft folds and shading on the side below the sleeve, while the left's side is smoother and more plastic; the difference is small. 5: the right's arms hang closer to the body, so it looks more like a person standing, while the left's arms are splayed; collar, print and shoulder are the same, and both have a lumpy far shoulder edge. 6: the right's arm falls more naturally out of the sleeve, while the left's arms angle outward; the cloth is nearly the same, and both are too smooth, with a bumpy far shoulder outline."
   }
+ },
+ {
+  "set": "883174160c",
+  "when": "2026-12-23 22:49",
+  "name": "m7870287",
+  "won": 0,
+  "lost": 5,
+  "same": 1,
+  "new": [
+   "right",
+   "right",
+   "right",
+   "left",
+   "left",
+   "left"
+  ],
+  "answer": {
+   "set": "883174160c",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "same",
+   "6": "right",
+   "why": "1: left has a smooth, round neckline like the real shirt, while the right neckline is flattened and slightly wavy at the front with a corner; 2: left collar lies smoothly against the base of the neck, while the right collar juts forward with a square kink at the front; 3: left back print lies flatter and its lower right part is fully visible, while on the right the print's lower right edge bends away and cuts into the hand and text box; 4: right collar runs smoothly into the chest, while the left collar has a notch and small dark gap at the front; 5: the two are nearly identical in collar, shoulder, print and folds, so I cannot tell them apart; 6: right back drapes more smoothly and shows more of the print's left side, while the left has a sharp pinched dent behind the armpit and a fold that hides the print's left edge."
+  }
+ },
+ {
+  "set": "90b87a8d1b",
+  "when": "2026-12-23 23:02",
+  "name": "m6120599",
+  "won": 0,
+  "lost": 6,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "90b87a8d1b",
+   "1": "left",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "left",
+   "why": "1: left shows the whole print, with all eight dots visible as on the real shirt, and soft irregular folds, while right has a fold by the armhole that swallows the outer dots and pinches the side. 2: right has softer, irregular creases on the back and side like worn cotton, while left has long, straight, ridge-like vertical folds that look stiff, though right hides a little more of the 'o'. 3: right has broken, varied small wrinkles and gentler folds like real jersey, while left has strong, regular vertical tubes like a curtain; right's lower creases are slightly crumpled. 4: left has more natural small creases on the back and side and a fuller hang, while right is smoother and flatter, though left has some slightly blotchy ripples on the chest near the sleeve. 5: right keeps the two rows of dots straight and evenly spaced as on the real shirt with a calm chest, while left bends the ends of the dot rows upward over a fold near the armhole. 6: left has a smooth upper back with soft irregular creases below, while right has stiff parallel vertical folds and a pinched, bunched underarm; the difference is small."
+  }
  }
 ]
