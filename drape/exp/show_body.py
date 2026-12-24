@@ -22,8 +22,7 @@ T, ELBOW = body.hanging()      # as far down as pose_set.py let them hang
 
 
 def posed(extra):
-    turns = {b: (0, T * a, 0) for b, a in pose_set.SHARE.items()} | {"lowerarm01": ELBOW, "clavicle": (0, T * pose_set.SHARE["clavicle"], body.roll)}
-    return body.turned(turns | extra)
+    return body.turned(body.turns(T, ELBOW) | extra)
 
 
 at = lambda X, b: X[B.index(b + ".L")]

@@ -1,90 +1,45 @@
 {
- "code": "2ecc40ef0d96db91",
+ "code": "800ed43e24a603df",
  "reviewers": [
   "a7044aa9acb94a78a",
   "af2b9a17b4df32dbd"
  ],
  "findings": [
   {
-   "title": "Two modal_run programs started together were both let in, past the day's share and the month's money",
-   "proved_by": "ga2.py (a), v62.py: 4 started for 36.58 dollars",
+   "title": "show_body.py built the arms' turns itself and drew them 35 mm off",
+   "proved_by": "A: drape/out_exp/rv, the drawn skin against Poser's; now taken from Poser.turns(), exit 0 on a copy of model182n",
    "fixed": true
   },
   {
-   "title": "Runs of the same zip in the same second overwrote each other in the log",
-   "proved_by": "ga1.py race: 4 started, 1 logged",
+   "title": "the test did not see a hand bent 30 deg at the wrist",
+   "proved_by": "A: WRIST z 30 planted, every check passed; now caught by like_photo",
    "fixed": true
   },
   {
-   "title": "Modal's figure left out the running day",
-   "proved_by": "ga2.py (b)(d); modal billing report said nothing when 1.74 were used",
+   "title": "on heavy men the elbow folded sharper than the test's own limit",
+   "proved_by": "B: drape/out_exp/rv/v75.py, man 165/105 63 deg (limit 55); now 42 (v80.py)",
    "fixed": true
   },
   {
-   "title": "Time beyond the limit was cut off in the log",
-   "proved_by": "v61.py line B",
+   "title": "the test did not see the upper arms swung back in the other poses",
+   "proved_by": "B: v73.py, 'hung * BACK' -> 'BACK' passed; now caught",
    "fixed": true
   },
   {
-   "title": "Two programs writing the log at once broke, and a paid result was lost",
-   "proved_by": "v62.py PermissionError",
+   "title": "on broad bodies the hands stood out much further",
+   "proved_by": "B: v74.py, woman 160/84 15 -> 39 deg; now 18 (v80.py)",
    "fixed": true
   },
   {
-   "title": "Money Modal knew of and we did not was taken off every day anew",
-   "proved_by": "v61.py line D",
+   "title": "the test did not see the last elbow taken instead of the least folded",
+   "proved_by": "A: rv/hb2.py, hb3.py; now caught on a woman of 165/55",
    "fixed": true
   },
   {
-   "title": "A mistyped zip path was charged; Modal's own reason was lost",
-   "proved_by": "v61.py lines C, E; ga2.py (c)",
-   "fixed": true
-  },
-  {
-   "title": "A result was lost when the console could not show the output",
-   "proved_by": "ga1.py print, cp949",
-   "fixed": true
-  },
-  {
-   "title": "A refusal for money at app.run() ended in a traceback",
-   "proved_by": "gb1.py, v63.py line 1",
-   "fixed": true
-  },
-  {
-   "title": "The bare word limit counted as money",
-   "proved_by": "gb1.py, v63.py line 2",
-   "fixed": true
-  },
-  {
-   "title": "The log was read without the lock",
-   "proved_by": "gb1.py: 247 of 544 writes failed; v63.py line 7",
-   "fixed": true
-  },
-  {
-   "title": "Last month's figure was written into the new month",
-   "proved_by": "v63.py line 6",
-   "fixed": true
-  },
-  {
-   "title": "The output folder was not checked before paying",
-   "proved_by": "gb1.py",
-   "fixed": true
-  },
-  {
-   "title": "The race test failed on a slow PC with sound code",
-   "proved_by": "v64.py",
-   "fixed": true
-  },
-  {
-   "title": "A torn or blocked result was lost",
-   "proved_by": "v63.py line 5, v65.py c and d, gc1.py",
-   "fixed": true
-  },
-  {
-   "title": "A lost line was charged only until it broke",
-   "proved_by": "v65.py line a",
+   "title": "the test did not look at the hands with the arms out",
+   "proved_by": "B: v82.py, v84.py, 't * np.array(WRIST)' passed; now caught",
    "fixed": true
   }
  ],
- "when": "2026-12-23 23:44"
+ "when": "2026-12-24 16:59"
 }

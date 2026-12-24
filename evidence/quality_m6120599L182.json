@@ -1,0 +1,102 @@
+{
+ "pass": false,
+ "checks": {
+  "stretch": {
+   "value": 7.7,
+   "limit": 10.0,
+   "where": "(-0.16, +0.04, 1.53) right_btorso 11 %"
+  },
+  "shear": {
+   "value": 1.7,
+   "limit": 5.0,
+   "where": "below the limit the cloth behaves like paper: flat facets"
+  },
+  "turned_up": {
+   "value": 0.0,
+   "limit": 5.0,
+   "where": ""
+  },
+  "crossing": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "seam_open": {
+   "value": 0.0,
+   "limit": 0.1,
+   "where": "(+0.01, +0.11, 0.86) left_btorso"
+  },
+  "off_body": {
+   "value": 7.8,
+   "limit": 15.0,
+   "where": "(+0.09, +0.15, 1.10) left_btorso"
+  },
+  "in_body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "crease": {
+   "value": 0.05,
+   "limit": 0.5,
+   "where": "(+0.14, +0.05, 1.30) left_btorso 162 deg"
+  },
+  "seam_fold": {
+   "value": 21.4,
+   "limit": 40.0,
+   "where": "(+0.14, +0.05, 1.30) left_btorso 162 deg"
+  },
+  "spike": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "notch": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  },
+  "tex_stretch": {
+   "value": 0.0,
+   "limit": 3.0,
+   "where": ""
+  },
+  "tex_shade": {
+   "value": 0.8,
+   "limit": 6.0,
+   "where": "(-0.23, +0.03, 1.46) right_btorso 7"
+  },
+  "tex_stain": {
+   "value": 0.1,
+   "limit": 1.0,
+   "where": "(+0.18, +0.03, 1.52) left_btorso 5"
+  },
+  "size": {
+   "value": 0.0,
+   "limit": 1.0,
+   "where": "총장: 73.0 cut, 73.0 on the chart"
+  },
+  "fabric": {
+   "value": 0,
+   "limit": 0,
+   "where": "SED-1044"
+  },
+  "body": {
+   "value": 0,
+   "limit": 0,
+   "where": ""
+  }
+ },
+ "garment": "2b90185c7b75e959",
+ "code": "13e4128e607d43be",
+ "body": "runs/model182y_s_down/fitted.npz",
+ "when": "2026-12-24 15:36",
+ "prints": {
+  "pass": false,
+  "sides": {
+   "front": "the photo's body is 45.5 cm wide at its length's scale, the chart's chest 59.0: scales 5 % apart; the garment has 1 print(s) here that cannot be checked",
+   "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it"
+  },
+  "inputs": "58b75ab7ff018272"
+ }
+}

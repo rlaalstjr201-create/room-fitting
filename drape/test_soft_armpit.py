@@ -25,7 +25,8 @@ FAULTS = (("ROOM = 0.010", "ROOM = 0.004"), ("-N * miss", "N * miss"), ("AT = (0
           ("(beside < 0.007)", "(beside < 0.0002)"), ("(ROOM - facing(V, N, arm, on)) / 2", "(ROOM - facing(V, N, arm, on)) / 9"),
           ("pairs = pairs[a_arm[pairs[:, 0]] != a_arm[pairs[:, 1]]]", "pass"))
 BROAD = dict(gender=0.0, muscle=0.2, weight=0.9, height=0.45)
-CREASED = dict(gender=0.0, muscle=0.3, weight=0.8272, height=0.3959)      # model_body.py 170 80 man: held by TILT alone, two edges fold to 63 deg
+# held by TILT alone two edges of his fold to 73 deg. With height=0.3959 (model_body.py 170 80 man) they did until the arms went back, 2026-12-24
+CREASED = dict(gender=0.0, muscle=0.3, weight=0.8272, height=0.45)
 SLIM = dict(gender=0.0, muscle=0.3, weight=0.3, height=0.5)
 BREASTS = dict(gender=1.0, muscle=0.4, weight=0.1, height=0.5, cupsize=1.0, firmness=0.0)
 
@@ -54,7 +55,7 @@ def bodies(seed):
         p = poser(d, BROAD, r)
         t, elbow = p.hanging()
         got = [("hanging", *smooth(p, p.posed(t, elbow))), ("lower", *smooth(p, p.posed(t + 0.15, elbow)))]
-        for name, shape in (("slim", SLIM), ("170 cm 80 kg", CREASED)):
+        for name, shape in (("slim", SLIM), ("creased", CREASED)):
             p = poser(d, shape, r)
             got.append((name, *smooth(p, p.posed(*p.hanging()))))
         p = poser(d, BREASTS, r)

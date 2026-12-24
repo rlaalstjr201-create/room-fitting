@@ -1709,5 +1709,57 @@
    "6": "left",
    "why": "1: left shows the whole print, with all eight dots visible as on the real shirt, and soft irregular folds, while right has a fold by the armhole that swallows the outer dots and pinches the side. 2: right has softer, irregular creases on the back and side like worn cotton, while left has long, straight, ridge-like vertical folds that look stiff, though right hides a little more of the 'o'. 3: right has broken, varied small wrinkles and gentler folds like real jersey, while left has strong, regular vertical tubes like a curtain; right's lower creases are slightly crumpled. 4: left has more natural small creases on the back and side and a fuller hang, while right is smoother and flatter, though left has some slightly blotchy ripples on the chest near the sleeve. 5: right keeps the two rows of dots straight and evenly spaced as on the real shirt with a calm chest, while left bends the ends of the dot rows upward over a fold near the armhole. 6: left has a smooth upper back with soft irregular creases below, while right has stiff parallel vertical folds and a pinched, bunched underarm; the difference is small."
   }
+ },
+ {
+  "set": "ad032e1a06",
+  "when": "2026-12-24 02:57",
+  "name": "m6120599k",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "right",
+   "right",
+   "left",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "ad032e1a06",
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "left",
+   "5": "right",
+   "6": "right",
+   "why": "1: right hangs clear of the arms with a clean, level hem and visible side depth, while in the left the hands press against the hem corners and the lower sides look pinched and darkly shaded (the left does keep the dot print clear of the sleeve better). 2: right has soft, even folds behind the arm and a natural straight fall, while the left has a large hard diagonal dark fold from armpit to hem that looks like stiff sheet. 3: right has softer, more irregular shallow folds and a calmer back, while the left has stronger tube-like vertical bands and small crumpled dents at the lower left; the difference is small. 4: left has gentle drape and a relaxed sleeve with the arm hanging naturally, while the right shows a sharper fold and a hard side-seam line by the forearm and a more flared sleeve hem; the difference is small. 5: right has a believable soft fold at the armhole and the body passes cleanly behind the sleeve, while the left has a jagged, pinched bit of cloth at the underarm and the lettering is cut by a sharp fold. 6: right shows a deeper natural armhole fold with the side of the body visible under the sleeve, while the left has the sleeve stuck flat against the body and a hard crease down the left back; the difference is small."
+  }
+ },
+ {
+  "set": "a781cdccc8",
+  "when": "2026-12-24 15:07",
+  "name": "m6120599y",
+  "won": 4,
+  "lost": 2,
+  "same": 0,
+  "new": [
+   "left",
+   "right",
+   "right",
+   "left",
+   "right",
+   "left"
+  ],
+  "answer": {
+   "set": "a781cdccc8",
+   "1": "right",
+   "2": "right",
+   "3": "right",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "why": "1: Right has clearer soft vertical folds falling from the chest and a body that hangs free of the arms with natural side shading, while left is flatter and its sides are pressed against the arms; the difference is small. 2: Right hangs straight with an even hem and calm shading behind the arm, while left has a large hard-edged diagonal dark patch behind the arm that looks artificial, though right shows a small ragged bit at the front of the sleeve hem. 3: Right has softer, more irregular folds and sides that hang free of the arms, while left has straighter tube-like folds and sides stuck to the arms; the difference is slight. 4: Right has a clean continuous front edge and hem with a visible side seam, while left has a step at the front hem where a second layer sticks out and blurry streaked shading at the waist, though right's print is a little broken at the dot of the i. 5: Right keeps the letter print readable and continuous over a gentle fold, while left has a sharp fold at the side that swallows part of the letters; right's shoulder point is slightly more bumpy. 6: Left has a smoother rounded shoulder line and cleaner long back folds, while right has an angular bump at the shoulder point and a deeper pinched hollow behind the armhole; the difference is small."
+  }
  }
 ]

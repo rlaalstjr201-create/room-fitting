@@ -26,9 +26,15 @@ POSES = ((-0.8, "_am30"), (0.0, ""), (1.0, "_down"))
 # 5.6 at 12; 1.6 on the shop's photos of one man (front and back). -12, read off the shoulder's width in one front photo, lost to -6 by 1 to 5
 # (2026-12-23). On one body the difference moved by 0.5 with a slightly other sleeve: the hem alone says some 3 to 10 deg forwards
 ROLL = -6.0
+# deg, the upper arms swung back, hanging. Read with FOREARM off an oblique photo of the same man, turned 51 deg by the
+# print's dots (exp/arms_from_side.py, 2026-12-24): at 0 his arm lay 1.7 cm further back than ours at the shirt sleeve's end, 6 at the wrist; now 0.4 on average
+BACK = 5.0
+# deg, the left hand's turn at the wrist: it leans some 13 outwards, off the hips, the palm to the thigh as it was. Without it hand and
+# thumb lay in the hips and held the arms 2 cm too far out
+WRIST = (0.0, -13.0, 8.0)
 # deg off straight down with the arms hanging, outwards and forwards. Bent 15 deg about the axis that opens the elbow quickest, the forearms went 4 outwards
-# (his outline narrows below the elbow; 4 to 5 cm too wide at the wrists). Forwards a front photo does not tell: 17 before, 22 keeps the hands off the hips
-FOREARM = (1.0, 22.0)
+# (his outline narrows below the elbow; 4 to 5 cm too wide at the wrists). 22 forwards, a guess, before BACK.
+FOREARM = (1.5, 14.0)
 FOLD = 45.0      # deg between neighbouring triangles at the elbow: as sharp as on bodies whose arms hang all the way (35 to 44)
 ROOM = 0.008      # m between a hanging arm and the body, for the cloth
 UNDER = 0.03      # of the height: so far under the armpit, where arm and side join, the cloth of sleeve and side needs that room
@@ -56,22 +62,30 @@ class Poser:
             o = self.model(pose_parameters=M, phenotype_kwargs=self.ph, local_changes_kwargs=self.lc)
         return o["vertices"][0].numpy().astype(float), o["bone_poses"][0].numpy()[:, :3, 3].astype(float)
 
-    def arms(self, t, elbow=(0, 0, 0)):
+    def turns(self, t, elbow=(0, 0, 0)):
+        """every bone's turn with the arms t of the way down"""
         turns = {b: (0, t * a, 0) for b, a in SHARE.items()} | {"lowerarm01": elbow}
         turns["clavicle"] = (0, t * SHARE["clavicle"], self.roll)
-        return self.turned(turns)
+        hung = max(t, 0.0)      # what the hanging arm needs, as far as it hangs: a heavy man's stops early, his hands stood 38 deg out
+        turns["wrist"] = hung * np.array(WRIST)
+        turns["upperarm01"] = (hung * BACK, t * SHARE["upperarm01"], 0)
+        return turns
+
+    def arms(self, t, elbow=(0, 0, 0)):
+        return self.turned(self.turns(t, elbow))
 
     def forearm(self, at, s="L"):
         """deg off straight down, outwards and forwards"""
         x, y, z = at[self.bones.index(f"wrist.{s}")] - at[self.bones.index(f"lowerarm01.{s}")]
         return np.degrees([np.arctan2(x if s == "L" else -x, -z), np.arctan2(-y, -z)])
 
-    def elbow(self, t):
-        """the elbow's turn that brings the forearm to FOREARM with the arms t of the way down"""
-        e = np.zeros(3)
+    def elbow(self, t, stop=None):
+        """the elbow's turn that brings the forearm to FOREARM with the arms t of the way down; where they stop higher, at `stop`,
+        the upper arm has gone back less and the forearm stays forwards by as much: the elbow keeps its bend"""
+        e, to = np.zeros(3), np.add(FOREARM, (0, BACK * (1 - max(t if stop is None else stop, 0.0))))
         for _ in range(12):
             now = self.forearm(self.arms(t, e)[1])
-            off = FOREARM - now
+            off = to - now
             if abs(off).max() < 0.05:
                 return e
             by = np.stack([self.forearm(self.arms(t, e + d)[1]) - now for d in np.eye(3) * 2], 1) / 2
@@ -149,10 +163,13 @@ class Poser:
     def aimed(self, t):
         """the elbow aimed with the arms t of the way down, or as little lower as keeps its skin from folding. Aimed where a heavy man's arms
         stop, at 0.2 to 0.4, it lay flat on itself, and its folds were taken for the trunk: he was refused (code review, 2026-12-23)"""
-        most = max(FOLD, self.fold(t, self.elbow(1.0)))
+        folds = []
         for aim in np.r_[np.arange(t, 1.0, 0.1), 1.0]:
-            if self.fold(t, elbow := self.elbow(aim)) <= most:
-                return elbow
+            elbow = self.elbow(aim, t)
+            folds.append((self.fold(t, elbow), aim, elbow))
+            if folds[-1][0] <= FOLD:
+                break
+        return min(folds, key=lambda f: f[:2])[2]
 
     def hanging(self):
         """(how far down the arms hang, the elbow's turn). The forearm is aimed where the arms stop: aimed at arms all the way down, those of a man of 78 kg

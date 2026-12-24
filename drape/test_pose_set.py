@@ -1,13 +1,16 @@
 """pose_set.py: python drape/test_pose_set.py [seed]     a body of random shape, a random roll, through main() and its files:
 (1) arms out, half way, hanging, in that order: the upper arm's angle to straight down over 55, 25 to 55, under 10 deg (under 25 on a
     broad body, or one whose arms stop at the hips or 8 to 11 mm from the side); the elbow as bent
-    in all three (4), and the forearm 1 deg outwards and 22 forwards of straight down in the hanging one, wherever its arm stopped (3 by the skin, 1 by the joints),
+    in all three (4), and the forearm 1.5 deg outwards and 14 forwards of straight down in the hanging one,
+    wherever its arm stopped (3 by the skin, 1 by the joints),
     by the least turn there is; no bone of the arm longer or shorter (2 mm);
 (2) feet on 0, trunk over the middle, points, triangles and parts in the order they were, as much a mirror of itself (2 mm);
 (3) legs and head as they were (3 mm: the skin of the neck follows the collarbone by 1, more with the roll: 12 at the neck);
 (4) the shoulder's line goes down with the arm, 10 deg or more from arms out to hanging, 6 where they stop early (one joint alone: it stays up like a ball);
 (5) no hand, forearm or upper arm, up to 0.03 of the height under the armpit, in the body or within 7 mm of its surface, on a body whose hips are in the way too; the roll turns the shoulders forwards by what was asked (2 deg);
 (7) the man of the shop photo SHARE and FOREARM were read off: his arms' outer width, elbow to hand, within 0.9 cm on average;
+    and their middle front to back, 32 to 60 cm under the neck, as in the oblique photo, within 1.2 cm on average (BACK);
+    his hand in line with the forearm (14 deg), the palm to the thigh (15);
 (6) a body that is not what its parameters give is refused and nothing written.
 Each of FAULTS planted in the file's own text must be caught."""
 import contextlib
@@ -26,17 +29,23 @@ from scipy.spatial import cKDTree
 import pose_set
 
 FAULTS = (("dict(clavicle=1, shoulder01=10, upperarm01=20, upperarm02=8)", "dict(clavicle=0, shoulder01=0, upperarm01=39, upperarm02=0)"),
-          ('(-0.8, "_am30"), (0.0, ""), (1.0, "_down")', '(1.0, "_am30"), (0.0, ""), (-0.8, "_down")'), ("FOREARM = (1.0, 22.0)", "FOREARM = (5.0, 17.0)"), ("ROLL = -6.0", "ROLL = 0.0"),
+          ('(-0.8, "_am30"), (0.0, ""), (1.0, "_down")', '(1.0, "_am30"), (0.0, ""), (-0.8, "_down")'),
+          ("FOREARM = (1.5, 14.0)", "FOREARM = (1.0, 22.0)"), ("ROLL = -6.0", "ROLL = 0.0"),
           ("V[:, 2].min()]", "0.5]"), ("t * SHARE[\"clavicle\"], self.roll)", "t * SHARE[\"clavicle\"], 5 * self.roll)"), ("upperarm01=20", "upperarm01=2"), ("upperarm01=20", "upperarm01=18"),
-          ("self.free(t, turn := self.aimed(t), pit)", "self.free(t, turn := elbow, pit)"), ("most = max(FOLD, self.fold(t, self.elbow(1.0)))", "most = 999"), ("np.isin(self.lab, [2, 3]) & (np.linalg", "(np.linalg"), ("np.linalg.pinv(by)", "np.diag([1, 9, 9]) @ np.linalg.pinv(by @ np.diag([1, 9, 9]))"),
+          ("BACK = 5.0", "BACK = 0.0"), ("WRIST = (0.0, -13.0, 8.0)", "WRIST = (0.0, 0.0, 0.0)"), ("0.0, -13.0, 8.0)", "0.0, -13.0, 30.0)"), ("hung * BACK", "-hung * BACK"),
+          ("self.free(t, turn := self.aimed(t), pit)", "self.free(t, turn := elbow, pit)"), ("if folds[-1][0] <= FOLD:", "if True:"),
+          ("return min(folds, key=lambda f: f[:2])[2]", "return folds[-1][2]"), ("hung * np.array(WRIST)", "np.array(WRIST)"), ("hung * np.array(WRIST)", "t * np.array(WRIST)"),
+          ("(hung * BACK", "(BACK"), ("self.elbow(aim, t)", "self.elbow(aim)"), ("np.isin(self.lab, [2, 3]) & (np.linalg", "(np.linalg"), ("np.linalg.pinv(by)", "np.diag([1, 9, 9]) @ np.linalg.pinv(by @ np.diag([1, 9, 9]))"),
           ('p["phenotypes"].get(k, 0.0)', "0.5"), ("V=p.posed(t, elbow), F", "V=p.posed(t, elbow)[::-1 if t else 1], F"), ("[v[0], g * v[1], g * v[2]]", "[v[0], v[1], v[2]]"),
           ("ROOM = 0.008", "ROOM = -0.002"), ("self.beside(V, pit)", "9.0"), ("p = Poser(run, float(roll))", "p = Poser(run)"), ("if off > 0.001:", "if off > 100:"),
           ("lo, hi = 0.0, 1.0", "lo, hi = 0.3, 1.0"), ("left, right, trunk = rings[0], rings[-1], np.concatenate(rings[1:-1])",
            "trunk, left, right = sorted(rings, key=lambda c: -np.ptp(c[:, 0]))[:3]"))
-OTHERS = ("np.isin(self.lab, [2, 3]) & (np.linalg", "most = max(FOLD, self.fold(t, self.elbow(1.0)))", "lo, hi = 0.0, 1.0", "left, right, trunk = rings[0], rings[-1], np.concatenate(rings[1:-1])")      # these show on the bodies of others()
+OTHERS = ("np.isin(self.lab, [2, 3]) & (np.linalg", "if folds[-1][0] <= FOLD:", "return min(folds, key=lambda f: f[:2])[2]", "hung * np.array(WRIST)", "self.elbow(aim, t)", "lo, hi = 0.0, 1.0", "left, right, trunk = rings[0], rings[-1], np.concatenate(rings[1:-1])")      # these show on the bodies of others()
 BROAD = dict(gender=0.0, muscle=0.2, weight=0.9, height=0.45)
 HEAVY = dict(gender=1.0, muscle=0.0, weight=0.9968, height=0.4187)      # model_body.py 160 84 woman
 BIG = dict(gender=0.0, muscle=0.15, weight=0.97687, height=0.38989)      # model_body.py 170 100 man: his trunk lies within 12 cm of his elbows
+STOUT = dict(gender=0.0, muscle=0, weight=0.94070, height=0.33839)      # model_body.py 165 105 man: his arms stop a quarter of the way down
+WOMAN = dict(gender=1.0, muscle=0.3, weight=0.53076, height=0.47619)      # model_body.py 165 55 woman: her elbow folds by 49 deg wherever it is aimed
 BREASTS = dict(gender=1.0, muscle=0.4, weight=0.1, height=0.5, cupsize=1.0, firmness=0.0)
 
 
@@ -118,15 +127,39 @@ def least(q, t):
     return abs(e @ free) < 3
 
 
+def filled(V, F):
+    """the skin filled with points: its own lie so far apart that a level 1.6 cm high missed the arm's outside by up to 7 cm"""
+    w = np.array([(a, b, 6 - a - b) for a in range(7) for b in range(7 - a)]) / 6
+    return np.einsum("kj,fjd->fkd", w, V[F]).reshape(-1, 3)
+
+
+def in_line(at):
+    """deg between the left forearm and the hand"""
+    fore, hand = at["wrist.L"] - at["lowerarm01.L"], at["finger3-1.L"] - at["wrist.L"]
+    return np.degrees(np.arccos(fore @ hand / np.linalg.norm(fore) / np.linalg.norm(hand)))
+
+
 def like_photo(m):
     """m6120599's man, 182 cm, in the shop's front photo, seen as in exp/overlay.py: cm between the outsides of his arms, so many cm under the neck"""
     his = {34: 45.3, 37: 45.9, 40: 46.7, 43: 46.8, 46: 47.3, 49: 47.1, 52: 46.5, 55: 45.8, 58: 45.3, 61: 45.2}
     q = m.Poser("runs/model182n", m.ROLL)
-    V = q.posed(*q.hanging())
+    skin = q.posed(*q.hanging())
+    V = filled(skin, q.F)
     P = np.c_[V[:, 0], V[:, 2] - 1.0] * (4.0 / (4.0 + V[:, 1]))[:, None]
     ours = [np.ptp(P[abs(0.557 - P[:, 1] - cm / 100) < 0.008][:, 0]) * 100 for cm in his]
     off = np.array(ours) - list(his.values())
-    return None if abs(off).mean() < 0.9 else f"the arms' outer width is off the photo's by {off.round(1)} cm"
+    if abs(off).mean() >= 0.9:
+        return f"the arms' outer width is off the photo's by {off.round(1)} cm"
+    back = {32: 3.5, 36: 3.1, 40: 2.6, 44: 2.7, 48: 2.1, 52: 1.4, 56: 0.9, 60: -0.2}      # exp/arms_from_side.py, read off the oblique photo
+    left = filled(skin, q.F[np.isin(q.lab[q.F], [2, 3]).all(1)])
+    left = left[left[:, 0] > 0]
+    off = np.array([sum(f(left[abs(left[:, 2] - 1.555 + cm / 100) < 0.01][:, 1]) for f in (np.min, np.max)) * 50 - y for cm, y in back.items()])
+    if abs(off).mean() >= 1.2:
+        return f"the arms lie off the photo's front to back by {off.round(1)} cm"
+    at = dict(zip(q.bones, q.arms(1.0, q.elbow(1.0))[1]))
+    bent, fist = in_line(at), at["finger2-1.L"] - at["finger5-1.L"]
+    palm = np.degrees(np.arctan2(fist[0], -fist[1]))      # 0: the knuckles in a line forwards, the palm to the thigh
+    return None if bent < 14 and abs(palm) < 15 else f"the hand is bent by {bent:.0f} deg, the palm {palm:.0f} off the thigh"
 
 
 def bend(j, s):
@@ -175,7 +208,8 @@ def look(p, at0, d, roll, broad):
             bent.append(bend(j, s))
             if np.ptp(bent) > 4:
                 return f"{tail}: elbow bent {bent[-1]:.0f} deg, {bent[0]:.0f} with the arms out"
-            if tail == "_down" and max(abs(hangs(j["lowerarm01" + s], j["wrist" + s]) - [1, 22])) > 3:
+            x, y = hangs(j["lowerarm01" + s], j["wrist" + s])
+            if tail == "_down" and (abs(x - 1.5) > 3 or not 11 < y < 22):      # 14 where the arm hangs all the way, up to 19 where it stops early
                 return f"forearm {s} hangs {hangs(j['lowerarm01' + s], j['wrist' + s]).round(1)} deg off straight down"
         falls.append(slope(V, F, *(at0[p.bones.index("upperarm01.L")][0] - [0.04, 0.0])))
         if (n := gap(V, F, lab, p.pit() - 0.03)) < 7:
@@ -203,11 +237,19 @@ def tried(ps, seed, broad=False):
                 return f"{turn}: the elbow turns further than it need"
             for s in "LR":
                 a, b, c = (joint(at, f"{n}.{s}") for n in ("upperarm01", "lowerarm01", "wrist"))
-                if max(abs(hangs(b, c) - [1, 22])) > 1:
+                if max(abs(hangs(b, c) - [1.5, 14 + 5 * (1 - turn)])) > 1:
                     return f"{turn}: forearm {s} hangs {hangs(b, c).round(1)} deg off straight down"
                 a0, b0, c0 = (joint(at0, f"{n}.{s}") for n in ("upperarm01", "lowerarm01", "wrist"))
                 if max(abs(np.linalg.norm(b - a) - np.linalg.norm(b0 - a0)), abs(np.linalg.norm(c - b) - np.linalg.norm(c0 - b0))) > 0.002:
                     return "a bone changed its length"
+        for turn in (-0.8, 0.0):      # arms out and half way: not swung back
+            still = q.turns(turn) | {"upperarm01": (0, turn * 20, 0)}
+            ways = [joint(X, "lowerarm01.L") - joint(X, "upperarm01.L") for X in (q.arms(turn)[1], q.turned(still)[1])]
+            if (swung := 1000 * abs(ways[0][1] - ways[1][1])) > 3:
+                return f"{turn}: the upper arm is swung {swung:.0f} mm back or forwards"
+            hands = [joint(X, "finger3-1.L") - joint(X, "wrist.L") for X in (q.arms(turn)[1], q.turned(still | {"wrist": (0, 0, 0)})[1])]
+            if (bent := 1000 * np.linalg.norm(hands[0] - hands[1])) > 3:
+                return f"{turn}: the hand is turned by {bent:.0f} mm at the wrist"
         a, b = (joint(at0, f"{n}.L") for n in ("clavicle", "upperarm01"))
         c, e = (joint(q.arms(0.0)[1], f"{n}.L") for n in ("clavicle", "upperarm01"))
         x = np.degrees(np.arctan2(*(e - c)[1::-1]) - np.arctan2(*(b - a)[1::-1]))
@@ -225,22 +267,30 @@ def tried(ps, seed, broad=False):
 
 
 def others(m):
-    """two bodies model_body.py's own never are, or only at the edge: a heavy one has a hanging pose with room beside the trunk, a thin one with large soft breasts hangs its arms nearly all the way"""
+    """bodies model_body.py's own never are, or only at the edge: a heavy one has a hanging pose with room beside the trunk, a thin one with large soft breasts hangs its arms nearly all the way"""
     with tempfile.TemporaryDirectory() as t:
-        for name, more in (("heavy", HEAVY), ("big", BIG), ("breasts", BREASTS)):
+        for name, more in (("heavy", HEAVY), ("big", BIG), ("stout", STOUT), ("woman", WOMAN), ("breasts", BREASTS)):
             person(m, np.random.default_rng(0), f"{t}/{name}", **more)
-            p = m.Poser(f"{t}/{name}", m.ROLL if name == "big" else 0.0)
+            p = m.Poser(f"{t}/{name}", m.ROLL if name in ("big", "stout", "woman") else 0.0)
             try:
                 x, elbow = p.hanging()
             except SystemExit as e:
                 return f"{name}: refused, {e}"
             V = p.posed(x, elbow)
-            if (d := gap(V, p.F, p.lab, 0.62)) < 7 or not (0.05 < x < 0.5 if name != "breasts" else x * sum(m.SHARE.values()) > 33.3):
+            low = {"woman": 0.5 < x < 0.9, "breasts": x * sum(m.SHARE.values()) > 33.3}.get(name, 0.05 < x < 0.5)
+            if (d := gap(V, p.F, p.lab, 0.62)) < 7 or not low:
                 return f"{name}: {x:.2f} of the way down, {d:.1f} mm beside the hips"
+            at = dict(zip(p.bones, p.arms(x, elbow)[1]))
+            if name != "breasts" and (lean := in_line(at)) > 8:
+                return f"{name}: the hand is bent by {lean:.0f} deg where the arm stops early"
+            if name == "woman" and (out := p.forearm(p.arms(x, elbow)[1])[0]) > 5:
+                return f"woman: the forearm stands {out:.0f} deg out, no elbow is under FOLD and not the least folded one was taken"
             skin = trimesh.Trimesh(V, p.F, process=False)
             near = np.isin(p.lab, [2, 3]) & (abs(V[:, 2] / np.ptp(V[:, 2]) - 0.63) < 0.06)
             if (sharp := np.degrees(skin.face_adjacency_angles[near[skin.face_adjacency_edges].all(1)].max())) > 55:
                 return f"{name}: the elbow's skin is folded by {sharp:.0f} deg"
+            if (read := p.fold(x, elbow)) > 55:      # what aimed() goes by: the arm's folds, not the trunk's beside it
+                return f"{name}: the elbow's fold is read as {read:.0f} deg, it is {sharp:.0f}"
     return None
 
 
@@ -256,9 +306,9 @@ def main(seed):
         m = types.ModuleType("mutant")
         exec(text.replace(a, b), m.__dict__)
         try:
-            if a in OTHERS:
+            if a in OTHERS and not b.startswith("t * "):      # that one shows with the arms out
                 e = others(m)
-            elif b == "upperarm01=18":
+            elif b != "(BACK" and (b == "upperarm01=18" or "BACK" in a or "-13.0" in a):
                 e = like_photo(m)
             else:      # these show on the broad body with its roll
                 e = tried(m, seed, a.startswith(("ROOM", "p = ", "self.beside", "elbow = ")))

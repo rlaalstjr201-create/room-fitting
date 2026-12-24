@@ -53,7 +53,8 @@ def main(run):
     m = miss(r.x)
     print("BACK, forwards, outwards", r.x.round(1), "misfit cm: front to back", m[:8].round(1), "outer edge", m[8:16].round(1))
     V = at(*r.x)
-    print(f"room to the hips {1000 * p.room(V):.0f} mm, beside the trunk {1000 * p.beside(V, p.pit()):.0f} mm (asked {1000 * P.ROOM:.0f}); elbow's fold {p.fold(1.0, p.elbow(1.0)):.0f} deg")
+    print(f"room to the hips {1000 * p.room(V):.0f} mm, beside the trunk {1000 * p.beside(V, p.pit()):.0f} mm "
+          f"(asked {1000 * P.ROOM:.0f}); elbow's fold {p.fold(1.0, p.elbow(1.0)):.0f} deg")
 
 
 if __name__ == "__main__":

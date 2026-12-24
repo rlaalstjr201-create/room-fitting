@@ -57,7 +57,8 @@ if __name__ == "__main__":
         sys.path[:0] = ["drape/gpu", "drape"]
         a, b = load(*sys.argv[2:4])
         A = passing(a["body"].astype(float), b["body"].astype(float))
-        print(len(A), "poses; fastest point", round(100 * np.linalg.norm(np.diff(A, axis=0), axis=2).max(), 2), "cm a pose; ends on the new body:", np.allclose(A[-1], b["body"][-1], atol=1e-6))
+        fastest = 100 * np.linalg.norm(np.diff(A, axis=0), axis=2).max()
+        print(len(A), f"poses; fastest point {fastest:.2f} cm a pose; ends on the new body:", np.allclose(A[-1], b["body"][-1], atol=1e-6))
         np.savez_compressed("drape/out_exp/reach/next/pass.npz", A=A[::4].astype(np.float32))
     else:
         main(*sys.argv[1:])
