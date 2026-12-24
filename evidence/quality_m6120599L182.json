@@ -1,5 +1,5 @@
 {
- "pass": false,
+ "pass": true,
  "checks": {
   "stretch": {
    "value": 7.7,
@@ -87,15 +87,56 @@
    "where": ""
   }
  },
- "garment": "2b90185c7b75e959",
- "code": "13e4128e607d43be",
+ "garment": "572835328b761ea8",
+ "code": "386f9943f63dfda6",
  "body": "runs/model182y_s_down/fitted.npz",
- "when": "2026-12-24 15:36",
+ "when": "2026-12-24 17:11",
  "prints": {
-  "pass": false,
+  "pass": true,
   "sides": {
-   "front": "the photo's body is 45.5 cm wide at its length's scale, the chart's chest 59.0: scales 5 % apart; the garment has 1 print(s) here that cannot be checked",
-   "back": "no hem width (flat_points hem_x, or the front photo's) to tell the body's sides from sleeves beside it"
+   "front": [
+    [
+     "print 1 width",
+     10.2,
+     10.13,
+     0.07,
+     0.51,
+     true
+    ],
+    [
+     "print 1 height",
+     17.5,
+     17.4,
+     0.1,
+     0.87,
+     true
+    ],
+    [
+     "print 1 middle",
+     -10.9,
+     -10.96,
+     0.06,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_neck",
+     41.2,
+     41.3,
+     -0.1,
+     1.0,
+     true
+    ],
+    [
+     "print 1 from_hem",
+     14.26,
+     14.3,
+     -0.05,
+     1.0,
+     true
+    ]
+   ],
+   "back": "no print on either"
   },
   "inputs": "58b75ab7ff018272"
  }

@@ -15,13 +15,18 @@ of pattern points, their texture placed as flat_texture.py places it, at a rando
   (8) property: a body 0.65 to 0.9 of the chart's with the shoulders of the chart (a garment photographed in the round) is measured at
       the length's scale: the same print passes, 1.2 times as big or moved 2 cm fails; with shoulders 8 % or more off, or a back
       8 % wider than such a front, it is refused. FAULT=anyround takes every narrow body for one in the round
+  (10) check() itself on files: such a photo of another size of the shop's, whose place in the chart does not matter, passes; with the hem
+      cut off the front photo, with no back photo, or with shoulders of no size it is refused; without a back photo the size
+      chosen alone will do. FAULT=chosen, FAULT=nameless, FAULT=last, FAULT=back
   (9) property: a print a hair under the ink's limit on the photo and a hair over it on the garment passes, a missing one fails; FAULT=once
       compares at the one limit; a word on a panel fainter than that must agree, the panel too (FAULT=lower)
 Planted faults that must fail: FAULT=mirror (the photo's sides taken the wrong way round), FAULT=loose (the place limit
 3 cm), FAULT=onebox (one box round all of a side's ink), FAULT=cm (the photo read across at its length's scale). Run: python drape/test_print_check.py <seed>"""
-import os, sys
+import json, os, pathlib, sys, tempfile
 import numpy as np
+from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import cloth_mask
 import in_round as ir
 import print_check as pc
 
@@ -30,6 +35,12 @@ if FAULT == "loose":
     pc.PLACE_CM = 3.0
 if FAULT == "onebox":
     pc.GROUP_CM = 200.0
+if FAULT == "chosen":
+    ir.vouched = lambda P, size, cm, *a: ir.shoulders(P, size, cm)
+if FAULT == "last":
+    ir.vouched = lambda P, size, cm, shop, *a, by=ir.vouched: by(P, size, cm, list(shop)[-1:], *a)
+if FAULT == "back":
+    ir.SAME_PCT = 7.0
 if FAULT == "cm":
     pc.SHARE = False
 CLOTH, INK, FLOOR, TONE = np.array([120, 20, 45]), np.array([30, 30, 30]), np.array([236, 237, 239]), np.array([80, 10, 30])
@@ -225,6 +236,68 @@ def in_the_round(r):
     assert ir.same_body(40.0, 41.0) and not ir.same_body(43.5, 40.0) and not ir.same_body(40.0, None), "(8) the back's body is not held to the front's"
 
 
+def filed(d, L, chest, neck, shop, ends, front, back):
+    """a garment's files as check() reads them; the texture's reading is stubbed by the caller"""
+    p, o = pathlib.Path(d, "products/x"), pathlib.Path(d, "drape/out_x")
+    p.mkdir(parents=True)
+    (o / "flat").mkdir(parents=True)
+    names = {"front": "f.png", "back": "b.png" if back is not None else "f.png"}
+    for name, a in (("f.png", front), ("b.png", back)):
+        if a is not None:
+            Image.fromarray(a.astype(np.uint8)).save(p / name)
+    hem = np.nonzero(is_cloth(front)[-1 - int(np.argmax(is_cloth(front).any(1)[::-1]))])[0]
+    P = names | {"hem_x": [int(hem[0]), int(hem[-1])]} | {f"sleeve_image_{s}": {"S": e} for s, e in zip(("left", "right"), ends)}
+    chart = {"sizes": {"c": shop["c"] | {"가슴단면": chest}}, "neck": {"width_cm": neck}, "shop_sizes" if FAULT != "nameless" else "shop": shop}
+    for f, what in ((p / "flat_points.json", P), (p / "chart.json", chart), (pathlib.Path(d, "drape/x.json"), {"panels": {}})):
+        f.write_text(json.dumps(what), encoding="utf-8")
+    Image.new("RGB", (2, 2)).save(o / "flat/tex.png")
+    np.savez(o / "flat/tex_uv.npz", uv=np.zeros((1, 2)))
+    np.savez(o / "draped.npz", UV=np.zeros((1, 2)))
+    np.savez(o / "box_mesh.npz", pid=np.zeros(1))
+
+
+def is_cloth(a):
+    return np.abs(a - FLOOR).sum(-1) > 60
+
+
+CUT = 0.94
+
+
+def another_size(r, case):
+    """(10)"""
+    L, chest, neck, cm, u = r.uniform(64, 74), r.uniform(50, 58), r.uniform(15, 18), r.uniform(9, 11), r.uniform(0.7, 0.86)      # over 0.89 the cut one is no narrower than a flat one
+    box = (-5.0, 20.0, 5.0, 30.0)
+    front, back = (photo(r, L, chest, neck, b, cm, 1, chest * u)[0] for b in ([box], []))
+    wide, off = chest - 6, r.choice([0.9, 1.1])      # the photo's shoulders, and how far the chosen size's are from them
+    ends = [(300 + k * wide * cm / 2, 80) for k in (-1, 1)]
+    long_ = L * r.uniform(0.9, 1.1)
+    row = lambda length, k: {"총장": float(length), "어깨너비": float(wide * k * length / L)}
+    shop = [("a", row(long_, r.uniform(0.98, 1.02))), ("b", {"총장": 60.0}), ("n", row(L * 1.04, off ** 2)), ("c", row(L, off))]
+    shop = shop[1:1 + case] + shop[:1] + shop[1 + case:]      # the one that matches comes first, second, third
+    shop, none = dict(shop), {k: v for k, v in shop if k != "a"}
+    cut = front.copy()
+    cut[int((12 + CUT * L) * cm):] = FLOOR      # its length read 6 % short: the shoulders look 6 % too wide
+    short = none | {"c": row(L, 1.0), "a": row(L, 1 / CUT)}
+    fits = none | {"c": row(L, 1 / CUT)}      # and here they go with the size chosen
+    own = none | {"c": row(L, 1.0)}
+    keep = pc.made_side, cloth_mask.cloth_mask
+    # what the wrong length takes for right: a print as much too big on the garment
+    right, big = (pc.made_side(*made(r, L, chest, [[v * k for v in box]]), True)[0] for k in (1, 1 / CUT))
+    cloth_mask.cloth_mask = lambda a: (is_cloth(a),)
+    try:
+        for what, want, args in (("of another size of the shop's", True, (shop, ends, front, back)), ("of no size of the shop's", False, (none, ends, front, back)),
+                                 ("of another size, no back photo", False, (shop, ends, front, None)), ("with its hem cut off", False, (short, ends, cut, back)),
+                                 ("cut to the size chosen", False, (fits, ends, cut, back)), ("of the size chosen, no back photo", True, (own, ends, front, None))):
+            found = big if args[2] is cut else right
+            pc.made_side = lambda *a, ink=None: ((found if a[5] else []), False)
+            with tempfile.TemporaryDirectory() as d:
+                filed(d, L, chest, neck, *args)
+                got = pc.check("x", d)
+            assert got["pass"] == want, f"(10) a photo {what}: {got}"
+    finally:
+        pc.made_side, cloth_mask.cloth_mask = keep
+
+
 def near_ink(r):
     """(9)"""
     L, chest, neck, cm = r.uniform(64, 74), r.uniform(50, 58), r.uniform(15, 18), r.uniform(9, 13)
@@ -303,6 +376,8 @@ def main(seed):
     two_prints(r)
     for _ in range(4):
         in_the_round(r)
+    for case in range(3):
+        another_size(r, case)
     for _ in range(4):
         near_ink(r)
     print(f"seed {seed}: ok")

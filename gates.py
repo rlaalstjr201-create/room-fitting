@@ -72,7 +72,8 @@ def garment_files(name):
 
 
 def qc_sha():
-    return sha([ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", ROOT / "drape/print_check.py", ROOT / "drape/back_neck.py", ROOT / "drape/cloth_mask.py"])
+    return sha([ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", ROOT / "drape/print_check.py", ROOT / "drape/back_neck.py", ROOT / "drape/cloth_mask.py",
+                *(ROOT / f"drape/{f}.py" for f in ("in_round", "laid_sleeves", "prints", "cutout"))])      # what print_check goes by
 
 
 def load(p):

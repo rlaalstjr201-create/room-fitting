@@ -255,6 +255,13 @@ def check(name, root="."):
     tex = np.asarray(Image.open(f"{o}/flat/tex.png").convert("RGB"), float)
     uv, UV, pid = np.load(f"{o}/flat/tex_uv.npz")["uv"], np.load(f"{o}/draped.npz")["UV"] * 100, np.load(f"{o}/box_mesh.npz")["pid"]
     out, ok, hem_cm, front_body, joined = {}, True, None, None, False
+
+    def back_w():
+        if P.get("back") in (None, P.get("front")):
+            return None
+        m = cloth_mask(np.asarray(Image.open(f"{d}/{P['back']}").convert("RGB")).astype(int))[0]
+        return in_round.width(m, size, chart.get("neck", {}).get("width_cm", 16.0), neck_top, body_width)
+
     for side, front in (("front", True), ("back", False)):
         made, faint = made_side(tex, uv, UV, pid, names, front)
         if faint:
@@ -269,8 +276,10 @@ def check(name, root="."):
         seen = {}
 
         def turned(body_w, cm):
-            seen["body"] = body_w if front and in_round.shoulders(P, size, cm) else None
-            return bool(seen["body"]) if front else in_round.same_body(body_w, front_body)
+            if not front:
+                return in_round.same_body(body_w, front_body)
+            seen["body"] = body_w if in_round.vouched(P, size, cm, chart.get("shop_sizes", {}).values(), body_w, back_w) else None
+            return bool(seen["body"])
         m = cloth_mask(a)[0]
         look = lambda ink: photo_side(a, m, size, chart.get("neck", {}), 1 if front else -1, front, hem_cm, hem_px, laid, turned, ink)
         photo, why = look(INK) if front or not joined else (None, "sleeves lie beside the body on the front photo, and no point tells where on the back")

@@ -236,7 +236,8 @@ def write_chart(d, page, size, C, m, kind, rep):
     chart = {"name": f"{page['title']} (무신사 {page['id']}, {time.strftime('%Y-%m-%d')} 자동)", "category": "top",
              "stretch": "knit" if knit else "none",
              "note": "product_build.py: 사이즈표 + 평면 사진(총장으로 축척)에서 잰 값: " + json.dumps({k: round(float(v), 1) for k, v in m.items()}, ensure_ascii=False),
-             "sizes": {size: s}}
+             "sizes": {size: s},
+             "shop_sizes": {n: {k: c[k] for k in ("총장", "어깨너비") if k in c} for n, c in parse_sizes(page).items()}}
     if "neck_depth" in m and "neck_width" in m:
         chart["neck"] = {"shape": "VNeckHalf" if m["neck_depth"] > 0.6 * m["neck_width"] and not m.get("neck_round") else "CircleNeckHalf",
                          "front_depth_cm": round(m["neck_depth"], 1), "width_cm": round(m["neck_width"], 1),

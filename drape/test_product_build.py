@@ -156,7 +156,10 @@ def sleeves_wrong(r, folder):
     try:
         rgb, P = np.zeros((8, 8, 3), np.uint8), {}
         m = {"ppc": 10.0, "cuff_w": cuff}
-        new, chart_file, seen = pb.charted(folder, {"title": "t", "id": 1}, "M", C, m, "tee", Rep(), rgb, P, front=files["front"], back=back)
+        shop = {"title": "t", "id": 1, "tables": [[["사이즈", "총장", "어깨너비"], ["M", "70", "50"], ["L", "72", "-"]]]}
+        new, chart_file, seen = pb.charted(folder, shop, "M", C, m, "tee", Rep(), rgb, P, front=files["front"], back=back)
+        if json.loads(chart_file.read_text(encoding="utf-8"))["shop_sizes"] != {"M": {"총장": 70.0, "어깨너비": 50.0}, "L": {"총장": 72.0}}:
+            bad.append("the shop's other sizes are not in the chart's file: a photo in the round is held to the size chosen")
     finally:
         pb.armhole_seam.read, pb.short_sleeve.read = keep
     if long_:

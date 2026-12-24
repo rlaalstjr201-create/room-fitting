@@ -1,45 +1,35 @@
 {
- "code": "800ed43e24a603df",
+ "code": "3e5225259358d1c0",
  "reviewers": [
-  "a7044aa9acb94a78a",
-  "af2b9a17b4df32dbd"
+  "adf4263838357a135",
+  "a8abf6ab6ba70c9ec"
  ],
  "findings": [
   {
-   "title": "show_body.py built the arms' turns itself and drew them 35 mm off",
-   "proved_by": "A: drape/out_exp/rv, the drawn skin against Poser's; now taken from Poser.turns(), exit 0 on a copy of model182n",
+   "title": "a photo whose length is 5 to 11 % wrong passed as another size's",
+   "proved_by": "A: rv2/a/syn.py, B: rv2/b/window.py, crop.py; front and back must now be as wide for their length within 3 %, cuts of 4 % and more refused (b/m2_real.py)",
    "fixed": true
   },
   {
-   "title": "the test did not see a hand bent 30 deg at the wrist",
-   "proved_by": "A: WRIST z 30 planted, every check passed; now caught by like_photo",
+   "title": "no test covered check() handing the shop's sizes on",
+   "proved_by": "A: a/wiring.py, B: b/mutrun.py; test (10) runs check() on files",
    "fixed": true
   },
   {
-   "title": "on heavy men the elbow folded sharper than the test's own limit",
-   "proved_by": "B: drape/out_exp/rv/v75.py, man 165/105 63 deg (limit 55); now 42 (v80.py)",
+   "title": "test (8) did not notice only the last size being looked at",
+   "proved_by": "A: a/faults.py; the match now comes first, second, third (FAULT=last)",
    "fixed": true
   },
   {
-   "title": "the test did not see the upper arms swung back in the other poses",
-   "proved_by": "B: v73.py, 'hung * BACK' -> 'BACK' passed; now caught",
+   "title": "the quality stamp left out in_round.py",
+   "proved_by": "B: b/hash.py; in_round, laid_sleeves, prints and cutout are in it",
    "fixed": true
   },
   {
-   "title": "on broad bodies the hands stood out much further",
-   "proved_by": "B: v74.py, woman 160/84 15 -> 39 deg; now 18 (v80.py)",
-   "fixed": true
-  },
-  {
-   "title": "the test did not see the last elbow taken instead of the least folded",
-   "proved_by": "A: rv/hb2.py, hb3.py; now caught on a woman of 165/55",
-   "fixed": true
-  },
-  {
-   "title": "the test did not look at the hands with the arms out",
-   "proved_by": "B: v82.py, v84.py, 't * np.array(WRIST)' passed; now caught",
+   "title": "test (10) failed on sound code for 12 % of its draws",
+   "proved_by": "A: a/flake.py, B: b/m2_u.py; u up to 0.86, 14 of 14 and 8 of 8 pass",
    "fixed": true
   }
  ],
- "when": "2026-12-24 16:59"
+ "when": "2026-12-24 18:45"
 }
