@@ -366,12 +366,12 @@ for (const d of DATA) {
   mat.onBeforeCompile = s => {      // the light from all round reaches a point only from the part of the sky it sees
     s.vertexShader = "attribute vec2 sky; varying vec2 vSky; attribute vec3 SENT; varying vec3 vSent;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvSky = sky; vSent = SENT * MOST;");
     s.fragmentShader = "varying vec2 vSky; varying vec3 vSent;\\n" + s.fragmentShader.replace("#include <aomap_fragment>", "#include <aomap_fragment>\\nBOUNCEGLSL");
-    if (d.light) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",      // the cloth's colour in more and in less light, as its photo has it (cloth_pieces.light_colour)
+    s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "PRESSGLSL\\n#include <opaque_fragment>");
+    if (d.light) s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>",      // the cloth's colour in more and in less light, as its photo has it (cloth_pieces.light_colour): of the brightness that is shown, so after the lamps' strength and the curve
       "float E = dot(outgoingLight, vec3(0.2126, 0.7152, 0.0722)) / max(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1e-5);\\n" +
       "vec3 follow = vec3(" + d.light.map(x => x.toFixed(4)).join(",") + ");\\n" +
       (d.ink ? "#ifdef USE_MAP\\nfollow = mix(follow, vec3(1.0), texture2D(ink, vMapUv).r);\\n#endif\\n" : "") +      // a print's ink is not the cloth's dye: it only gets darker
       "outgoingLight = diffuseColor.rgb * pow(vec3(max(E, 1e-4)), follow);\\n#include <opaque_fragment>");
-    s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "PRESSGLSL\\n#include <opaque_fragment>");
     if (d.ink) { s.uniforms.ink = {value: ink}; s.fragmentShader = "uniform sampler2D ink;\\n" + s.fragmentShader; } };
   mat.customProgramCacheKey = () => JSON.stringify([d.light, !!d.ink]);      // two garments are not drawn with one's numbers
   const ink = d.ink ? new THREE.TextureLoader().load(d.ink) : null;

@@ -29,7 +29,19 @@ FIGURE = "몸"
 KEY, KEY_NAMED = "JSON.stringify([d.light, !!d.ink])", "JSON.stringify([d.name, d.light, !!d.ink])"      # body and cloth are not drawn with one program any more
 PRESS = '"float top = max('
 MESH = "  const m = new THREE.Mesh(g, mat);"
+FOLLOW = "    if (d.light) s.fragmentShader = "      # the cloth's colour in more and in less light
+PRESSED = re.compile(r'    s\.fragmentShader = s\.fragmentShader\.replace\("#include <opaque_fragment>", (?:\([^\n]*?\) \+ )?"float top = max\([^\n]*\n')
 STRENGTH = re.compile(r'\(d\.name === "' + FIGURE + r'" \? "" : "outgoingLight \*= ([0-9.]+); "\) \+ (?="float top = max\()')
+
+
+def in_order(html):
+    """the cloth's colour follows the brightness that is shown: before 2026-12-25 it followed the lamps' light before their strength was set, and the green
+    tee came out mintier than its photo (red to green 0.61; its photo and the order now 0.56)"""
+    found = PRESSED.search(html)
+    if not found or html.count(FOLLOW) != 1 or found.start() < html.index(FOLLOW):
+        return html
+    html = html[:found.start()] + html[found.end():]
+    return html.replace(FOLLOW, found[0] + FOLLOW)
 
 
 @functools.lru_cache(2)      # the rays of a kept page take 20 s, and its light is set in three steps
@@ -40,10 +52,15 @@ def renewed(html):
     elif lamp_shade.SHADER not in html and html.count(MESH) == 1:
         print("this page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one", file=sys.stderr)
     if PRESS in html or "vSent" in html or html.count(MESH) != 1:      # vSent: the bounced light, of the same day as the curve
-        return html
+        return in_order(html)
+    key = "  mat.customProgramCacheKey = () => " + KEY + ";\n"
+    html = html.replace(KEY, '"replaced below"')
+    if html.count(FOLLOW) == 1:      # before the cloth's colour here too (code review, 2026-12-25: two kept pages came out in the old order)
+        curve = '    s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "' + vl.PRESS + '\\n#include <opaque_fragment>");\n'
+        return html.replace(FOLLOW, curve + FOLLOW).replace(MESH, key + MESH)
     late = ('  { const before = mat.onBeforeCompile; mat.onBeforeCompile = s => { before(s); s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "'
-            + vl.PRESS + '\\n#include <opaque_fragment>"); }; mat.customProgramCacheKey = () => ' + KEY + "; }\n")
-    return html.replace(KEY, '"replaced below"').replace(MESH, late + MESH)
+            + vl.PRESS + '\\n#include <opaque_fragment>"); }; }\n')
+    return html.replace(MESH, late + key + MESH)
 
 
 def exposed(html, strength):

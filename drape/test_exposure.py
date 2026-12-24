@@ -3,6 +3,7 @@
     (FAULT=press: the brightness curve is forgotten);
 (2) exposed: export_viewer.py's own page takes a strength, a second one replaces it, 1 leaves the light as it was, the body is left out, body and
     cloth are drawn by two programs, and a page without the place is refused (FAULT=twice: the old strength stays);
+    the cloth's colour follows the brightness shown, and a kept page of the other order is put right (FAULT=order);
     A page from before the brightness curve gets it and the strength (FAULT=old);
 (3) cloth: only the cloth's points are counted, a few away from every outline, not the body, the ground or the floor's shadow, and cloth of the page's
     own grey is cloth (FAULT=body, edge);
@@ -37,6 +38,8 @@ if FAULT == "edge":
     ex.binary_erosion = lambda mask, iterations: mask
 if FAULT == "old":
     ex.renewed = lambda html: html
+if FAULT == "order":
+    ex.in_order = lambda html: html
 if FAULT == "white":
     ex.WHITE = 2.0
 if FAULT == "limit":
@@ -77,16 +80,24 @@ assert ex.strength_in(page) == 1.0
 first, second = ex.exposed(page, one), ex.exposed(ex.exposed(page, one), two)
 assert ex.strength_in(first) == one and second == ex.exposed(page, two) and second.count("outgoingLight *= " + f"{two:.4f}") == 1, "the strength before stays"
 assert f'(d.name === "몸" ? "" : "outgoingLight *= {one:.4f}; ") + "float top' in first and "JSON.stringify([d.name," in first
-assert first.index("outgoingLight = diffuseColor.rgb * pow") < first.index("outgoingLight *= ") < first.index("if (top >"), "not between the cloth's colour and the brightness curve"
+FOLLOWS = "outgoingLight = diffuseColor.rgb * pow"      # last, so that it follows the brightness shown (the other way round the green tee was minty, 2026-12-24)
+assert first.index("outgoingLight *= ") < first.index("if (top >") < first.index(FOLLOWS), "the cloth's colour does not follow the brightness that is shown"
+swapped = first.replace(ex.PRESSED.search(first)[0], "")
+at = swapped.index("    if (d.ink) { s.uniforms.ink")
+swapped = swapped[:at] + ex.PRESSED.search(first)[0] + swapped[at:]
+assert swapped.index(FOLLOWS) < swapped.index("if (top >") and ex.exposed(swapped, one) == first, "a page kept in the old order is not put right"
 bare = ex.unlit(first)
 assert "outgoingLight *= 1.0000" in bare and bare.index("if (top >") < bare.index("vec3(1.0, 0.0, 1.0)") < bare.index("opaque_fragment", bare.index("vec3(1.0, 0.0, 1.0)"))
 old = page.replace('    s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "' + vl.PRESS + '\\n#include <opaque_fragment>");\n', "").replace("vSent", "vWas")
 older = old.replace("  mat.customProgramCacheKey = () => " + ex.KEY + ";", "").replace("b.customProgramCacheKey = mat.customProgramCacheKey; ", "")
 assert len(older) < len(old) < len(page) and vl.PRESS not in old and ex.KEY not in older
-for was in (old, older):
+uncoloured = older.replace(ex.FOLLOW, "    if (d.never) s.fragmentShader = ")      # from before the cloth's colour followed the light
+assert uncoloured != older
+for was in (old, older, uncoloured):
     now = ex.exposed(was, one)
     assert ex.strength_in(now) == one and ex.exposed(now, two) == ex.exposed(was, two) and now.count("float top = max(") == 1
-    assert now.index("before(s)") < now.index("outgoingLight *= ") < now.index("if (top >") < now.index("new THREE.Mesh(g, mat)") and "[d.name, d.light" in now
+    assert now.index("outgoingLight *= ") < now.index("if (top >") < now.index("new THREE.Mesh(g, mat)") and "[d.name, d.light" in now
+    assert "before(s)" in now if was is uncoloured else now.index("if (top >") < now.index(FOLLOWS), "a page from before the curve gets it after the cloth's colour"
     ex.unlit(now)
 for broken in (page.replace("float top", "float t0p"), page.replace("[d.light, !!d.ink]", "[]")):
     try:

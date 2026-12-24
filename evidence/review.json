@@ -1,62 +1,15 @@
 {
- "code": "ca31a26f181ece72",
+ "code": "fb7408a38f9ed252",
  "reviewers": [
-  "a9ae3e9ecddb17123",
-  "a5074dee46a3ed2ec",
-  "a9be2a9fafe6de528",
-  "a9cca8023f6c1cf19"
+  "af472b01a45596477",
+  "ac87aaad5d41bf1dd"
  ],
  "findings": [
   {
-   "title": "the likeness of the whole print let in a photo where a spot was covered or one letter was another",
-   "proved_by": "reviewers' planted prints; likeness is now asked place by place and a place not trusted keeps the flat photo",
-   "fixed": true
-  },
-  {
-   "title": "the test did not look at the ink's values",
-   "proved_by": "a planted fault passed; the ink's values are now compared",
-   "fixed": true
-  },
-  {
-   "title": "a black print's mean spilled a bright rim",
-   "proved_by": "reviewers' pictures; the low band stays the flat photo's",
-   "fixed": true
-  },
-  {
-   "title": "part of a larger wrong patch was still trusted",
-   "proved_by": "reviewers' planted patch; WRONG and NEARLY, planted fault caught",
-   "fixed": true
-  },
-  {
-   "title": "a commit let in a new test file that nothing runs",
-   "proved_by": "gate reviewer 2; looked at again: holds",
-   "fixed": true
-  },
-  {
-   "title": "a push went through after the full run on the same code had failed",
-   "proved_by": "gate reviewer 2; looked at again: holds",
-   "fixed": true
-  },
-  {
-   "title": "a push went through while the tested code was not committed",
-   "proved_by": "gate reviewer 2; looked at again: holds",
-   "fixed": true
-  },
-  {
-   "title": "choosing the tests took 150 s",
-   "proved_by": "gate reviewer 2; 1.7 s now",
-   "fixed": true
-  },
-  {
-   "title": "a file changed and put back while its test ran left a pass",
-   "proved_by": "gate reviewer 2; looked at again: held for a commit; for a push mended as the reviewer wrote, test_gates.py has the case, not looked at a third time",
-   "fixed": true
-  },
-  {
-   "title": "a run lost its results when another program read tests.json",
-   "proved_by": "gate reviewer 2, second look; mended as the reviewer wrote, test_gates.py has the case, not looked at a third time",
+   "title": "Kept pages from before 2026-12-21 (m6238769, m7779210) still came out with the colour before the curve",
+   "proved_by": "af472b01a45596477 ran exposed() on the 13 kept pages and the pages' own onBeforeCompile in node: up to 5 of 255 apart; looked at the mend again: holds",
    "fixed": true
   }
  ],
- "when": "2026-12-25 00:03"
+ "when": "2026-12-25 00:31"
 }
