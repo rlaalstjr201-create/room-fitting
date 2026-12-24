@@ -19,6 +19,16 @@
    "latest": "8cfefb9e",
    "answers": 6,
    "when": "2026-12-20 22:48"
+  },
+  {
+   "what": "how steep the logo's edges are: share of its contrast within one point of the flat photo, 97th percentile, all laid on one grid (photo: the shop's two larger photos of the logo; before: from the flat photo; after: larger_print.py)",
+   "photo": 0.714,
+   "before": 0.665,
+   "after": 0.752,
+   "after_judging": "669539ee",
+   "latest": "669539ee",
+   "answers": 14,
+   "when": "2026-12-24 22:52"
   }
  ]
 }

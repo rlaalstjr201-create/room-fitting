@@ -1,65 +1,62 @@
 {
- "code": "0d424dae3d70ce4c",
+ "code": "ca31a26f181ece72",
  "reviewers": [
-  "aa1783afa6f5302d4",
-  "a3532ea0d9719cec1"
+  "a9ae3e9ecddb17123",
+  "a5074dee46a3ed2ec",
+  "a9be2a9fafe6de528",
+  "a9cca8023f6c1cf19"
  ],
  "findings": [
   {
-   "title": "the hand's shadow was blurred over 5 mm",
-   "proved_by": "B: rv4/b pictures; exact rays now, no evening out; 0.055 off at the worst of 24 scenes",
+   "title": "the likeness of the whole print let in a photo where a spot was covered or one letter was another",
+   "proved_by": "reviewers' planted prints; likeness is now asked place by place and a place not trusted keeps the flat photo",
    "fixed": true
   },
   {
-   "title": "dark eyes and dark skin at the collar",
-   "proved_by": "B: rv4/b pictures; the light is worked out at the points themselves",
+   "title": "the test did not look at the ink's values",
+   "proved_by": "a planted fault passed; the ink's values are now compared",
    "fixed": true
   },
   {
-   "title": "the inside of a garment stayed lit or dark wrongly when another piece was hidden",
-   "proved_by": "A and B: rv4/a, rv4/b; stored for every choice of the pieces shown",
+   "title": "a black print's mean spilled a bright rim",
+   "proved_by": "reviewers' pictures; the low band stays the flat photo's",
    "fixed": true
   },
   {
-   "title": "a page with other lamps got the wrong ones",
-   "proved_by": "A: rv4/a; the page's own lamps are read",
+   "title": "part of a larger wrong patch was still trusted",
+   "proved_by": "reviewers' planted patch; WRONG and NEARLY, planted fault caught",
    "fixed": true
   },
   {
-   "title": "a page too old was skipped without a word",
-   "proved_by": "A: rv4/a; it says so",
+   "title": "a commit let in a new test file that nothing runs",
+   "proved_by": "gate reviewer 2; looked at again: holds",
    "fixed": true
   },
   {
-   "title": "teeth on the hip with the garment hidden",
-   "proved_by": "B: rv4/b; every choice's edges are halved; 99th percentile 0.15 -> 0.04",
+   "title": "a push went through after the full run on the same code had failed",
+   "proved_by": "gate reviewer 2; looked at again: holds",
    "fixed": true
   },
   {
-   "title": "ticks between the fingers' shadows",
-   "proved_by": "B: rv4/b; BESIDE; largest error at that spot 0.41 -> 0.13",
+   "title": "a push went through while the tested code was not committed",
+   "proved_by": "gate reviewer 2; looked at again: holds",
    "fixed": true
   },
   {
-   "title": "a page of three pieces lost shades",
-   "proved_by": "A: rv4/a/t3.py, t3check.py",
+   "title": "choosing the tests took 150 s",
+   "proved_by": "gate reviewer 2; 1.7 s now",
    "fixed": true
   },
   {
-   "title": "the test did not see sky, ease, sent, or LONG switched off",
-   "proved_by": "A: planted faults, now in FAULTS and caught",
+   "title": "a file changed and put back while its test ran left a pass",
+   "proved_by": "gate reviewer 2; looked at again: held for a commit; for a push mended as the reviewer wrote, test_gates.py has the case, not looked at a third time",
    "fixed": true
   },
   {
-   "title": "a seam's doubled edge was halved on one side only",
-   "proved_by": "A: a/leads.py, leads5.py; 3 to 12 open edges -> 0",
-   "fixed": true
-  },
-  {
-   "title": "teeth on the thin shadow under the collar",
-   "proved_by": "B: b/collar_zoom.png, check6.py; edges down to 0.5 mm where it shows",
+   "title": "a run lost its results when another program read tests.json",
+   "proved_by": "gate reviewer 2, second look; mended as the reviewer wrote, test_gates.py has the case, not looked at a third time",
    "fixed": true
   }
  ],
- "when": "2026-12-24 21:55"
+ "when": "2026-12-25 00:03"
 }

@@ -3,13 +3,17 @@ released and a commit let through; take away or spoil any one piece, in any orde
 A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
 turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
 A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
-Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, norelated, nopush, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
 import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io, base64, re
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
 src = (REPO / "gates.py").read_text(encoding="utf-8")
 if FAULT == "remarks":      # what the judges say twice holds nobody up
     src = src.replace("if held := remarks().before_judges(name, EV):", "if held := False:")
+if FAULT == "norelated":      # no test is asked for
+    src = src.replace("    return related().stale(ROOT, now, TESTS, filed)", "    return []")
+if FAULT == "nopush":
+    src = src.replace('.get("full") == sha(code_files())', ' is not None')
 if FAULT == "rootblind":      # the files beside gates.py are nobody's business again
     src = src.replace(' or s in called() or', ' or').replace('"garment_fit.py", "measure.py", ', '')
 JUDGE = {"family": ('    if J.family(r["model"]) != want:', '    if False:'),      # a judge of either model taken
@@ -26,6 +30,7 @@ if FAULT in JUDGE:
     assert src.count(JUDGE[FAULT][0]) == 1, FAULT
     src = src.replace(*JUDGE[FAULT])
 tmp = pathlib.Path(tempfile.mkdtemp()); (tmp / "g").mkdir(); (tmp / "g/gates.py").write_text(src, encoding="utf-8"); spec = importlib.util.spec_from_file_location("gates_t", tmp / "g/gates.py"); g = importlib.util.module_from_spec(spec); spec.loader.exec_module(g); g.ROOT = tmp; g.EV = tmp / "evidence"; N = "m1"
+g.TESTS = ["test_a.py 0"]
 g.HOME, g.BLIND = tmp / "home", tmp / "blind"; by_record = g.verdict
 MEMO = "- [the garden](garden.md) — water the plants twice a week, never on Sundays"      # a line of the notes
 MODEL = {"j8": "claude-opus-5-5", "j9": "claude-sonnet-5-5", "j5": "claude-opus-5-5"}
@@ -59,6 +64,7 @@ def call(f, *a):
 for c in g.CODE + ["drape/test_a.py"]:
     p = tmp / c; p.parent.mkdir(parents=True, exist_ok=True); p.write_text("# " + c + "\n", encoding="utf-8")
 (tmp / "drape/product_build.py").write_text("import helper_a\n# python drape/helper_c.py\n"); (tmp / "drape/helper_a.py").write_text("from helper_b import x\nimport helper_r as R\n"); (tmp / "helper_r.py").write_text("x = 1\n"); [(tmp / f"drape/{k}").write_text("x = 1\n") for k in ("helper_b.py", "helper_c.py", "lone.py", "lone.sh", "gpu/lone.py")]
+(tmp / "drape/test_a.py").write_text("import helper_a\n")
 (tmp / "drape/print_check.py").write_text("import sys, json, os\nok = not os.path.exists('print_bad')\njson.dump({'pass': ok, 'sides': {}}, open(sys.argv[3], 'w')); sys.exit(0 if ok else 1)\n")      # gates.quality runs it after the quality gate
 (tmp / "drape/quality_gate.py").write_text("import sys, json\nj = sys.argv[sys.argv.index('--json') + 1]; ok = open(sys.argv[2], 'rb').read() != b'bad'\njson.dump({'pass': ok, 'checks': {}}, open(j, 'w')); sys.exit(0 if ok else 1)\n")
 for p in g.garment_files(N):
@@ -88,9 +94,20 @@ def judged():
         (tmp / "v.json").write_text(json.dumps({"pack": "p1", "judge": f"j{k}", "faults": [], "looks_like_real_cloth": k, "would_you_show_it_to_a_customer": True})); call(g.verdict, N, tmp / "v.json")
 
 
+def ran():
+    """the one test, passed on the code as it is, and the whole set run"""
+    now = g.related().digests(tmp, g.code_files())
+    held = {t: {"ok": True, "code": g.related().stamp(g.related().Reach(tmp, now).of(t), now)} for t in g.TESTS}
+    g.put(g.EV / "tests.json", {"full": g.sha(g.code_files()), "tests": held})
+
+
+def reviewed():
+    g.put(g.EV / "review.json", {"code": g.sha(g.code_files()), "reviewers": ["a", "b"], "findings": []})
+
+
 def full():
     """all the evidence, made anew for what is on disk"""
-    h = g.sha(g.code_files()); paint(); g.put(g.EV / "tests.json", {"code": h, "tests": {"a": {"ok": True}}}); g.put(g.EV / "review.json", {"code": h, "reviewers": ["a", "b"], "findings": [{"title": "t", "fixed": True}]})
+    h = g.sha(g.code_files()); paint(); ran(); g.put(g.EV / "review.json", {"code": h, "reviewers": ["a", "b"], "findings": [{"title": "t", "fixed": True}]})
     (tmp / "gpu.txt").write_text("".join(f"EVIDENCE {g.gpu_sha()} {r}\n" for r in g.GPU_RUNS)); call(g.gpu, tmp / "gpu.txt"); call(g.quality, N, "body"); pg(); newpack()
     judged()
 
@@ -125,12 +142,12 @@ def gpunow():
 
 code = lambda: (tmp / str(rng.choice([c for c in g.CODE if c != "drape/fit.sh"]))).open("a").write("x = 1\n")      # not fit.sh: state() writes it anew
 SPOIL = {     # name: (how, does it also stop a commit of pipeline code)
-    "tests gone": (lambda: (g.EV / "tests.json").unlink(), True), "test failing": (lambda: edit("tests.json", lambda d: d["tests"]["a"].update(ok=False)), True), "review gone": (lambda: (g.EV / "review.json").unlink(), True),
+    "tests gone": (lambda: (g.EV / "tests.json").unlink(), True), "test failing": (lambda: edit("tests.json", lambda d: d["tests"]["test_a.py 0"].update(ok=False)), True), "review gone": (lambda: (g.EV / "review.json").unlink(), True),
     "finding open": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False)), True), "a limit not in the log": (lambda: edit("review.json", lambda d: d["findings"][0].update(fixed=False, limit="a known limit nobody wrote down")), True),"gpu run missing": (lambda: edit("gpu.json", lambda d: d["runs"].pop(int(rng.integers(len(d["runs"]))))), True),
     "gpu test failed too": (lambda: edit("gpu.json", lambda d: d["runs"].append("test 2 none FAIL")), True), "a planted fault not caught": (lambda: edit("gpu.json", lambda d: d["runs"].append(f"test 2 {['bend', 'stretch', 'rest'][int(rng.integers(3))]} PASS")), True), "code changed": (code, True), "script called by the build changed": (lambda: (tmp / f"drape/helper_{'abc'[int(rng.integers(3))]}.py").open("a").write("y = 2\n"), True), "script nothing names changed": (lambda: (tmp / f"drape/{['lone.py', 'lone.sh', 'gpu/lone.py'][int(rng.integers(3))]}").open("a").write("y = 2\n"), True), "a script in the root that the build imports changed": (lambda: (tmp / "helper_r.py").open("a").write("y = 2\n"), True), "new test file": (lambda: (tmp / "drape/test_new.py").write_text("1"), True),
     "quality gone": (lambda: (g.EV / f"quality_{N}.json").unlink(), False), "print measured out of place": (lambda: ((tmp / "print_bad").write_text("1"), call(g.quality, N, "body"), (tmp / "print_bad").unlink(), pg(), newpack(), judged()), False), "quality failed": (lambda: (DR.write_bytes(b"bad"), call(g.quality, N, "body"), pg(), newpack(), judged()), False),
     "quality of the cloth before": (lambda: (DR.write_bytes(b"cloth2"), pg(), newpack(), judged()), False),
-    "verdict on the cloth before": (lambda: (DR.write_bytes(b"cloth3"), call(g.quality, N, "body"), pg()), False), "old answer for a new cloth": (lambda: (DR.write_bytes(b"cloth4"), call(g.quality, N, "body"), pg(), newpack("p2"), judged()), False), "measured fabrics changed after the check": (lambda: ((tmp / "drape/fabrics.json").write_text("other"), [g.put(g.EV / f, dict(g.load(g.EV / f), code=g.sha(g.code_files()))) for f in ("tests.json", "review.json")], call(g.gpu, gpunow())), False), "judge says no": (lambda: ((tmp / "v2.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [{"what": "torn", "serious": True}], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v2.json")), False),
+    "verdict on the cloth before": (lambda: (DR.write_bytes(b"cloth3"), call(g.quality, N, "body"), pg()), False), "old answer for a new cloth": (lambda: (DR.write_bytes(b"cloth4"), call(g.quality, N, "body"), pg(), newpack("p2"), judged()), False), "measured fabrics changed after the check": (lambda: ((tmp / "drape/fabrics.json").write_text("other"), ran(), reviewed(), call(g.gpu, gpunow())), False), "judge says no": (lambda: ((tmp / "v2.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [{"what": "torn", "serious": True}], "looks_like_real_cloth": 9, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v2.json")), False),
     "judge finds it unlike cloth": (lambda: ((tmp / "v3.json").write_text(json.dumps({"pack": "p1", "judge": "j5", "faults": [], "looks_like_real_cloth": 5, "would_you_show_it_to_a_customer": True})), call(g.verdict, N, tmp / "v3.json")), False),
     "one judge twice": (lambda: again({"judge": "j8", "note": "once more"}), False), "a judge nobody asked": (lambda: again({"judge": "j7"}), False), "a judge without a name": (lambda: again({}), False), "the word false for a yes": (lambda: again({"judge": "j9", "would_you_show_it_to_a_customer": "false"}), False),
     "one judge only": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"].pop()), False), "first judge said no": (lambda: edit(f"verdict_{N}.json", lambda d: d["answers"][0].update(ok=False)), False), "judged on another page": (lambda: (pg("page2")), False),
@@ -162,6 +179,69 @@ for k in rng.permutation(list(SPOIL)):
     if FAULT != k:                                    # with FAULT the gate sees nothing wrong
         how()
     state(k, False, not stops)
+def committed_():
+    git("add", "-A")
+    git("commit", "-qm", "x", "--allow-empty")
+
+
+BASE = git("rev-parse", "HEAD").stdout.strip()
+for changed, reached in (("drape/helper_a.py", True), ("drape/helper_b.py", True), ("helper_r.py", True), ("drape/test_a.py", True), ("drape/lone.py", False), ("drape/helper_c.py", False)):
+    reset()      # only the tests that a change reaches are asked for at a commit, every one before a push
+    committed_()
+    ran()
+    if not call(g.push)[0]:
+        bad.append("a push of code on which every test ran was refused")
+    (tmp / changed).open("a").write("y = 2\n")
+    reviewed()
+    git("add", "-A")
+    if call(g.commit)[0] == reached:
+        bad.append(f"{changed} changed and reviewed: commit {'let through though its test did not run on it' if reached else 'refused though no test uses it'}")
+    if call(g.push)[0]:
+        bad.append(f"{changed} changed: pushed though not every test ran on it")
+reset()
+(tmp / "drape/test_a.py").write_text("print('ran')\n")      # tests() runs it once, files it, and does not run it again
+first, again_, every = call(g.tests), call(g.tests), call(g.tests, True)
+if not (first[0] and "1 of 1" in first[1] and again_[0] and "0 of 1" in again_[1] and every[0] and "1 of 1" in every[1]):
+    bad.append(f"tests(): {first}, {again_}, {every}")
+(tmp / "drape/test_a.py").write_text("raise SystemExit(1)\n")
+if call(g.tests)[0] or call(g.tests, True)[0] or call(g.push)[0] or "1 of 1" not in call(g.tests)[1]:
+    bad.append("a failing test was taken for a passed one, or not run again")
+reset()
+for what, code_, data, committed in (("a failure since", "import os\nassert not os.path.exists('data_bad')\n", True, True), ("not committed", "x = 5\n", False, False)):
+    reset()
+    (tmp / "drape/test_a.py").write_text(code_)
+    if committed:
+        committed_()
+    passed = call(g.tests, True)[0]
+    let = call(g.push)[0]
+    if not passed or let != committed:
+        bad.append(f"push, {what}: every test {'passed' if passed else 'failed'}, push {'let through' if let else 'refused'}")
+    if data:
+        (tmp / "data_bad").write_text("1")
+        if call(g.tests, True)[0] or call(g.push)[0]:
+            bad.append("a push was let through although the last full run on this code failed")
+        g.put(g.EV / "tests.json", dict(g.load(g.EV / "tests.json"), full=g.sha(g.code_files())))      # a later related run may fail on the same code
+        if call(g.push)[0]:
+            bad.append("a push was let through with a failing test filed")
+        (tmp / "data_bad").unlink()
+        call(g.tests, True)
+        edit("tests.json", lambda d: d["tests"]["test_a.py 0"].update(code=None))
+        if call(g.push)[0]:
+            bad.append("a push was let through with a test's result void")
+import threading
+held = (g.EV / "tests.json").open()      # another program reads it for a moment
+threading.Timer(0.4, held.close).start()
+g.put(g.EV / "tests.json", {"x": 1})
+if g.load(g.EV / "tests.json") != {"x": 1}:
+    bad.append("evidence was lost while another program read it")
+reset()
+(tmp / "drape/test_b.py").write_text("raise SystemExit(1)\n")
+reviewed()
+ran()
+git("add", "-A")
+if call(g.commit)[0]:
+    bad.append("a new test file that nothing runs was let through")
+git("reset", "-q", "--hard", BASE)
 for line, ok in (("- 알려진 한계 (t): a tonal print only in the photo passes\n", True),      # the user kept it, written in the log
                  ("- an unrelated line: a tonal print only in the photo passes\n", False)):      # the same words under another line
     reset(); (tmp / "drape/LOG.md").write_text(line, encoding="utf-8")

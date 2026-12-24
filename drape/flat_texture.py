@@ -10,6 +10,7 @@ from PIL import Image
 from scipy.ndimage import binary_dilation, binary_erosion
 from prep_panels_lib import sample_edge
 import cloth_pieces as cp
+import larger_print
 import prints
 import back_place
 import worn_colour
@@ -302,6 +303,9 @@ for k_, a_, m_, cut_, arms_ in (("front", fr, fm, fcut, arms), ("back", bk, bm, 
     if (z_ := on_sleeves(cut_, arms_, ppc)) > 1:
         sys.exit(f"{k_} photo: {z_:.0f} cm2 of a label or print on a sleeve: flat_texture.py cannot draw that yet")
 cloth = cp.one_dye(cp.even_grain(press(feven, fgood), fgood), fgood, med, ppc); nearer = [np.asarray(Image.open(q).convert("RGB"), float) for q in sorted(glob.glob(f"{pdir}/src/*.jpg")) if os.path.basename(q) not in [os.path.basename(P[k].replace("\\", "/")) for k in ("front", "back")]]      # the product page's other photos
+scale = {}
+for k_ in printed:      # drawn as finely as the largest photo of it shows it
+    printed[k_], scale[k_] = larger_print.larger(printed[k_], nearer)
 sheet = resize(cp.quilt(cloth, fgood, int((top + 4) * ppc), int(62 * ppc), int(3 * ppc), int(0.8 * ppc), rng))
 
 
@@ -402,7 +406,7 @@ def lay(kind, X, Y):
                 b, solid, z_, x0_, y0_ = near; b, solid = cp.clean_rim(b, solid, 0.05 * ppc * z_); bx_, by_ = (px_ - x0_) * z_, (py_ - y0_) * z_; in_ = (bx_ > 0) & (by_ > 0) & (bx_ < b.shape[1] - 1) & (by_ < b.shape[0] - 1); s_ = cp.sample(solid[..., None], np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)); s_ = s_ * in_[..., None]; woven[kind] = np.where(in_, 0, woven[kind])      # this label's only: the cloth over another one lost its weave (code review, 2026-12-14)
                 light_ = lab[parts[0] == k_].mean(0) / np.maximum(a[parts[0] == k_].mean(0), 1); T = np.where(in_[..., None], bare * (1 - s_) + cp.sample(b, np.clip(bx_, 0, b.shape[1] - 1), np.clip(by_, 0, b.shape[0] - 1)) * light_ * s_, T); sewn_on[kind] = np.where(in_, s_[..., 0], sewn_on[kind])
         if kind in printed:
-            T, inked[kind] = prints.lay(T, printed[kind], mid[0] + sg * X * print_px[kind], mid[1] - Y * ppc, ppc)
+            T, inked[kind] = prints.lay(T, printed[kind], *(larger_print.place(p_, scale[kind]) for p_ in (mid[0] + sg * X * print_px[kind], mid[1] - Y * ppc)), ppc * scale[kind])
         T = put(T, hem, Y, X * squeeze_h + (1 if kind == "front" else 3) * hem_cm, hemh);      # its two ends meet at a side seam (at the centre front a rib was cut off)
         q = fc if kind == "front" else bc; dist, u = off_neck(q, X, Y)
         u = u if kind == "front" else length(fc)[-1] + length(bc)[-1] - u; u = np.mod(np.where(X >= 0, u, ring - u) + length(fc)[-1], ring); T = put(T, neck, dist, u, NR + (1.3 if any(topst) else 0.2), 0.2)      # round the neck in one run: centre front, shoulder, centre back; its two ends meet at the right shoulder seam. Below the seam the photo's band is needed for rows of stitches only (without them it was a blurred strip under a sweater's collar: blind judge, 2026-12-13)

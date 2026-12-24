@@ -1761,5 +1761,31 @@
    "6": "left",
    "why": "1: Right has clearer soft vertical folds falling from the chest and a body that hangs free of the arms with natural side shading, while left is flatter and its sides are pressed against the arms; the difference is small. 2: Right hangs straight with an even hem and calm shading behind the arm, while left has a large hard-edged diagonal dark patch behind the arm that looks artificial, though right shows a small ragged bit at the front of the sleeve hem. 3: Right has softer, more irregular folds and sides that hang free of the arms, while left has straighter tube-like folds and sides stuck to the arms; the difference is slight. 4: Right has a clean continuous front edge and hem with a visible side seam, while left has a step at the front hem where a second layer sticks out and blurry streaked shading at the waist, though right's print is a little broken at the dot of the i. 5: Right keeps the letter print readable and continuous over a gentle fold, while left has a sharp fold at the side that swallows part of the letters; right's shoulder point is slightly more bumpy. 6: Left has a smoother rounded shoulder line and cleaner long back folds, while right has an angular bump at the shoulder point and a deeper pinched hollow behind the armhole; the difference is small."
   }
+ },
+ {
+  "set": "d1231ae73d",
+  "when": "2026-12-24 23:37",
+  "name": "m7870287",
+  "won": 3,
+  "lost": 3,
+  "same": 0,
+  "new": [
+   "right",
+   "left",
+   "left",
+   "right",
+   "left",
+   "right"
+  ],
+  "answer": {
+   "set": "d1231ae73d",
+   "1": "left",
+   "2": "left",
+   "3": "left",
+   "4": "right",
+   "5": "right",
+   "6": "left",
+   "why": "1: left has soft vertical folds down the body and a slightly wavy hem like worn cotton, while right hangs as a flatter, stiffer panel, though its straight boxy outline is closer to the flat photo. 2: left's front falls closer to vertical, while right's front slopes forward like a tent; left is worse in having almost no folds and a front hem that tips up. 3: left has more believable folds at the side and lower back, while right is smoother and board-like, though its print sits slightly straighter. 4: right's front hangs nearly straight down from the chest, while left's juts forward toward the hem like a stiff cone; right is worse in having fewer visible folds. 5: right has soft vertical folds starting below the print and a sleeve opening that curves around the arm, while left's chest and far sleeve look flatter and stiffer; the difference is small. 6: left has a small natural crease behind the armpit and softer shading across the back, while right is smoother and more plastic there; the difference is very small and both have the same lumpy far shoulder."
+  }
  }
 ]
