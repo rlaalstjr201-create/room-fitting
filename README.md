@@ -1,126 +1,152 @@
-# bodyscan: 상품 사진으로 만드는 3D 피팅룸
+<p align="right"><b>English</b> | <a href="README.ko.md">한국어</a></p>
 
-쇼핑몰의 상품 사진과 사이즈표만으로 옷을 3D로 만들고, 천 물리 계산으로 몸에 입혀 돌려 볼 수 있게 하는 개인 프로젝트입니다.
+# room-fitting
+
+You usually can't tell if clothes work for you until you try them on in a store, and I'd like to be able to do that at home. This project takes a shop's product photos and size chart, builds a sewing pattern from them, and runs a cloth simulation to put the garment on a virtual body. You can turn it around in 3D. I've also got one shirt walking.
+
+I'm building it alone and writing the code with Claude. You can't shop with it yet, and none of the current garments passes my own judging.
 
 <p align="center">
-  <img src="docs/media/tee-turntable.gif" width="420" alt="3D로 만든 버건디 반팔 티가 한 바퀴 도는 모습">
+  <img src="docs/media/walk.gif" width="320" alt="A mannequin in a red printed T-shirt walks slowly and stops">
 </p>
+<p align="center"><sub>Cloth simulation moves the shirt. I lifted the print from the product photos.</sub></p>
 
 <p align="center">
-  <a href="#1차-시제품-반팔-티">시제품</a> ·
-  <a href="#만드는-순서">만드는 순서</a> ·
-  <a href="#어려웠던-점과-해결">어려웠던 점</a> ·
-  <a href="#지금-상태와-한계">지금 상태와 한계</a> ·
-  <a href="#쓴-도구">쓴 도구</a>
+  <a href="#where-i-need-help">Where I need help</a> ·
+  <a href="#garments">Garments</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#what-works-and-what-doesnt">What works and what doesn't</a> ·
+  <a href="#walking">Walking</a> ·
+  <a href="#running-it">Running it</a>
 </p>
 
-![옷본, 몸 둘레에 세운 조각, 천 계산으로 입힌 모습, 원단을 입힌 모습](docs/media/tee-process.jpg)
+## Where I need help
 
-## 1차 시제품: 반팔 티
+Mostly I want to know if I'm going the right way. If the goal is checking fit before you buy, would you keep building a pattern and simulating each garment (about 15 minutes apiece), or use a model that predicts the pattern straight from the photos and only simulate at the end?
 
-무신사에서 파는 오버핏 반팔 티(M)를 키 160 cm 가상 마네킹에 입혔습니다. 이 페이지의 그림은 모두 이 프로젝트가 계산한 옷을 그린 것이고, 사진은 없습니다.
+And if you've worked with cloth: what would you suspect first when measured fabric values still look stiff? The mesh, the pattern, the damping, or just my rendering?
 
-![앞, 비스듬한 앞, 뒤, 옆](docs/media/tee-views.jpg)
+I also have no good way to prove the fit is right, since I've never compared a result with a real person wearing the same shirt. If you know a public dataset that has garment measurements, body measurements and photos of the person wearing it, please point me at it.
 
-- **치수**는 총장 64, 어깨 48, 가슴 53, 소매 22, 밑단 49.5 cm로 사이즈표와 같습니다. 표에 없는 목 시보리 폭 같은 값은 바닥에 펼쳐 찍은 사진에서 쟀습니다.
-- **주름**은 천 계산에서 나온 모양입니다. 주름을 일부러 넣거나 펴지 않고, 화면에 그릴 때 면만 잘게 나눕니다(천이 움직이는 거리 2 mm 이내).
-- **겉모습**은 상품 사진에서 가져왔습니다. 원단, 밑단, 등의 네모난 라벨 박음질은 사진에서 떼고, 목 시보리와 소매 봉제선은 색과 폭, 깊이를 사진에서 재서 그렸습니다.
+If you think the whole approach is a dead end, I'd like to hear that too, preferably with the reason. Please open an issue. Code comments are in English; the work log and most of the notes are in Korean.
 
-![목 시보리와 등의 라벨 박음질](docs/media/tee-details.jpg)
+## Garments
 
-### 원단과 박음질은 상품 사진에서
+![Five garments built in 3D: a printed T-shirt from the front and back, a green tee, a white tee, a burgundy knit and a plain burgundy tee](docs/media/garments.jpg)
 
-맨 원단, 밑단 박음질, 등의 라벨 박음질은 상품 사진에서 떼어 조명과 구김을 지운 것입니다. 라벨은 옷 안쪽에 있어서 겉에는 박음질 선만 보입니다([알아낸 과정](#어려웠던-점과-해결)). 목 시보리의 골은 사진 화소보다 가늘어서, 색과 폭, 깊이만 사진에서 재고 새로 그렸습니다. 소매 봉제선의 홈도 같은 방식입니다. 원단 결의 밝고 어두운 차이로 표면 요철도 만들어, 돌려 보면 빛을 다르게 받습니다.
+Everything in this picture came out of the simulation, and the first two shots are the front and back of one shirt. The trademarks and prints belong to their owners, who have nothing to do with this project.
 
-![사진으로 만든 원단, 시보리, 밑단, 라벨 박음질 조각과 그 요철, 옷에 입힌 모습](docs/media/tee-pieces.jpg)
+| Garment | Virtual body | Quality checks | Last AI judging |
+|---|---|---|---|
+| Green tee, M | 182 cm | pass | 7 and 6. **Fail** |
+| Printed tee, one size (the one walking above) | 176 cm, 78 kg | pass | 6 and 7, 2 serious remarks. **Fail** |
+| Plain burgundy tee, M | 160 cm | pass | 7 and 6, 2 serious remarks. **Fail** |
+| Burgundy V-neck knit, one size | 176 cm | pass | 6 and 6, 2 serious remarks. **Fail** |
+| White tee, L | 182 cm | pass | 5 and 5. **Fail**. Later fixes have not been judged |
 
-<sub>윗줄은 잘 보이도록 밝기를 올렸습니다.</sub>
+<sub>As of 2026-12-24. A garment passes when both judges give it 7 or more and neither has a serious remark. The green tee managed that once, with 7 and 7 on December 23. I then matched its shoulders and arms to the photos, and although that version won the side-by-side comparison, it scored 7 and 6.</sub>
 
-### 몸과 옷 사이의 여유
+The quality checks are plain measurements: whether cloth passes through itself or into the body, how far the garment is from the size chart, and how much the fabric stretches. All five have zero intersections, no cloth inside the body, and sizes within 0.3 cm of the chart.
 
-입혀 보면 어디가 붙고 어디가 남는지도 볼 수 있습니다. 뷰어에서 옷과 몸 사이의 거리를 색으로 바꿔 본 화면입니다. 어깨와 가슴은 닿고, 허리 옆은 6 cm 안팎으로 뜹니다.
+The judges are AI models, so read the scores with that in mind. Two of them look at six views next to the product photos, without being told anything about the project, and score how real the garment looks. When I gave them real photos of people wearing clothes, they answered 9 and 8.
 
-![옷과 몸 사이의 여유를 색으로 나타낸 앞모습과 뒷모습](docs/media/tee-ease.jpg)
+I also simulated two tees with character prints. Both failed the quality checks because the proportions in their product photos didn't match the size chart, which left me no way to work out how big the print really is.
 
-## 만드는 순서
+## How it works
 
-세 단계입니다. 쉬운 검사를 먼저 하고, 틀리면 틀린 단계부터만 다시 합니다.
+![The sewing pattern, the pieces placed around the body, the draped garment, and the garment with its fabric](docs/media/tee-process.jpg)
 
-![세 단계: 만들기, 계산, 판정. 망가지면 그 단계부터만 다시 하고, 옛 옷을 이긴 것만 공개 전에 블라인드 심사를 한 번 받는다](docs/media/build-flow.png)
+It starts with the photos. The code reads the garment's outline and landmarks, builds a pattern from the size chart, and stands the pieces up around the body. Charts often leave out things like sleeve width, so I measure those on the flat-lay photo. If a measurement is off, the run stops there, before it uses any GPU time.
 
-- **사전 검사**는 치수처럼 계산하지 않아도 아는 것을 GPU에 올리기 전에 봅니다. 전에는 천 계산까지 끝난 뒤에야 알았습니다.
-- **천 계산**은 Colab이나 Kaggle의 무료 T4에서 합니다.
-- **품질 검사**는 천끼리 뚫린 곳, 몸을 파고든 곳, 원단이 늘어난 정도 등을 숫자로 봅니다. 지금 티는 뚫림 0, 파고듦 0, 사이즈표와의 차이 0.1 cm, 천의 99 %에서 늘어남 6.0 % 이하(한도 10 %)입니다.
-- **비교**는 옛 옷과 새 옷의 그림 여섯 쌍을 좌우 무작위로 놓고, 프로젝트를 모르는 AI가 고릅니다. 이긴 쌍이 더 많을 때만 새 옷을 남기고, 아니면 옛 옷이 제자리로 돌아옵니다.
-- **블라인드 심사**는 이 프로젝트를 모르는 AI 에이전트 둘이 합니다. 설명 없이 여섯 방향 그림과 상품 사진만 받고, 어색한 곳과 10점 만점 점수를 적습니다.
+Next, [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) sews the pieces together on a free cloud GPU, drapes them and lets them settle. The fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. I don't paint in any wrinkles.
 
-티 한 벌로 처음부터 끝까지 돌려 봤습니다. 같은 옷본을 다시 계산한 것이라 비교는 3승 3패였고, 옛 티가 자동으로 돌아왔습니다. 새 옷이 이긴 경우와 단계가 망가진 경우는 아직 시험 코드로만 확인했습니다. GPU에 파일을 올리고 받는 일과 AI에게 그림을 건네는 일은 명령 밖에서 합니다.
+Then the fabric and print from the photos go onto the mesh and the quality checks run. If they pass, an AI that knows nothing about the project sees the old and new versions side by side, in random order, and picks one. I keep the winner. Scoring only happens at the end.
 
-## 어려웠던 점과 해결
+## What works and what doesn't
 
-**1. 검사는 통과했는데 옷이 뻣뻣했습니다.**
-주름 검사를 통과시키려고 원단의 굽힘 값을 실측의 약 140배까지 올려 둔 탓이 컸습니다. 직접 만든 천 계산기도 움직임을 지나치게 막아서, 38도 처져야 할 천이 1도만 처졌습니다. 그 계산기를 버리고 공개 계산기 ppf-contact-solver로 바꿨고, 이 티의 원단 값은 공개된 실측표의 면 저지 값을 그대로 씁니다.
+I can build T-shirts and a V-neck knit from product photos and a size chart. Front and back prints end up where they should, as long as they fit inside the body panel. I can also swap between sizes M and L on virtual bodies made from a height and weight, and make a body walk in the shirt.
 
-**2. 바꾼 계산기에도 빈틈이 있었습니다.**
-옷을 세 단계로 나눠 입히는데, 단계가 바뀔 때마다 계산기가 늘어난 천을 원래 크기로 착각했습니다. 원래 크기를 옷본에서 읽도록 소스를 고쳐 다시 빌드했습니다. 확인에는 옷 대신 교과서 공식과 공개 원단 자료를 썼고, 일부러 망가뜨린 계산기 세 가지가 시험에서 모두 떨어지는 것도 봤습니다.
+The main problem is that the clothes don't look real enough. The judges keep saying they're too smooth and stiff like a tube.
 
-**3. 사진의 그늘이 옷의 무늬가 됐습니다.**
-상품 사진을 옷본에 통째로 펴 바르니 겨드랑이 그늘이 붉은 줄로 남고 시보리가 어깨에서 끊겼습니다. 지금은 원단, 밑단, 라벨을 따로 떼고 시보리와 봉제선은 재서 그린 다음, 옷을 꿰매는 순서대로 옷본 위 제자리에 놓습니다. 그늘은 3D 빛이 새로 만듭니다.
+It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. One garment takes about 15 minutes. Trousers only get as far as the pattern, and I can't do hoodies, shirts or anything with a zip.
 
-**4. 만든 쪽이 검사까지 하면 쉽게 통과합니다.**
-1번의 뻣뻣한 옷이 그렇게 통과했습니다. 그래서 프로젝트를 모르는 심사자를 두고, 나쁜 답까지 모두 기록에 남깁니다. 고친 것이 정말 나은지는 옛 그림과 새 그림을 좌우 무작위로 놓고 고르게 해서 정합니다. 숫자로는 사진에 더 가까워진 천의 얼룩이 이 비교에서 0승 6패로 져서 뺀 적도 있습니다.
+Nor can I show that the fit is right, because I haven't yet compared a result with a real person of the same build wearing the same garment. Every body you see here is virtual. I'm still checking how accurately a phone video can measure a real one.
 
-**5. 사진에 보이는 라벨이 옷에는 안 보이는 것이었습니다.**
-심사자들이 등의 네모난 라벨을 붙인 스티커 같다고 했습니다. 상점의 다른 색 사진과 견줘 보니, 라벨은 옷 안쪽에 박혀 있고 밝은 천에서만 비쳐 보입니다. 상점이 사진 한 장을 여러 색으로 물들여 쓰면서 짙은 색 사진에도 네모가 남은 것입니다. 천이 빛을 얼마나 통과시키는지 흰색 사진에서 계산해 보니 짙은 천에서는 비치지 않아서, 네모를 지우고 겉으로 나온 박음질 선만 남겼습니다.
+My laptop has 16 GB of memory and no NVIDIA GPU, so every simulation has to fit into the free tiers of Kaggle, Modal and Colab.
 
-## 지금 상태와 한계
+## Walking
 
-### 가장 큰 제약은 장비입니다
+NVIDIA's [Kimodo](https://github.com/nv-tlabs/kimodo) repository includes an example motion of someone walking slowly. I put it on a 176 cm body and simulated 8 seconds in the printed tee, which took about 18 minutes on a free T4.
 
-메모리 16 GB에 NVIDIA GPU가 없는 노트북 한 대로 만들고 있습니다.
-
-- **GPU**: 천 계산기는 NVIDIA GPU가 있어야 해서 Colab과 Kaggle의 무료 한도 안에서 번갈아 돌립니다. 한 벌 계산은 6~7분이지만, Colab 한도를 하루에 다 쓴 뒤 22시간이 지나서야 다시 쓸 수 있는 것을 확인한 적이 있습니다. Kaggle은 일주일에 30시간입니다. 그래서 원단이나 옷본을 바꿔 가며 시험하는 횟수가 한도에 묶입니다.
-- **메모리**: 검토용 AI 에이전트 둘과 시험을 함께 돌렸다가 16 GB가 바닥나 브라우저가 멈춘 적이 있습니다. 지금은 무거운 작업을 하나씩 차례로 돌립니다.
-
-### 옷의 완성도
-
-치수를 고친 티의 심사는 **7점과 6점**입니다. 이 프로젝트의 합격선은 둘 다 7점이라 **아직 합격하지 못했습니다.** 심각한 지적은 모두 등의 라벨이었고, 그 뒤에 라벨을 고쳤습니다(위 5번). 고친 티를 새 심사자 넷에게 비공식으로 보였을 때는 모두 7점이었지만, 공식 심사는 아직 받지 않았습니다.
-
-점수가 어느 정도인지 보려고 같은 질문을 다른 그림에도 했습니다. 전문가가 만들어 파는 3D 티 두 벌은 6점·6점과 7점·7점이었고, 컴퓨터 그림이라고 속이고 보여 준 진짜 착용 사진은 세 명이 모두 9점을 줬습니다. 자세와 배경, 조명이 달라 정확한 비교는 아닙니다.
-
-- 잔주름이 적어 천이 매끈해 보입니다.
-- 소매가 뻣뻣하게 벌어지고 겨드랑이에 천이 뭉칩니다.
-- 원단은 이 티를 직접 잰 값이 없어, 공개 실측표에서 고른 면 저지 값입니다.
-- 심사는 160 cm 가상 체형 하나로만 했습니다.
-- 두 번째 옷인 니트는 작업 중이고, 장바구니 연결은 아직 없습니다.
-
-## 쓴 도구
-
-| 도구 | 쓰는 곳 | 라이선스 |
-|---|---|---|
-| [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) (ZOZO) | 천 계산 | Apache-2.0 |
-| [GarmentCode](https://github.com/maria-korosteleva/GarmentCode) | 옷본 | MIT |
-| [Anny](https://github.com/naver/anny) (NAVER) | 가상 마네킹 | Apache-2.0, 몸 데이터 CC0 |
-| [three.js](https://threejs.org) | 3D 뷰어 | MIT |
-| [DeepFashion2](https://github.com/switchablenorms/DeepFashion2) | 사진에서 옷 윤곽 찾기 | 비상업 연구용 |
-| Claude | 사진 기준점 읽기, 블라인드 심사 | 상용 서비스 |
-
-DeepFashion2 때문에 지금 구성 그대로는 상업용으로 쓸 수 없습니다.
-
-## 저장소에 있는 것과 없는 것
-
-코드와 작업 기록만 있습니다. 상품 사진, 체형 스캔과 사람 사진, 내려받은 모델 가중치, 빌드 결과, API 키는 일부러 넣지 않았습니다. 그래서 내려받아 바로 실행되지는 않습니다.
-
-| 위치 | 내용 |
+| Check | Result |
 |---|---|
-| [`STATUS.md`](STATUS.md) | 지금 상태, 다음 할 일, 알려진 문제 |
-| [`drape/`](drape) | 옷 만들기: 사진 읽기, 옷본, 텍스처, 품질 검사, 뷰어, 시험(`test_*.py`) |
-| [`drape/gpu/`](drape/gpu) | 무료 GPU에서 돌리는 천 계산 |
-| [`gates.py`](gates.py), [`evidence/`](evidence) | 시험과 심사를 통과해야 커밋·공개되게 하는 장치와 그 기록 |
-| [`charts/`](charts) | 사이즈표 예시 |
-| 맨 위의 `fit*.py`, `measure.py` 등과 [`blender/`](blender) | 먼저 했던 작업: 영상으로 체형 재기. `measure.py`와 `garment_fit.py`는 옷 만들기에서도 씁니다 |
-| [`reports/`](reports), [`research_notes/`](research_notes) | 시작할 때 한 조사와 논문 메모 |
+| Cloth passing through cloth | 0 (7 frames checked) |
+| Cloth more than 4 mm inside the body | 0 (41 frames checked) |
+| Stretch, for 99% of the cloth | 8.6% or less at the worst moment |
+| Does the hem follow F = ma? | correlation 0.969, median error 0.07 g (median acceleration 0.40 g) |
 
-- 명령과 절차: [drape/HARNESS.md](drape/HARNESS.md)
-- 실패까지 적은 작업 기록: [drape/LOG.md](drape/LOG.md)
-- 먼저 했던 영상으로 체형 재기: [docs/body-measurement-notes.md](docs/body-measurement-notes.md)
+To see whether that last check means anything, I ran it on simulations I'd broken on purpose, with no gravity, no air, or double the weight. It caught all of them.
+
+My first version wobbled like thin rubber, because the simulated cloth never lost any energy as it moved. Once I added real air drag and the energy cloth loses when it bends, the hem's swing after stopping dropped from 24 mm to 7 mm at most. I haven't modelled the energy lost in stretching.
+
+The example motion barely swings the arms. The shirt is also an older version than the one in the table, and I've never had a moving garment judged.
+
+## Changing the size or the body
+
+I put the green tee on two virtual bodies in M and L and measured how much room was left around the chest.
+
+| | 182 cm | 170 cm, 80 kg |
+|---|---|---|
+| M | 19.5 cm | 12.0 cm |
+| L | 26.1 cm | 18.3 cm |
+
+The viewer can colour the garment by its distance from the body. On the plain tee below, the shoulders and chest touch while the sides of the waist stand about 6 cm away.
+
+![Front and back of a tee, coloured by the gap between cloth and body](docs/media/tee-ease.jpg)
+
+## What I learned
+
+For a while my garments passed the checks and still looked stiff. Much of that was my own doing: to get past a wrinkle check, I had raised the bending stiffness to about 140 times the measured value. Now a garment fails if any fabric value differs from the measured one.
+
+Another time, cloth kept sticking out behind the sleeve. I changed the arm angle, the friction and the height I dressed the body from, and it stayed. When I finally measured the sleeve in the product photo, its cap was about 13 cm high and mine was 6.5. Cutting the pattern to match got rid of it, and the new version won its comparison 6 to 0.
+
+I've also learned not to trust a number just because it gets closer to the photo. I once matched the amount of fine wrinkling, and the result lost 0 to 6 for looking like "crumpled paper". If a change loses the comparison now, I drop it, even when the numbers improve.
+
+## Running it
+
+You can't clone this and run it, because I keep the product photos, model weights and virtual bodies out of the repository. On a machine that has them, run this from the top folder:
+
+```bash
+# From photos to a 3D garment in one go (simulation runs on Kaggle)
+python drape/make_garment.py products/m<product id>:<size>
+
+# View it in 3D: http://localhost:8765/m<product id>.html
+python -m http.server 8765 --bind 127.0.0.1 --directory viewer
+```
+
+[drape/HARNESS.md](drape/HARNESS.md) lists the other commands, in Korean. I haven't added the walking code to this repository yet.
+
+| Where | What |
+|---|---|
+| [`drape/`](drape) | Reading photos, patterns, textures, quality checks, viewer and tests |
+| [`drape/gpu/`](drape/gpu) | Cloth simulation on free GPUs |
+| [`gates.py`](gates.py), [`evidence/`](evidence) | Blocks commits and releases until tests and judging pass, and keeps the records |
+| [`STATUS.md`](STATUS.md), [`drape/LOG.md`](drape/LOG.md) | Current state and work log, failures included (Korean) |
+| [`charts/`](charts) | Example size charts |
+| `fit*.py`, `measure.py` and others at the top, [`blender/`](blender) | Earlier work: measuring body shape from video |
+
+## Built with
+
+| Tool | Used for | License |
+|---|---|---|
+| [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) (ZOZO) | Cloth simulation | Apache-2.0 |
+| [GarmentCode](https://github.com/maria-korosteleva/GarmentCode) | Sewing patterns | MIT |
+| [Anny](https://github.com/naver/anny) (NAVER) | Virtual bodies | Apache-2.0, body data CC0 |
+| [Kimodo](https://github.com/nv-tlabs/kimodo) (NVIDIA) | Walking motion (example) | Apache-2.0 |
+| [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) | Removing photo backgrounds | MIT |
+| [DeepFashion2](https://github.com/switchablenorms/DeepFashion2) | Finding garment outlines | Non-commercial research |
+| [three.js](https://threejs.org) | 3D viewer | MIT |
+| [Blender](https://www.blender.org) | Rendering the walking clip | GPL |
+| Claude | Writing code, reading landmarks, comparing and judging | Commercial service |
+
+DeepFashion2 only allows non-commercial research, so the current setup can't be used commercially.
