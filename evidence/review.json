@@ -1,35 +1,65 @@
 {
- "code": "3e5225259358d1c0",
+ "code": "0d424dae3d70ce4c",
  "reviewers": [
-  "adf4263838357a135",
-  "a8abf6ab6ba70c9ec"
+  "aa1783afa6f5302d4",
+  "a3532ea0d9719cec1"
  ],
  "findings": [
   {
-   "title": "a photo whose length is 5 to 11 % wrong passed as another size's",
-   "proved_by": "A: rv2/a/syn.py, B: rv2/b/window.py, crop.py; front and back must now be as wide for their length within 3 %, cuts of 4 % and more refused (b/m2_real.py)",
+   "title": "the hand's shadow was blurred over 5 mm",
+   "proved_by": "B: rv4/b pictures; exact rays now, no evening out; 0.055 off at the worst of 24 scenes",
    "fixed": true
   },
   {
-   "title": "no test covered check() handing the shop's sizes on",
-   "proved_by": "A: a/wiring.py, B: b/mutrun.py; test (10) runs check() on files",
+   "title": "dark eyes and dark skin at the collar",
+   "proved_by": "B: rv4/b pictures; the light is worked out at the points themselves",
    "fixed": true
   },
   {
-   "title": "test (8) did not notice only the last size being looked at",
-   "proved_by": "A: a/faults.py; the match now comes first, second, third (FAULT=last)",
+   "title": "the inside of a garment stayed lit or dark wrongly when another piece was hidden",
+   "proved_by": "A and B: rv4/a, rv4/b; stored for every choice of the pieces shown",
    "fixed": true
   },
   {
-   "title": "the quality stamp left out in_round.py",
-   "proved_by": "B: b/hash.py; in_round, laid_sleeves, prints and cutout are in it",
+   "title": "a page with other lamps got the wrong ones",
+   "proved_by": "A: rv4/a; the page's own lamps are read",
    "fixed": true
   },
   {
-   "title": "test (10) failed on sound code for 12 % of its draws",
-   "proved_by": "A: a/flake.py, B: b/m2_u.py; u up to 0.86, 14 of 14 and 8 of 8 pass",
+   "title": "a page too old was skipped without a word",
+   "proved_by": "A: rv4/a; it says so",
+   "fixed": true
+  },
+  {
+   "title": "teeth on the hip with the garment hidden",
+   "proved_by": "B: rv4/b; every choice's edges are halved; 99th percentile 0.15 -> 0.04",
+   "fixed": true
+  },
+  {
+   "title": "ticks between the fingers' shadows",
+   "proved_by": "B: rv4/b; BESIDE; largest error at that spot 0.41 -> 0.13",
+   "fixed": true
+  },
+  {
+   "title": "a page of three pieces lost shades",
+   "proved_by": "A: rv4/a/t3.py, t3check.py",
+   "fixed": true
+  },
+  {
+   "title": "the test did not see sky, ease, sent, or LONG switched off",
+   "proved_by": "A: planted faults, now in FAULTS and caught",
+   "fixed": true
+  },
+  {
+   "title": "a seam's doubled edge was halved on one side only",
+   "proved_by": "A: a/leads.py, leads5.py; 3 to 12 open edges -> 0",
+   "fixed": true
+  },
+  {
+   "title": "teeth on the thin shadow under the collar",
+   "proved_by": "B: b/collar_zoom.png, check6.py; edges down to 0.5 mm where it shows",
    "fixed": true
   }
  ],
- "when": "2026-12-24 18:45"
+ "when": "2026-12-24 21:55"
 }

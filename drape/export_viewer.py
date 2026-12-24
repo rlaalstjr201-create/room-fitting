@@ -276,6 +276,7 @@ for m in meshes:
     m["sky"] = np.stack(open_sky(m["V"], _n, _solid), 1).astype(np.float32)
 # and the light the surfaces send one another (bounce)
 from bounce import sent
+from lamp_shade import shaded
 from viewer_light import LAMPS, GROUND, ROUND, SKY, mean_colour, packed, page
 def texture_of(m):
     if not m.get("tex"):
@@ -340,7 +341,7 @@ floor.material.onBeforeCompile = s => {      // and it fades out away from the f
   s.vertexShader = "varying vec2 vAt;\\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\\nvAt = position.xy;");
   s.fragmentShader = "varying vec2 vAt;\\n" + s.fragmentShader.replace("#include <tonemapping_fragment>", "gl_FragColor.a *= 1.0 - smoothstep(0.2, 0.7, length(vAt));\\n#include <tonemapping_fragment>"); };
 floor.rotation.x = -Math.PI / 2; floor.position.y = -0.002; scene.add(floor);
-// cloth and body keep the lamps' light off what lies behind them
+// cloth and body keep the lamps' light off the floor; off one another: lamp_shade.py
 r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap; r.shadowMap.autoUpdate = false; r.shadowMap.needsUpdate = true;      // nothing moves: drawn once, and when a piece is hidden
 for (const l of lamps) { l.castShadow = true; l.shadow.mapSize.set(1024, 1024); l.shadow.bias = -0.0005; l.shadow.normalBias = 0.006; l.shadow.radius = 4;
   l.target.position.set(0, 0.9, 0); scene.add(l.target); const c = l.shadow.camera; c.left = c.bottom = -1.1; c.right = c.top = 1.1; c.near = 0.5; c.far = 8; }
@@ -407,7 +408,7 @@ addEventListener("resize", () => { cam.aspect = innerWidth / innerHeight; cam.up
   // drawn from a seventh of the way to the figure on: from 0.05 m on, skin came through trousers 0.3 mm off it (code review, 2026-12-22)
   cam.near = cam.position.distanceTo(ctl.target) / 7; cam.updateProjectionMatrix(); r.render(scene, cam); })();
 </script></body></html>"""
-html = page(html).replace("DATAJSON", json.dumps(data)).replace("LEGEND", legend + " cm 이상")
+html = shaded(page(html).replace("DATAJSON", json.dumps(data))).replace("LEGEND", legend + " cm 이상")
 name_ = os.path.splitext(os.path.basename(out))[0]
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 if os.path.abspath(out) == str(__import__("gates").ROOT / f"viewer/{name_}.html"):      # whose page it is: gates.py page

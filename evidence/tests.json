@@ -1,7 +1,23 @@
 {
- "code": "3e5225259358d1c0",
- "when": "2026-12-24 18:44",
+ "code": "0d424dae3d70ce4c",
+ "when": "2026-12-24 21:55",
  "tests": {
+  "test_lamp_shade.py 0": {
+   "ok": true,
+   "tail": "the inner side is drawn at 70, the lamps' sums say 74.6\ncaught: m.visible = o.shown; | the inner side with the first piece hidden is drawn at 75, the lamps' sums say 59.7\ncaught: , \"vLimp[ UNROLL | the outer side is drawn at 233, the lamps' sums say 62.0\nseed 0: ok\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
+  },
+  "test_lamp_shade.py 1": {
+   "ok": true,
+   "tail": "the inner side is drawn at 77, the lamps' sums say 52.5\ncaught: m.visible = o.shown; | the inner side with the first piece hidden is drawn at 52, the lamps' sums say 72.5\ncaught: , \"vLimp[ UNROLL | the outer side is drawn at 233, the lamps' sums say 81.2\nseed 1: ok\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
+  },
+  "test_straight_rays.py 0": {
+   "ok": true,
+   "tail": "caught: whole > z + 0.1 | a point sees through a triangle, or is hidden by none\ncaught: whole < z + START | a point sees through a triangle, or is hidden by none\ncaught: x1 = int((min( | a point sees through a triangle, or is hidden by none\ncaught: if (d1 < 0 or d2 < 0) and | a point sees through a triangle, or is hidden by none\ncaught: START = -0.0004 | a surface hides its own points\nseed 0: ok"
+  },
+  "test_finer.py 0": {
+   "ok": true,
+   "tail": "caught: (mid < 0).argmax(1) | a point that is not there\ncaught: (a, c, bc))), (3 | the pieces do not cover the triangles once\ncaught: np.arange | a point that is not there\ncaught: (ab, bc, c)))): | a gap\ncaught: 0, np | a point that is not there\nseed 0: ok"
+  },
   "test_worn_colour.py 0": {
    "ok": true,
    "tail": "PASS"
@@ -60,7 +76,7 @@
   },
   "test_pose_set.py 1": {
    "ok": true,
-   "tail": " | C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpy7o1uoqn/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -9.4 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
+   "tail": " | C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp15lhghhs/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -9.4 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
   },
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -112,11 +128,11 @@
   },
   "gpu/test_modal_run.py 0": {
    "ok": true,
-   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 158 looks or writes failed\nseed 0: ok"
+   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 298 looks or writes failed\nseed 0: ok"
   },
   "gpu/test_modal_run.py 1": {
    "ok": true,
-   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 230 looks or writes failed\nseed 1: ok"
+   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 297 looks or writes failed\nseed 1: ok"
   },
   "gpu/test_rest_on.py 0": {
    "ok": true,
@@ -332,11 +348,11 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "tail": "seed 0: ok"
+   "tail": " page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
   },
   "test_exposure.py 1": {
    "ok": true,
-   "tail": "seed 1: ok"
+   "tail": " page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
   },
   "test_viewer_frame.py": {
    "ok": true,

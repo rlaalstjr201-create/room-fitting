@@ -4,6 +4,7 @@ darker than their photographs (code review, 2026-12-23). The texture holds the p
 point should be. The body and the light on it stay as they are, and so does the little light the cloth sends on (bounce.py).
 
   python drape/exposure.py viewer/<name>.html      photographs the page (server on 8765), writes the strength into it, photographs it again and checks it: 0, or 1 and why"""
+import functools
 import pathlib
 import re
 import subprocess
@@ -14,6 +15,7 @@ import numpy as np
 from PIL import Image
 from scipy.ndimage import binary_erosion
 
+import lamp_shade
 import viewer_light as vl
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,8 +32,13 @@ MESH = "  const m = new THREE.Mesh(g, mat);"
 STRENGTH = re.compile(r'\(d\.name === "' + FIGURE + r'" \? "" : "outgoingLight \*= ([0-9.]+); "\) \+ (?="float top = max\()')
 
 
+@functools.lru_cache(2)      # the rays of a kept page take 20 s, and its light is set in three steps
 def renewed(html):
     """a page from before 2026-12-21 has no brightness curve and no place for the strength: it gets both, so that a kept version is compared in the same light"""
+    if lamp_shade.placed(html):      # nor its lamps' light worked out before 2026-12-24
+        html = lamp_shade.shaded(html)
+    elif lamp_shade.SHADER not in html and html.count(MESH) == 1:
+        print("this page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one", file=sys.stderr)
     if PRESS in html or "vSent" in html or html.count(MESH) != 1:      # vSent: the bounced light, of the same day as the curve
         return html
     late = ('  { const before = mat.onBeforeCompile; mat.onBeforeCompile = s => { before(s); s.fragmentShader = s.fragmentShader.replace("#include <opaque_fragment>", "'
