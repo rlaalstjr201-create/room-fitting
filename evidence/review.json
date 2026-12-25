@@ -1,45 +1,120 @@
 {
- "code": "b875399169a04cf8",
+ "code": "86d510a00e959867",
  "reviewers": [
-  "a34303692a1b595c4",
-  "a23fe63bcefabf507"
+  "ab1acb92dbba134a8",
+  "a72eb7ca4f420497b"
  ],
  "findings": [
   {
-   "title": "Pale trousers are read as garbage instead of refused",
-   "proved_by": "a34303692a1b595c4",
+   "title": "A float32 body tears the cut legs",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "A width that leaves through the hem is read far too narrow",
-   "proved_by": "a34303692a1b595c4",
+   "title": "Ankles almost touching give outlines that overlap",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "The new thigh key is ignored for jeans, and silently missed under a wide hip",
-   "proved_by": "a34303692a1b595c4",
+   "title": "One foot ahead: the shoes' front lines are taken in the middle of both",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "A tapered leg with a knee gives a hem 1.6 to 1.8 cm too narrow",
-   "proved_by": "a34303692a1b595c4",
+   "title": "Wide, turned-out feet are cut off and cross themselves",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "Hems that touch: the dip in the waist is taken for the fork",
-   "proved_by": "a23fe63bcefabf507",
+   "title": "Turned-out feet are refused though they can be made whole",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "test_trouser_panels passes with FAULT=low on some seeds",
-   "proved_by": "a23fe63bcefabf507",
+   "title": "A wall on the floor's grid points is missed",
+   "proved_by": "ab1acb92dbba134a8",
    "fixed": true
   },
   {
-   "title": "Curved legs give a wrong hem or a refusal with the wrong reason",
-   "proved_by": "a23fe63bcefabf507",
+   "title": "Laces turned inside out pass the test",
+   "proved_by": "ab1acb92dbba134a8",
+   "fixed": true
+  },
+  {
+   "title": "The guard for a whole surface passes broken ones",
+   "proved_by": "ab1acb92dbba134a8",
+   "fixed": true
+  },
+  {
+   "title": "Evenly spaced outlines make turned-out feet go through themselves",
+   "proved_by": "ab1acb92dbba134a8",
+   "fixed": true
+  },
+  {
+   "title": "Ankles 1 mm apart cross each other",
+   "proved_by": "ab1acb92dbba134a8",
+   "fixed": true
+  },
+  {
+   "title": "One leg before the other is refused with a wrong reason (still refused: the shoes tell left from right by the sign of x; the message now says so)",
+   "proved_by": "ab1acb92dbba134a8",
+   "fixed": true
+  },
+  {
+   "title": "The ankle's height over the standing shoe is not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "The drawn-out ankle and the heel are not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "The shoe's place, laces and waist are not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "The command line is not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "The shoe's shape under the cloth and the toe's drop are not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "The search reach in body_cross is not tested",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "A corner exactly in the other's plane is missed",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "An empty face list stops with an error",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "A job name without .npz writes another file",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "poses accepts a surface that goes through itself",
+   "proved_by": "a72eb7ca4f420497b",
+   "fixed": true
+  },
+  {
+   "title": "test_ground_sheet fails on correct code when a stance needs even spacing",
+   "proved_by": "a72eb7ca4f420497b",
    "fixed": true
   }
  ],
- "when": "2026-12-26 04:24"
+ "when": "2026-12-26 05:55"
 }
