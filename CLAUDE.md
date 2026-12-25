@@ -1,5 +1,5 @@
 # bodyscan
-시작할 때 읽을 것: `STATUS.md`(지금 상태와 다음 할 일), `drape/HARNESS.md`(명령).
+시작할 때 읽을 것: `DONE.md`(프로그램의 완료조건과 순서), `STATUS.md`(지금 상태와 다음 할 일), `drape/HARNESS.md`(명령).
 필요할 때만: `drape/LOG.md`(날짜별 기록과 원인), `trust-ledger.md`(교정 기록).
 
 ## 규칙과 강제수단
