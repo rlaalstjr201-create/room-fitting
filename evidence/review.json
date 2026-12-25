@@ -1,41 +1,40 @@
 {
- "code": "68285fed40b4f9a0",
+ "code": "75391d49d7775ba9",
  "reviewers": [
-  "a6ca63bf314da6de1",
-  "aa4e3a45cde32dd56"
+  "ad6b5c80dc5d8f317",
+  "a344bcde599b7574c"
  ],
  "findings": [
   {
-   "title": "The back's middle seam got a corner",
-   "proved_by": "a6ca63bf314da6de1 and aa4e3a45cde32dd56: 6.9 degrees on _new.json at 6 cm. Both looked at the mend: gone, at most .48",
+   "title": "Touching thighs sent the crotch down the legs",
+   "proved_by": "a344bcde599b7574c: n170d_14 67.9 for 79.9, waist 6.3 cm off; m160j. Looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "A dart less than 4 cm deep was not seen and the waist went up and down",
-   "proved_by": "a6ca63bf314da6de1: yoke 5/3, 4/3; aa4e3a45cde32dd56: yoke 6/2.5. Both looked at the mend: gone",
+   "title": "A body off the middle or leaning gave another crotch",
+   "proved_by": "ad6b5c80dc5d8f317: cr.py, real_mut.py; a344bcde599b7574c: recentre.py. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "The waist came out less smaller than asked",
-   "proved_by": "a6ca63bf314da6de1 and aa4e3a45cde32dd56: 5.68 for 6 cm. Both looked at the mend: gone, within .04",
+   "title": "The test had no such bodies, the wrong arm labels, and did not run main()",
+   "proved_by": "ad6b5c80dc5d8f317: mut.py; a344bcde599b7574c: plant.py. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "Negative, nan and impossible amounts were accepted",
-   "proved_by": "a6ca63bf314da6de1 and aa4e3a45cde32dd56: -4, nan, 40 cm wrote a file. Now refused on every back with darts",
+   "title": "A height in metres or beyond the body was taken",
+   "proved_by": "ad6b5c80dc5d8f317: lim.py; a344bcde599b7574c. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "The test could not see any of these",
-   "proved_by": "aa4e3a45cde32dd56: mut.py, six faults passed. Mend looked at: caught (mut2.py)",
+   "title": "A body in loose triangles gave a wrong waist silently",
+   "proved_by": "a344bcde599b7574c: new.py, at the mend. Refused since; planted fault 'loose' is caught; not looked at again",
    "fixed": true
   },
   {
-   "title": "The waist's line dips at the middle of a back without darts",
-   "proved_by": "a6ca63bf314da6de1: n.py, 209 degrees; aa4e3a45cde32dd56: r4.py, 209 degrees on sample_jeans at 6 cm; 187.7 on the jeans",
-   "fixed": false,
-   "limit": "`back_waist.py`로 6 cm를 줄이면 허리선이 뒤 가운데에서 꺾인다. 청바지 8도, 다트 없는 뒤판 약 30도, 밑위 22 cm 23도. 옆 솔기에서도 청바지 기준 8도 더 꺾인다. 다트 없는 바지를 줄여 입힐 때 다시 고친다."
+   "title": "The test missed the hull, the band's two edges and 2 % in the amount told",
+   "proved_by": "a344bcde599b7574c: plant2.py, at the mend. Planted faults hull, ends and told are caught since; not looked at again",
+   "fixed": true
   }
  ],
- "when": "2026-12-25 10:59"
+ "when": "2026-12-25 17:35"
 }
