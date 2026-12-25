@@ -44,7 +44,7 @@ hips = 2 * C["엉덩이단면"]
 # cloth below it stands out wider than the waist at once and falls straight. Dressed with the top cut 92 / 104 / 114,
 # 114 looked like that; 79 (1.2 x the elastic) clung to the hips. So the top is cut as wide as 2 x 엉덩이단면 again.
 WAIST_CUT = float(os.environ.get("WAIST_CUT_CM") or 2 * C.get("허리재단단면", C["엉덩이단면"]))
-LEG_TARGET = C["엉덩이단면"]          # leg girth just below the crotch (cm)
+LEG_TARGET = 2 * C.get("허벅지단면_실측", C["엉덩이단면"] / 2)      # leg girth just below the crotch (cm); 허벅지단면_실측: the flat photo's leg line, drawn on up to the crotch
 if STD and FIXED:
     # Jeans (2026-12-10, OHESHIO denim): the waist is cut to the chart's waist (2 x 허리단면), the hip to 2 x 엉덩이단면.
     # The leg below the crotch is left at GarmentCode's least (half the hip + the crotch extension) unless the chart
@@ -53,7 +53,7 @@ if STD and FIXED:
     # 엉덩이단면_실측: the hip read off the product's own flat-lay photo when the chart's number does not match it
     # (OHESHIO denim: chart 52, flat lay 45-46; a 104 hip hung 15 cm too wide and the whole front stood out).
     hips = 2 * C.get("엉덩이단면_실측", C["엉덩이단면"]); waist = 2 * C["허리단면"]
-    LEG_TARGET = 2 * C["허벅지단면"] if C.get("허벅지단면") else 0
+    LEG_TARGET = 2 * C.get("허벅지단면_실측", C.get("허벅지단면") or 0)
     P = {"leg_circ": max(LEG_TARGET - 5, hips / 2 + 0.12 * hips - 5), "hips": hips, "waist": waist,
          "hip_back_width": hips * mf["hip_back_width"] / mf["hips"],
          "waist_back_width": waist * mf["waist_back_width"] / mf["waist"]}
@@ -177,6 +177,8 @@ if STD:
             des["pants"]["flare"]["v"] = f0 + (2 * C["밑단단면"] - hm) / slope
         pat = Pants(body, des).assembly().pattern
     pf, pb = pat["panels"]["pant_f_r"], pat["panels"]["pant_b_r"]
+    if "허벅지단면_실측" in C and abs(lg - LEG_TARGET) > 1:
+        print(f"WARNING: the leg below the crotch is {lg:.1f} cm round, not {LEG_TARGET:.1f}: the hip (or 허리재단단면) holds it wider")
     if not (ok_h and ok_m and ok_r):
         print(f"WARNING: the pattern does not match the chart (length ok {ok_h}, hem ok {ok_m}, front rise ok {ok_r}: {fr:.1f} vs {C.get('밑위')}); rise is held in [0.5, 1]")
 # leg_shape = "straight" (chart top level; jeans, from the flat lay): the leg runs at about the hem's width up to the thigh and widens into

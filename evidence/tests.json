@@ -1,10 +1,10 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-25 18:29",
+ "when": "2026-12-26 04:33",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
-   "code": "d06aeca05e805609",
+   "code": "27cfbd1aee6bed4b",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -19,7 +19,7 @@
   },
   "test_lamp_shade.py 1": {
    "ok": true,
-   "code": "d06aeca05e805609",
+   "code": "27cfbd1aee6bed4b",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -82,7 +82,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "f9a452e0b5f1ceda",
+   "code": "82b62802567990b7",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -94,7 +94,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "f9a452e0b5f1ceda",
+   "code": "82b62802567990b7",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -106,7 +106,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "807238c6a196c35b",
+   "code": "3959553779337096",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -385,7 +385,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "1cfffdbdec379b50",
+   "code": "0fe7df39fa3208ac",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -464,7 +464,7 @@
   },
   "test_gate_program.py": {
    "ok": true,
-   "code": "66ccca795395aaf6",
+   "code": "f1f32b50db3b85ab",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -476,7 +476,7 @@
   },
   "test_gate_program.py 1": {
    "ok": true,
-   "code": "66ccca795395aaf6",
+   "code": "f1f32b50db3b85ab",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -530,7 +530,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "ab12976cd627e121",
+   "code": "4082dcaeda8f5e71",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -544,7 +544,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "ab12976cd627e121",
+   "code": "4082dcaeda8f5e71",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -791,7 +791,7 @@
   },
   "test_weld.py": {
    "ok": true,
-   "code": "327f8ca38e124023",
+   "code": "2ba2559fdf7df8b5",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_weld.py"
@@ -800,7 +800,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "51ba758622369cd3",
+   "code": "d03357adb95276f0",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -809,7 +809,7 @@
   },
   "test_relax_seams.py": {
    "ok": true,
-   "code": "2717c5f7a4befab7",
+   "code": "7819011f7cc078e1",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_relax_seams.py"
@@ -824,7 +824,7 @@
   },
   "test_viewer_light.py": {
    "ok": true,
-   "code": "d7fdd2fa7b7bed66",
+   "code": "d5492edcc8c78f7f",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -834,7 +834,7 @@
   },
   "test_viewer_light.py 1": {
    "ok": true,
-   "code": "d7fdd2fa7b7bed66",
+   "code": "d5492edcc8c78f7f",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -844,7 +844,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "d69fe9d7e614e3f9",
+   "code": "2f8f5cb9a2d5fbdb",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -878,7 +878,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "d69fe9d7e614e3f9",
+   "code": "2f8f5cb9a2d5fbdb",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -912,7 +912,7 @@
   },
   "test_viewer_frame.py": {
    "ok": true,
-   "code": "2c50f75111cccef6",
+   "code": "1db7c30ca5053488",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -924,7 +924,7 @@
   },
   "test_viewer_frame.py 1": {
    "ok": true,
-   "code": "2c50f75111cccef6",
+   "code": "1db7c30ca5053488",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -966,7 +966,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "6a656db4605348b3",
+   "code": "4609a0476df7665b",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -983,7 +983,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "6a656db4605348b3",
+   "code": "4609a0476df7665b",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -1012,7 +1012,7 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "3bf812d143c178e5",
+   "code": "67fcd0ae6717d067",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1071,6 +1071,7 @@
     "drape/lamp_truth.py",
     "drape/landmarks.py",
     "drape/larger_print.py",
+    "drape/leg_width.py",
     "drape/make_garment.py",
     "drape/make_pants.py",
     "drape/make_proxy_body.py",
@@ -1123,6 +1124,7 @@
     "drape/test_lamp_shade.py",
     "drape/test_landmarks.py",
     "drape/test_larger_print.py",
+    "drape/test_leg_width.py",
     "drape/test_loop_subdivide.py",
     "drape/test_make_garment.py",
     "drape/test_make_tee.py",
@@ -1131,6 +1133,7 @@
     "drape/test_pattern_outline.py",
     "drape/test_photo_sizes.py",
     "drape/test_pose_body.py",
+    "drape/test_pose_legs.py",
     "drape/test_pose_set.py",
     "drape/test_print_check.py",
     "drape/test_prints.py",
@@ -1154,6 +1157,8 @@
     "drape/test_stand_out.py",
     "drape/test_straight_rays.py",
     "drape/test_tee_length.py",
+    "drape/test_trouser_edges.py",
+    "drape/test_trouser_panels.py",
     "drape/test_truth_points.py",
     "drape/test_turned_edge.py",
     "drape/test_viewer_body.py",
@@ -1162,6 +1167,8 @@
     "drape/test_waist_fit.py",
     "drape/test_weld.py",
     "drape/test_worn_colour.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_panels.py",
     "drape/turned_edge.py",
     "drape/viewer_body.py",
     "drape/viewer_frame.py",
@@ -1177,7 +1184,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "3bf812d143c178e5",
+   "code": "67fcd0ae6717d067",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1236,6 +1243,7 @@
     "drape/lamp_truth.py",
     "drape/landmarks.py",
     "drape/larger_print.py",
+    "drape/leg_width.py",
     "drape/make_garment.py",
     "drape/make_pants.py",
     "drape/make_proxy_body.py",
@@ -1288,6 +1296,7 @@
     "drape/test_lamp_shade.py",
     "drape/test_landmarks.py",
     "drape/test_larger_print.py",
+    "drape/test_leg_width.py",
     "drape/test_loop_subdivide.py",
     "drape/test_make_garment.py",
     "drape/test_make_tee.py",
@@ -1296,6 +1305,7 @@
     "drape/test_pattern_outline.py",
     "drape/test_photo_sizes.py",
     "drape/test_pose_body.py",
+    "drape/test_pose_legs.py",
     "drape/test_pose_set.py",
     "drape/test_print_check.py",
     "drape/test_prints.py",
@@ -1319,6 +1329,8 @@
     "drape/test_stand_out.py",
     "drape/test_straight_rays.py",
     "drape/test_tee_length.py",
+    "drape/test_trouser_edges.py",
+    "drape/test_trouser_panels.py",
     "drape/test_truth_points.py",
     "drape/test_turned_edge.py",
     "drape/test_viewer_body.py",
@@ -1327,6 +1339,8 @@
     "drape/test_waist_fit.py",
     "drape/test_weld.py",
     "drape/test_worn_colour.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_panels.py",
     "drape/turned_edge.py",
     "drape/viewer_body.py",
     "drape/viewer_frame.py",
@@ -1384,7 +1398,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "c8a7ecb1f5dcf313",
+   "code": "30c628e2a5cc9b13",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1545,6 +1559,75 @@
     "drape/test_hem_roll.py"
    ],
    "tail": "ok 300 pairs of trousers"
+  },
+  "test_pose_legs.py 0": {
+   "ok": true,
+   "code": "77bc61eaaa705e8d",
+   "opened": [
+    "drape/pose_legs.py",
+    "drape/test_pose_legs.py"
+   ],
+   "tail": "\nknees 24.0, ankles 9.0 cm apart, toes 9.0 deg out\nplanted legs.check(V - d[\"V\"] + own, -> ['legs posed before: not refused']\nknees 24.0, ankles 9.0 cm apart, toes 12.0 deg out\nknees 24.0, ankles 9.0 cm apart, toes 12.0 deg out\nknees 24.5, ankles 8.3 cm apart, toes 9.0 deg out\nknees 8.0, ankles 14.0 cm apart, toes 9.0 deg out\nplanted nonzero((up < .06) & -> ['thighs in each other: not refused']\nok"
+  },
+  "test_pose_legs.py 1": {
+   "ok": true,
+   "code": "77bc61eaaa705e8d",
+   "opened": [
+    "drape/pose_legs.py",
+    "drape/test_pose_legs.py"
+   ],
+   "tail": ".5, ankles 8.3 cm apart, toes 9.0 deg out\nknees 22.0, ankles 2.0 cm apart, toes 9.0 deg out\nplanted False -> ['feet in each other: not refused']\nknees 24.0, ankles 9.0 cm apart, toes 12.0 deg out\nknees 24.0, ankles 9.0 cm apart, toes 12.0 deg out\nknees 24.5, ankles 8.3 cm apart, toes 9.0 deg out\nknees 24.0, ankles 9.0 cm apart, toes 9.0 deg out\nplanted run == out -> ['the run was written over']\nok"
+  },
+  "test_trouser_edges.py 0": {
+   "ok": true,
+   "code": "464b2ba5541ca1ec",
+   "opened": [
+    "drape/test_trouser_edges.py",
+    "drape/trouser_edges.py"
+   ],
+   "tail": "trouser edges: 300 random patterns, the waist, side seam, inseam and band where they were drawn"
+  },
+  "test_trouser_panels.py 1": {
+   "ok": true,
+   "code": "f4eb1e614b92ead2",
+   "opened": [
+    "drape/prep_panels_lib.py",
+    "drape/test_trouser_edges.py",
+    "drape/test_trouser_panels.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_panels.py"
+   ],
+   "tail": "trouser panels: 60 random patterns meshed, 4 stood round a body"
+  },
+  "test_trouser_panels.py 0": {
+   "ok": true,
+   "code": "f4eb1e614b92ead2",
+   "opened": [
+    "drape/prep_panels_lib.py",
+    "drape/test_trouser_edges.py",
+    "drape/test_trouser_panels.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_panels.py"
+   ],
+   "tail": "trouser panels: 60 random patterns meshed, 4 stood round a body"
+  },
+  "test_leg_width.py 0": {
+   "ok": true,
+   "code": "2f1760bb6b31ee2a",
+   "opened": [
+    "drape/leg_width.py",
+    "drape/test_leg_width.py"
+   ],
+   "tail": "leg width: 25 drawn trousers read right, five unreadable pictures refused; on average off by 0.09 cm"
+  },
+  "test_leg_width.py 1": {
+   "ok": true,
+   "code": "2f1760bb6b31ee2a",
+   "opened": [
+    "drape/leg_width.py",
+    "drape/test_leg_width.py"
+   ],
+   "tail": "leg width: 25 drawn trousers read right, five unreadable pictures refused; on average off by 0.11 cm"
   }
  }
 }

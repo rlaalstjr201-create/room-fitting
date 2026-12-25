@@ -1,46 +1,45 @@
 {
- "code": "b7d36beb0fca26ee",
+ "code": "b875399169a04cf8",
  "reviewers": [
-  "a34dadd02e2c3f039",
-  "ad91fc497815bf04e"
+  "a34303692a1b595c4",
+  "a23fe63bcefabf507"
  ],
  "findings": [
   {
-   "title": "The GPU bundle lacked hem_roll.py and every job would have stopped",
-   "proved_by": "a34dadd02e2c3f039: bundle.py, test_stages.py; ad91fc497815bf04e. Both looked at the mend: gone",
+   "title": "Pale trousers are read as garbage instead of refused",
+   "proved_by": "a34303692a1b595c4",
    "fixed": true
   },
   {
-   "title": "A filed quality pass outlived a change of hem_roll.py",
-   "proved_by": "a34dadd02e2c3f039: sha.py; ad91fc497815bf04e: qc.py. Both looked at the mend: gone, with a test",
+   "title": "A width that leaves through the hem is read far too narrow",
+   "proved_by": "a34303692a1b595c4",
    "fixed": true
   },
   {
-   "title": "Rolls on a slanted hem were missed",
-   "proved_by": "a34dadd02e2c3f039: syn.py; ad91fc497815bf04e: slant.py. Both looked at the mend: gone",
+   "title": "The new thigh key is ignored for jeans, and silently missed under a wide hip",
+   "proved_by": "a34303692a1b595c4",
    "fixed": true
   },
   {
-   "title": "Shallow sag over a shoe and cloth on the floor read as rolls",
-   "proved_by": "a34dadd02e2c3f039: syn.py; ad91fc497815bf04e: prof.py. Mend: floor and sag up to 1.7 cm read 0; what is over 2 cm counts as a roll",
+   "title": "A tapered leg with a knee gives a hem 1.6 to 1.8 cm too narrow",
+   "proved_by": "a34303692a1b595c4",
    "fixed": true
   },
   {
-   "title": "The log and docstring claimed a clean divide, and named one failing check of two",
-   "proved_by": "a34dadd02e2c3f039: cls.py; ad91fc497815bf04e: all.py. Both looked at the mend: gone",
+   "title": "Hems that touch: the dip in the waist is taken for the fork",
+   "proved_by": "a23fe63bcefabf507",
    "fixed": true
   },
   {
-   "title": "The test had no sagging hem, only left legs, and did not see the limit",
-   "proved_by": "a34dadd02e2c3f039: mut.py; ad91fc497815bf04e. Both looked at the mend: gone",
+   "title": "test_trouser_panels passes with FAULT=low on some seeds",
+   "proved_by": "a23fe63bcefabf507",
    "fixed": true
   },
   {
-   "title": "A hem curled up tightly is not seen",
-   "proved_by": "a34dadd02e2c3f039: syn.py, a hem curled round on 10 mm or less reads 0",
-   "fixed": false,
-   "limit": "지름 2 cm보다 좁게 돌돌 말린 밑단은 `rolled_up`이 보지 못한다. 입힌 청바지 79벌에서 나온 적이 없다. 나오면 그때 고친다."
+   "title": "Curved legs give a wrong hem or a refusal with the wrong reason",
+   "proved_by": "a23fe63bcefabf507",
+   "fixed": true
   }
  ],
- "when": "2026-12-25 18:47"
+ "when": "2026-12-26 04:24"
 }
