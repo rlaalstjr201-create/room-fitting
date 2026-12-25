@@ -173,38 +173,6 @@ def loop_subdivide(V, F, inv, attrs):
 B = np.load(body_p); body = trimesh.Trimesh(B["V"], B["F"], process=False)
 meshes = [viewer_body.body_mesh(B, to3, lambda c: col8(srgb(c)))]
 
-def relax_seams(V, F, UV, sew, inv, band=0.04, its=40):
-    """the sim joins panels with sewing springs only: nothing resists bending ACROSS a seam, so seams hinge into sharp
-    creases (armhole and sleeve seams 2-4x sharper than the cloth beside them; user, 2026-12-12: 'the side looks caved
-    in', back folds). Real seams are smooth across (the allowance stiffens them). Taubin-smooth the welded surface in a
-    band of `band` (on the pattern) round each sewn edge, fading to nothing at its edge; open edges (neck, hem, cuffs)
-    stay put. V: welded positions per original point, inv: original -> welded point. Returns new V (per original)."""
-    from scipy.spatial import cKDTree
-    n = inv.max() + 1; P = np.zeros((n, 3)); np.add.at(P, inv, V); P /= np.bincount(inv)[:, None]
-    Fw = inv[F]; Fw = Fw[(Fw[:, 0] != Fw[:, 1]) & (Fw[:, 1] != Fw[:, 2]) & (Fw[:, 0] != Fw[:, 2])]
-    # weight: 1 on the seam, 0 at `band` from it, by distance on each panel's pattern (panels: pieces of the unwelded mesh)
-    import scipy.sparse as sp, scipy.sparse.csgraph as cg
-    E0 = np.vstack([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
-    _, comp = cg.connected_components(sp.coo_matrix((np.ones(len(E0)), (E0[:, 0], E0[:, 1])), shape=(len(V), len(V))), directed=False)
-    sv = np.unique(np.asarray(sew, int).ravel()); w0 = np.zeros(len(V))
-    for c in np.unique(comp[sv]):
-        m = np.nonzero(comp == c)[0]; s_ = np.intersect1d(sv, m)
-        d = cKDTree(UV[s_]).query(UV[m])[0]; w0[m] = np.clip(1 - d / band, 0, 1)
-    w = np.zeros(n); np.maximum.at(w, inv, w0)
-    E = np.vstack([Fw[:, [0, 1]], Fw[:, [1, 2]], Fw[:, [2, 0]]]); Es = np.sort(E, 1)
-    u_, cnt = np.unique(Es, axis=0, return_counts=True)
-    w[np.unique(u_[cnt == 1].ravel())] = 0                          # open edges of the welded garment hold
-    A = sp.coo_matrix((np.ones(2 * len(u_)), (np.r_[u_[:, 0], u_[:, 1]], np.r_[u_[:, 1], u_[:, 0]])), shape=(n, n)).tocsr()
-    A.data[:] = 1; deg = np.asarray(A.sum(1)).ravel(); deg[deg == 0] = 1
-    P0 = P.copy(); d0 = body_dist(P0)
-    for _ in range(its):
-        for lam in (0.5, -0.53):
-            P = P + (w * lam)[:, None] * (A @ P / deg[:, None] - P)
-    bad = body_dist(P) < np.minimum(d0, 0.004)                     # never into the body (cloth stands 3 mm off)
-    P[bad] = P0[bad]
-    relax_seams.moved = float(np.linalg.norm(P - P0, axis=1).max())
-    return P[inv]
-
 
 # distance to the body surface: nearest of dense points sampled on its faces (about 3 mm apart; no rtree needed)
 from scipy.spatial import cKDTree
@@ -233,10 +201,11 @@ for g in rest:
         F = orient(V, F, B["V"])
         V, Nw, nw = weld(V, F, D["sew"]); print(f"{name}: {nw} sewn points merged", flush=True)
         if os.environ.get("SEAM_RELAX", "1") == "1" and "UV" in D.files:
-            V = relax_seams(V, F, D["UV"], D["sew"], weld.inv)
+            from seam_relax import relax
+            V, moved = relax(V, F, D["UV"], D["sew"], weld.inv, body_dist)
             u_, i_ = np.unique(weld.inv, return_index=True)
             Nw = np.array(trimesh.Trimesh(V[i_], weld.inv[F], process=False).vertex_normals)[weld.inv]
-            print(f"{name}: seams smoothed across (moved at most {relax_seams.moved * 100:.1f} cm)", flush=True)
+            print(f"{name}: seams smoothed across (moved at most {moved * 100:.1f} cm)", flush=True)
             if os.environ.get("SEAM_DUMP"):                            # the smoothed garment, for measuring
                 np.savez(os.environ["SEAM_DUMP"], V=V, F=D["F"], UV=D["UV"], sew=D["sew"])
     if look.startswith("tex="):

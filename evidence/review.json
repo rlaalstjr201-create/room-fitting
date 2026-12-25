@@ -1,120 +1,55 @@
 {
- "code": "86d510a00e959867",
+ "code": "f75511107e701da7",
  "reviewers": [
-  "ab1acb92dbba134a8",
-  "a72eb7ca4f420497b"
+  "ac9cc5a29760b7b69",
+  "ade883bc5567bad72"
  ],
  "findings": [
   {
-   "title": "A float32 body tears the cut legs",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "A few edges at tight armpit folds come out sharper than before",
+   "proved_by": "ac9cc5a29760b7b69",
    "fixed": true
   },
   {
-   "title": "Ankles almost touching give outlines that overlap",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "The test passes shrinking and one-way smoothing",
+   "proved_by": "ac9cc5a29760b7b69",
    "fixed": true
   },
   {
-   "title": "One foot ahead: the shoes' front lines are taken in the middle of both",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "A garment shown on the wrong body stops with a message that blames the cloth",
+   "proved_by": "ac9cc5a29760b7b69",
    "fixed": true
   },
   {
-   "title": "Wide, turned-out feet are cut off and cross themselves",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "The test does not limit how much is smoothed",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   },
   {
-   "title": "Turned-out feet are refused though they can be made whole",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "The band measured across panels passes the test",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   },
   {
-   "title": "A wall on the floor's grid points is missed",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "Panels wound opposite ways make the seam slide",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   },
   {
-   "title": "Laces turned inside out pass the test",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "The log says every garment uses this step; tees and knits do not",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   },
   {
-   "title": "The guard for a whole surface passes broken ones",
-   "proved_by": "ab1acb92dbba134a8",
+   "title": "The body check undoes the fold limit",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   },
   {
-   "title": "Evenly spaced outlines make turned-out feet go through themselves",
-   "proved_by": "ab1acb92dbba134a8",
-   "fixed": true
-  },
-  {
-   "title": "Ankles 1 mm apart cross each other",
-   "proved_by": "ab1acb92dbba134a8",
-   "fixed": true
-  },
-  {
-   "title": "One leg before the other is refused with a wrong reason (still refused: the shoes tell left from right by the sign of x; the message now says so)",
-   "proved_by": "ab1acb92dbba134a8",
-   "fixed": true
-  },
-  {
-   "title": "The ankle's height over the standing shoe is not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "The drawn-out ankle and the heel are not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "The shoe's place, laces and waist are not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "The command line is not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "The shoe's shape under the cloth and the toe's drop are not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "The search reach in body_cross is not tested",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "A corner exactly in the other's plane is missed",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "An empty face list stops with an error",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "A job name without .npz writes another file",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "poses accepts a surface that goes through itself",
-   "proved_by": "a72eb7ca4f420497b",
-   "fixed": true
-  },
-  {
-   "title": "test_ground_sheet fails on correct code when a stance needs even spacing",
-   "proved_by": "a72eb7ca4f420497b",
+   "title": "The range in the test fails 3 of 120 correct seeds",
+   "proved_by": "ade883bc5567bad72",
    "fixed": true
   }
  ],
- "when": "2026-12-26 05:55"
+ "when": "2026-12-26 06:23"
 }
