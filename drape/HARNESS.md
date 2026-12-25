@@ -79,7 +79,7 @@
 계산기: ppf-contact-solver(ZOZO, Apache-2.0, 릴리스 2026-12-11-12-23). 모든 스텝이 뚫림 없음을 보장한다(CCD + 배리어). T4로 충분(드라이버 580 이상, CUDA 13).
 
 1. Colab 노트북(T4). 처음 한 번: 리눅스 릴리스 tgz를 `/content/ppf/`에 풀고 sha256 `5aa25047…e760b09a` 확인. 계산기의 `python/bin/python3`로 돌리고, 결과는 그 폴더 안에만 쓸 수 있다(밖에 쓰면 PermissionError) → 끝나면 `/content`로 복사. 이어서 `python3 build_solver.py /content/ppf/<푼 폴더>`(약 10분, 세션마다 한 번): 공개판은 단계마다 천의 원래 크기를 시작 자세로 새로 잡는다. 우리 판은 패턴(UV)으로 잡는다. 안 하면 시험과 옷 계산이 멈춘다. 만들어 둔 것은 이 PC의 `drape/gpu/results/solver_rest_from_uv.tgz`(실행 파일 + `rest_from_uv.txt`, git 제외)에 있다. 다음 세션에 이걸 올려 `target/cuda/release/`에 풀면 10분을 아낄 수 있을 것이다(라이브러리 경로가 빌드 폴더를 가리켜 `LD_LIBRARY_PATH`가 필요할 수 있음, 아직 해 보지 않음).
-2. `/content`에 올린다: `drape/gpu/*.py`, `drape/quality_gate.py`, `drape/fabrics.json`, `drape/gpu/seddi_other_jerseys.json`, `drape/gpu/jobs/m<id>.npz`. 올라가는 표시가 끝난 뒤에 실행한다(먼저 실행하면 옛 파일로 돈다).
+2. `/content`에 올린다: `drape/gpu/*.py`, `drape/quality_gate.py`, `drape/hem_roll.py`, `drape/fabrics.json`, `drape/gpu/seddi_other_jerseys.json`, `drape/gpu/jobs/m<id>.npz`. 올라가는 표시가 끝난 뒤에 실행한다(먼저 실행하면 옛 파일로 돈다).
    아래 3, 4는 늘 `host.sh`로 돌린다(`bash host.sh tests`, `bash host.sh garment m<id> <원단>`). 구김의 몫을 계산기에 잇는 것이 그 안에 있고, 없으면 `ppf_crumple.py`가 멈춘다. 한 번에 한 벌.
 3. 시험: `ppf_tests.py test 0`, `test 1`, `FAULT=bend … test 0`, `FAULT=stretch … test 0`, `FAULT=rest`, `memory`, `hem … test 0` → 출력의 EVIDENCE 줄까지 저장해 `python gates.py gpu <파일>`.
 4. 옷: `ppf_garment.py m<id>.npz <원단> m<id>_worn.npz` (봉제 → 솔기 붙이기 → 입고 팔 내리기 → 고운 메쉬로 가라앉히기). 이어서 `ppf_crumple.py`(같은 인자): 공으로 뭉쳤다가 다시 입는다. 접힌 자국을 얼마나 남길지는 상품의 `worn.json`에 적은 `"creases"`(0~1, 착용 사진과 우리 그림의 잔주름을 `exp/foldmap.py`로 재서 정한다. 다린 옷은 작고 구겨진 옷은 크다), 사진이 없으면 `MEMORY`. `ppf_view.py <job> <결과> <그림>`으로 Colab에서 바로 본다.

@@ -32,15 +32,17 @@ Checks (limits are ours, set where the two reference garments looked wrong / rig
              depth, width and bow of its sides, within 12 deg, and the neckline turns again where it meets the back at the shoulders)
   seam_open  the widest gap between two points sewn together, cm (our garments 0.0): both sleeves torn off passed (code review, 2026-12-13)   limit 0.1
   off_body   the cloth point farthest from the body, cm (our garments 7.7): a tee 3 m beside the body passed (code review, 2026-12-13)   limit 15
+  rolled_up  % of a trouser hem that has rolled up inside its leg by 2 cm or more (hem_roll.py)     limit 5
   size       the size of the cut cloth farthest from the chart's, cm: length, hem, shoulder, chest, sleeve (a chart changed to 90 cm passed a 64 cm tee: code review, 2026-12-13)   limit 1
   tex_stretch  % of cloth area whose photo texture is stretched over 1.6x one way against the other         limit 3 %
 Exit 1 if any check fails. Prints one line a check and where the worst spot is (x, y, z in metres; panel)."""
 import sys, os, json
 import numpy as np
 from scipy.spatial import cKDTree
+from hem_roll import rolled
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-LIMITS = {"fabric": 0, "body": 0, "stretch": 10.0, "crossing": 0, "in_body": 0, "crease": 0.5, "seam_fold": 40.0, "spike": 0, "notch": 0, "tex_stretch": 3.0, "tex_shade": 6.0, "tex_stain": 1.0, "turned_up": 5.0, "seam_open": 0.1, "off_body": 15.0, "size": 1.0}
+LIMITS = {"fabric": 0, "body": 0, "stretch": 10.0, "crossing": 0, "in_body": 0, "crease": 0.5, "seam_fold": 40.0, "spike": 0, "notch": 0, "tex_stretch": 3.0, "tex_shade": 6.0, "tex_stain": 1.0, "turned_up": 5.0, "rolled_up": 5.0, "seam_open": 0.1, "off_body": 15.0, "size": 1.0}
 AT_LEAST = {"shear": 5.0}
 LOOK = {"crease", "seam_fold", "spike", "shear"}       # how the cloth folds: shown, never a reason to fail (see the top)
 STAGE = {"size": "pattern", "notch": "pattern", "tex_stretch": "texture", "tex_shade": "texture", "tex_stain": "texture"}       # what has to be made again when a check fails; every other check is of the cloth as computed
@@ -300,6 +302,8 @@ def run(name, draped, bodyf, texuv=None, neck=None):
     sh = np.degrees(np.arcsin(np.clip(np.abs((J2[:, :, 0] * J2[:, :, 1]).sum(1)) / np.maximum(ln2.prod(1), 1e-9), 0, 1)))[okt]
     R["shear"] = (round(float(np.percentile(sh, 90)), 1), "below the limit the cloth behaves like paper: flat facets")
     tu = turned_up(V, UV, pid, names); R["turned_up"] = (round(tu[0], 1), where(inv[tu[2]]) if tu[2] is not None else "")
+    share, panel, point = rolled(V, UV, pid, names)
+    R["rolled_up"] = (round(share, 1), where(inv[point]) if panel else "")
     X = cloth_crossings(V, F, sew)
     R["crossing"] = (len(X), where(inv[X[0]]) if len(X) else "")
     Bd = np.load(bodyf); import trimesh

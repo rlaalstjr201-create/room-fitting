@@ -30,6 +30,12 @@ def shirt(r, how):
     th = th0 + UV[:, 0] / R + pid * np.pi; rad, z = np.full(len(UV), R), UV[:, 1].copy()
     if how == "turned_up":
         D = r.uniform(0.02, 0.08); k = z < D; rad[k] += np.minimum(D - z[k], 0.004); z[k] = 2 * D - z[k]
+    if how == "rolled_up":
+        names = ["pant_f_l", "pant_b_l"]
+        D = r.uniform(0.035, 0.1)
+        k = (z < D) & (UV[:, 0] < r.uniform(0.15, 1) * W) & (pid == int(r.integers(2)))      # some of one panel's hem is enough
+        rad[k] -= np.minimum(D - z[k], 0.004)
+        z[k] = 2 * D - z[k]
     if how == "stretch":
         z *= r.choice([0.85, 1.15])
     mid = int(np.argmin((UV[:, 0] - r.uniform(0.3, 0.7) * W) ** 2 + (UV[:, 1] - r.uniform(0.3, 0.7) * H) ** 2)); near = (pid == pid[mid]) & (np.linalg.norm(UV - UV[mid], axis=1) < 0.012)

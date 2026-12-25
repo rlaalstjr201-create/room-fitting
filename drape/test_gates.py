@@ -3,7 +3,7 @@ released and a commit let through; take away or spoil any one piece, in any orde
 A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
 turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
 A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
-Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, norelated, nopush, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, norelated, nopush, stampblind, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
 import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io, base64, re
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
@@ -14,6 +14,9 @@ if FAULT == "norelated":      # no test is asked for
     src = src.replace("    return related().stale(ROOT, now, TESTS, filed)", "    return []")
 if FAULT == "nopush":
     src = src.replace('.get("full") == sha(code_files())', ' is not None')
+if FAULT == "stampblind":      # a check of the cloth left out of the pass's stamp
+    assert src.count('"hem_roll", ') == 1
+    src = src.replace('"hem_roll", ', '')
 if FAULT == "rootblind":      # the files beside gates.py are nobody's business again
     src = src.replace(' or s in called() or', ' or').replace('"garment_fit.py", "measure.py", ', '')
 JUDGE = {"family": ('    if J.family(r["model"]) != want:', '    if False:'),      # a judge of either model taken
@@ -403,4 +406,10 @@ except SystemExit as e:
     bad.append("a review of other code was filed") if not e.code else None
 finally:
     sys.argv = old
+sys.path.insert(0, str(REPO / "drape"))
+import related
+stamped = src.split("def qc_sha():")[1].split("\ndef ")[0]
+for f in ("quality_gate", "print_check"):      # a pass filed under an older check must not hold (hem_roll.py was forgotten there, 2026-12-25)
+    uses = [m for m in related.imported((REPO / f"drape/{f}.py").read_text(encoding="utf-8")) if (REPO / f"drape/{m}.py").exists()]
+    bad += [f"{f}.py goes by {m}.py, and a pass outlives a change of it" for m in uses if f'"{m}"' not in stamped and f"/{m}.py" not in stamped]
 print("PASS" if not bad else "FAIL\n  " + "\n  ".join(bad[:8])); sys.exit(1 if bad else 0)

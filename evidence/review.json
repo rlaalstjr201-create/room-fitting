@@ -1,40 +1,46 @@
 {
- "code": "75391d49d7775ba9",
+ "code": "b7d36beb0fca26ee",
  "reviewers": [
-  "ad6b5c80dc5d8f317",
-  "a344bcde599b7574c"
+  "a34dadd02e2c3f039",
+  "ad91fc497815bf04e"
  ],
  "findings": [
   {
-   "title": "Touching thighs sent the crotch down the legs",
-   "proved_by": "a344bcde599b7574c: n170d_14 67.9 for 79.9, waist 6.3 cm off; m160j. Looked at the mend: gone",
+   "title": "The GPU bundle lacked hem_roll.py and every job would have stopped",
+   "proved_by": "a34dadd02e2c3f039: bundle.py, test_stages.py; ad91fc497815bf04e. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "A body off the middle or leaning gave another crotch",
-   "proved_by": "ad6b5c80dc5d8f317: cr.py, real_mut.py; a344bcde599b7574c: recentre.py. Both looked at the mend: gone",
+   "title": "A filed quality pass outlived a change of hem_roll.py",
+   "proved_by": "a34dadd02e2c3f039: sha.py; ad91fc497815bf04e: qc.py. Both looked at the mend: gone, with a test",
    "fixed": true
   },
   {
-   "title": "The test had no such bodies, the wrong arm labels, and did not run main()",
-   "proved_by": "ad6b5c80dc5d8f317: mut.py; a344bcde599b7574c: plant.py. Both looked at the mend: gone",
+   "title": "Rolls on a slanted hem were missed",
+   "proved_by": "a34dadd02e2c3f039: syn.py; ad91fc497815bf04e: slant.py. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "A height in metres or beyond the body was taken",
-   "proved_by": "ad6b5c80dc5d8f317: lim.py; a344bcde599b7574c. Both looked at the mend: gone",
+   "title": "Shallow sag over a shoe and cloth on the floor read as rolls",
+   "proved_by": "a34dadd02e2c3f039: syn.py; ad91fc497815bf04e: prof.py. Mend: floor and sag up to 1.7 cm read 0; what is over 2 cm counts as a roll",
    "fixed": true
   },
   {
-   "title": "A body in loose triangles gave a wrong waist silently",
-   "proved_by": "a344bcde599b7574c: new.py, at the mend. Refused since; planted fault 'loose' is caught; not looked at again",
+   "title": "The log and docstring claimed a clean divide, and named one failing check of two",
+   "proved_by": "a34dadd02e2c3f039: cls.py; ad91fc497815bf04e: all.py. Both looked at the mend: gone",
    "fixed": true
   },
   {
-   "title": "The test missed the hull, the band's two edges and 2 % in the amount told",
-   "proved_by": "a344bcde599b7574c: plant2.py, at the mend. Planted faults hull, ends and told are caught since; not looked at again",
+   "title": "The test had no sagging hem, only left legs, and did not see the limit",
+   "proved_by": "a34dadd02e2c3f039: mut.py; ad91fc497815bf04e. Both looked at the mend: gone",
    "fixed": true
+  },
+  {
+   "title": "A hem curled up tightly is not seen",
+   "proved_by": "a34dadd02e2c3f039: syn.py, a hem curled round on 10 mm or less reads 0",
+   "fixed": false,
+   "limit": "지름 2 cm보다 좁게 돌돌 말린 밑단은 `rolled_up`이 보지 못한다. 입힌 청바지 79벌에서 나온 적이 없다. 나오면 그때 고친다."
   }
  ],
- "when": "2026-12-25 17:35"
+ "when": "2026-12-25 18:47"
 }

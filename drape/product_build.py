@@ -507,7 +507,7 @@ def bundle(name, body):
         return None
     up = g / f"_up/{name}.zip"; up.parent.mkdir(exist_ok=True); new = up.with_suffix(".new")      # in its place only when whole
     with zipfile.ZipFile(new, "w", zipfile.ZIP_DEFLATED) as z:
-        for f in [*sorted(g.glob("*.py")), g / "host.sh", g / "seddi_other_jerseys.json", ROOT / "drape/quality_gate.py", ROOT / "drape/fabrics.json", solver, g / f"jobs/{name}.npz"]:
+        for f in [*sorted(g.glob("*.py")), g / "host.sh", g / "seddi_other_jerseys.json", ROOT / "drape/quality_gate.py", ROOT / "drape/hem_roll.py", ROOT / "drape/fabrics.json", solver, g / f"jobs/{name}.npz"]:
             z.write(f, f.name)
     os.replace(new, up); return up
 
