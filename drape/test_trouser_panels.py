@@ -4,16 +4,19 @@
   (3) each leg's two panels only turn and shift: no length in them changes; they stay on their own side of the middle; the fronts stand before the body
       and the backs behind it, CLEAR of it; the band is at the lowest place over the hip where the body is no rounder than it
   (4) a seam's points are paired in the same order at both ends: the pairs' places across the room run the same way
+  (6) an elastic waist that is given a height over the crotch is worn there
   (5) a panel whose edges do not follow one another is refused, not made into another shape
 Planted faults that must fail: FAULT=count (sewn edges counted each alone), FAULT=cord (the cord's share
 taken for what is taken away), FAULT=elastic (its depth ignored),
 FAULT=stretch (the panel made wider to cover the leg), FAULT=order (seams never turned round), FAULT=low
-(the band at the highest place that fits), FAULT=loop (not refused). Run: python drape/test_trouser_panels.py <seed>"""
+(the band at the highest place that fits), FAULT=loop (not refused),
+FAULT=above (the height an elastic waist is worn at not heeded), FAULT=small (not told). Run: python drape/test_trouser_panels.py <seed>"""
 import contextlib
 import io
 import os
 import pathlib
 import sys
+from unittest import mock
 
 import numpy as np
 
@@ -25,6 +28,8 @@ import trouser_panels as T
 FAULTS = {"count": ("            count[x] = most", "            pass"), "cord": ('= 1 - cord["drawn"]', '= cord["drawn"]'),
           "elastic": ('top - elastic["deep_cm"] / 100', 'top - 1'),
           "stretch": ("return (P - top) @ R.T + top", "return (P - top) * [1.05, 1] @ R.T + top"), "order": ("            b = b[::-1]\n", "            pass\n"),
+          "small": ("there > cut * 100", "False"),
+          "above": ('"above_cm" in gum', "False"),
           "loop": ("if any(a[1] != b[0]", "if False and any(a[1] != b[0]"), "low": ("fits.min() if len(fits)", "fits.max() if len(fits)")}
 if FAULT := was.get("FAULT", ""):
     text = pathlib.Path(T.__file__).read_text(encoding="utf-8")
@@ -124,9 +129,44 @@ def stands(r, case):
         assert np.median(np.abs(across[:, 2])) < .06, (case, "a seam is paired the wrong way round")
 
 
+def worn_low(r, case):
+    """an elastic waist worn at a height of its own (centimetres over the crotch), lower or higher than it would find by itself, still wanting to be as
+    narrow as it is; and it is said when it cannot be stretched so far. The crotch's place and the girth are waist_fit.py's to find"""
+    pat, B = made.trousers(r, loop=True, least=28)[0], standing(r)
+    for n, q in pat["panels"].items():
+        x = np.array(q["vertices"])[:, 0]
+        q["translation"] = [1 - x.min() if n[-1] == "l" else -1 - x.max(), 0, 0]
+    cut = 2 * sum(np.linalg.norm(np.diff(T.edges.corners(pat, n, i), axis=0)) for n in ("pant_f_l", "pant_b_l") for i in T.edges.waist(pat, n))
+    above, crotch, small = r.uniform(*T.waist_fit.WORN), r.uniform(70, 72) + 20 * (case % 2), case > 1
+    pat["elastic"] = dict(round_cm=60, deep_cm=4, above_cm=above)
+    F, lab, said, W = np.zeros((1, 3), int), (np.arange(len(B)) == len(B) - 1).astype(int), io.StringIO(), T.waist_fit      # one point is no trunk
+    with (contextlib.redirect_stdout(said), mock.patch.object(W, "trunk") as trunk, mock.patch.object(W, "crotch", return_value=crotch) as low,
+          mock.patch.object(W, "around", return_value=cut + (3 if small else -3)) as girth):
+        g = T.build(pat, dict(V=B + [0, 0, .3], F=F, lab=lab), 5.0)
+    assert trunk.called, "the height given is not heeded"
+    P, *rest = trunk.call_args.args
+    assert np.allclose(P, B) and rest[0] is F and rest[1] is lab and low.call_args.args == (trunk.return_value,), "another body was measured"
+    assert girth.call_args.args == (trunk.return_value, crotch + above), "the body was measured elsewhere"
+    assert np.isclose(g["waist"] * 100, crotch + above), "an elastic waist is not worn where it was said to be"
+    fronts = np.isin(g["pid"], [k for k, n in enumerate(g["names"]) if "_f_" in n])
+    assert abs(g["V"][fronts, 2].max() - g["waist"] - .01) < .006, "the panels do not stand at the height it is worn"
+    assert np.isclose(g["shrink"].max() * cut, cut - 60), "it does not want to be as narrow as it is"
+    assert ("3.0 cm too small" in said.getvalue()) == small, "a waist too small for the body, or one that is not, is not told"
+    for wrong in (T.waist_fit.WORN[0] - .1, T.waist_fit.WORN[1] + .1, 0, -10, .125, float("nan")):
+        pat["elastic"]["above_cm"] = wrong
+        try:
+            T.build(pat, dict(V=B, F=F, lab=lab), 5.0)
+        except SystemExit as e:
+            assert "above the crotch" in str(e), "refused for another reason"
+            continue
+        raise AssertionError(f"a waist {wrong} cm over the crotch was not refused")
+
+
 r = np.random.default_rng(int(sys.argv[1]) if len(sys.argv) > 1 else 0)
 for case in range(60):
     flat(r, case)
 for case in range(4):
     stands(r, case)
+for case in range(4):
+    worn_low(r, case)
 print("trouser panels: 60 random patterns meshed, 4 stood round a body")

@@ -1,55 +1,50 @@
 {
- "code": "f75511107e701da7",
+ "code": "bc1379bc0bf401b3",
  "reviewers": [
-  "ac9cc5a29760b7b69",
-  "ade883bc5567bad72"
+  "a3e48d02a64478e04",
+  "a9642e32fc0fc97a7"
  ],
  "findings": [
   {
-   "title": "A few edges at tight armpit folds come out sharper than before",
-   "proved_by": "ac9cc5a29760b7b69",
+   "title": "A height in metres or below the crotch is accepted silently",
+   "proved_by": "a3e48d02a64478e04",
    "fixed": true
   },
   {
-   "title": "The test passes shrinking and one-way smoothing",
-   "proved_by": "ac9cc5a29760b7b69",
+   "title": "The test never checks which body is measured, nor a waist worn higher than the automatic place",
+   "proved_by": "a3e48d02a64478e04",
    "fixed": true
   },
   {
-   "title": "A garment shown on the wrong body stops with a message that blames the cloth",
-   "proved_by": "ac9cc5a29760b7b69",
+   "title": "Heights out of range build a wrong garment",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   },
   {
-   "title": "The test does not limit how much is smoothed",
-   "proved_by": "ade883bc5567bad72",
+   "title": "The automatic scan still runs and can crash though its height is not used",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   },
   {
-   "title": "The band measured across panels passes the test",
-   "proved_by": "ade883bc5567bad72",
+   "title": "A waist cut too small for the body at that height is accepted without a word",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   },
   {
-   "title": "Panels wound opposite ways make the seam slide",
-   "proved_by": "ade883bc5567bad72",
+   "title": "The test passes with the elastic lost or the panels 4 cm too low",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   },
   {
-   "title": "The log says every garment uses this step; tees and knits do not",
-   "proved_by": "ade883bc5567bad72",
+   "title": "The tape goes round fingertips on 11 of 282 bodies",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   },
   {
-   "title": "The body check undoes the fold limit",
-   "proved_by": "ade883bc5567bad72",
-   "fixed": true
-  },
-  {
-   "title": "The range in the test fails 3 of 120 correct seeds",
-   "proved_by": "ade883bc5567bad72",
+   "title": "The refusal test passes without the range check",
+   "proved_by": "a9642e32fc0fc97a7",
    "fixed": true
   }
  ],
- "when": "2026-12-26 06:23"
+ "when": "2026-12-26 07:30"
 }

@@ -26,22 +26,22 @@ def trunk(V, F, lab):
     return trimesh.Trimesh((V - [0, 0, V[:, 2].min()]) * 100, F[keep[F].all(1)], process=False)
 
 
-def cut(body, z):
-    """the outline at one height, as pieces of line"""
-    return trimesh.intersections.mesh_plane(body, [0, 0, 1], [0, 0, z + 1e-3])
+def outlines(body, z):
+    """the outlines at one height, each as pieces of line. Followed along the skin: thighs that touch are still two"""
+    lines, faces = trimesh.intersections.mesh_plane(body, [0, 0, 1], [0, 0, z + 1e-3], return_faces=True)
+    beside = body.face_adjacency[np.isin(body.face_adjacency, faces).all(1)]
+    return [lines[np.isin(faces, g)] for g in trimesh.graph.connected_components(beside, nodes=faces, min_len=1)]
 
 
 def tape(body, z):
-    """cm: a tape measure round the body at one height"""
-    return float(ConvexHull(cut(body, z).reshape(-1, 3)[:, :2]).area)
+    """cm: a tape measure round the body at one height; not round fingertips beside it that are labelled as trunk (11 of 282 bodies, 100 cm too much)"""
+    widest = max(outlines(body, z), key=lambda a: np.ptp(a[:, :, 0]))
+    return float(ConvexHull(widest.reshape(-1, 3)[:, :2]).area)
 
 
 def joined(body, z):
-    """whether the outline at one height is the trunk, not two legs. Followed along the skin, not asked of the middle: thighs that touch reach over
-    it, and so does one leg of a body that leans"""
-    lines, faces = trimesh.intersections.mesh_plane(body, [0, 0, 1], [0, 0, z + 1e-3], return_faces=True)
-    beside = body.face_adjacency[np.isin(body.face_adjacency, faces).all(1)]
-    wide = sorted(np.ptp(lines[np.isin(faces, g)][:, :, 0]) for g in trimesh.graph.connected_components(beside, nodes=faces, min_len=1))
+    """whether the outline at one height is the trunk, not two legs. Not asked of the middle: one leg of a body that leans reaches over it"""
+    wide = sorted(np.ptp(a[:, :, 0]) for a in outlines(body, z))
     return len(wide) < 2 or wide[-2] < wide[-1] / 2
 
 
@@ -66,6 +66,13 @@ def around(body, top):
     return max(tape(body, z) for z in np.arange(top - BAND, top + STEP / 2, STEP))
 
 
+def worn(body, above):
+    """cm above the ground: the upper edge of a band worn so far over the crotch"""
+    if not WORN[0] <= above <= WORN[1]:
+        raise SystemExit(f"waist_fit: a band {above} cm above the crotch? It takes centimetres, {WORN[0]} to {WORN[1]}")
+    return crotch(body) + above
+
+
 def garment(pattern):
     """cm: the waist all round, darts closed"""
     return sum(np.linalg.norm(back_waist.pieces(pattern["panels"][n], side), axis=1).sum()
@@ -74,9 +81,7 @@ def garment(pattern):
 
 def fit(pattern, body, above):
     """in place: the waist as long as the body is round there. -> cm taken in; less than 0 is how much too small it is, and nothing is changed"""
-    if not WORN[0] <= above <= WORN[1]:
-        raise SystemExit(f"waist_fit: a band {above} cm above the crotch? It takes centimetres, {WORN[0]} to {WORN[1]}")
-    spare = garment(pattern) - around(body, crotch(body) + above)
+    spare = garment(pattern) - around(body, worn(body, above))
     if spare > 0:
         back_waist.fit(pattern, spare)
     return spare

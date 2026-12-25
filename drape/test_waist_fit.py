@@ -7,7 +7,8 @@ and a head; thighs apart, touching or 1 cm into each other; standing up to 3 cm 
 Planted faults that must fail: FAULT=top (the band measured at its upper edge only), arms, arm (both arms counted, or one), band (5 cm wide), middle
 (the legs told apart by the middle, as at first), sign (the missing amount told wrong), any (any height taken), back (only the back's waist counted),
 out (too small ones let out), sole (the crotch 2 cm too high), hull (the skin's own length, into the hollows), ends (only the band's two edges
-measured), told (the amount 2 % off), loose (a body whose triangles share no corners taken). Run: python drape/test_waist_fit.py <seed>"""
+measured), told (the amount 2 % off), fingers (the tape
+round the fingertips too), loose (a body whose triangles share no corners taken). Run: python drape/test_waist_fit.py <seed>"""
 import contextlib
 import copy
 import io
@@ -30,8 +31,10 @@ if FAULT:
         "arms": ("keep = ~np.isin(lab, ARMS)", "keep = lab > -1"),
         "arm": ("ARMS = 1, 2, 3", "ARMS = 1, 2"),
         "band": ("BAND = 3 ", "BAND = 5 "),
-        "middle": ("    return len(wide) < 2", "    return bool((lines[:, :, 0].min(1) * lines[:, :, 0].max(1) < 0).any())\n    return len(wide) < 2"),
-        "hull": ("float(ConvexHull(cut(body, z).reshape(-1, 3)[:, :2]).area)", "float(np.linalg.norm(np.diff(cut(body, z), axis=1), axis=2).sum())"),
+        "middle": ("    return len(wide) < 2",
+                   "    return any((a[:, :, 0].min(1) * a[:, :, 0].max(1) < 0).any() for a in outlines(body, z))\n    return len(wide) < 2"),
+        "hull": ("float(ConvexHull(widest.reshape(-1, 3)[:, :2]).area)", "float(np.linalg.norm(np.diff(widest, axis=1), axis=2).sum())"),
+        "fingers": ("widest = max(outlines(body, z), key=lambda a: np.ptp(a[:, :, 0]))", "widest = np.concatenate(outlines(body, z))"),
         "ends": ("np.arange(top - BAND, top + STEP / 2, STEP)", "(top - BAND, top)"),
         "told": ("    return spare\n", "    return spare * 1.02\n"),
         "loose": ("    if not joined(body, high):", "    if False:"),
@@ -90,8 +93,9 @@ def body(r, band, above):
     legs = [[(s * (thigh + gap), thigh * k, thigh * k, z) for z, k in ((0, .5), (low / 2, .7), (low, 1))] for s in (1, -1)]
     arms = [[(s * (size * 1.6 + 5), 4, 4, z) for z in (low - 5, low * 1.6)] for s in (1, -1)]
     head = [(0, 8, 10, z) for z in (low * 2.2, low * 2.3)]
+    tips = [[(s * (size * 1.6 + 12), 1, 1, z) for z in (top - 3 * BAND, top + BAND)] for s in (1, -1)]      # labelled as trunk, as on some bodies
     V, F, lab, at = [], [], [], 0
-    for rings, mark in ((trunk, 0), (legs[0], 4), (legs[1], 5), (arms[0], 2), (arms[1], 3), (head, 1)):
+    for rings, mark in ((trunk, 0), (legs[0], 4), (legs[1], 5), (arms[0], 2), (arms[1], 3), (head, 1), (tips[0], 0), (tips[1], 0)):
         v, f = tube([(x + aside, a, b, z) for x, a, b, z in rings], ROUND if mark else HOLLOW)
         V, F, lab, at = V + [v], F + [f + at], lab + [np.full(len(v), mark)], at + len(v)
     return np.concatenate(V) / 100, np.concatenate(F), np.concatenate(lab), low
