@@ -14,6 +14,7 @@ import types
 sys.modules.setdefault("cairosvg", types.ModuleType("cairosvg"))   # only used for PNG export
 import yaml
 import garment_fit as GF
+import side_seam
 from assets.bodies.body_params import BodyParameters
 from assets.garment_programs.pants import Pants
 
@@ -197,6 +198,7 @@ if CH.get("leg_shape") == "straight":
             ab = b_ - a_; M2 = np.array([[ab[0], -ab[1]], [ab[1], ab[0]]])
             u, v = np.linalg.solve(M2, c_ - a_)
             e["curvature"] = {"type": "quadratic", "params": [[float(u), float(v)]]}
+    print("side seam's corner at the hip smoothed, degrees:", {k: round(v, 1) for k, v in side_seam.smooth(pat).items()})
 # yoke_cm (chart details.jeans, measured on the back flat-lay photo): jeans shape the back above a yoke seam, not with
 # darts. GarmentCode's back darts ran 16-18 cm down, through the back pockets; their tips are raised to the yoke
 # line, so the same width is taken in above the yoke (as the yoke's angled seam does) and nothing below it.

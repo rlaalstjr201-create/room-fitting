@@ -1,10 +1,10 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-25 00:33",
+ "when": "2026-12-25 09:31",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
-   "code": "06671e16a78ccd52",
+   "code": "e9be7c40f65f5997",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -19,7 +19,7 @@
   },
   "test_lamp_shade.py 1": {
    "ok": true,
-   "code": "06671e16a78ccd52",
+   "code": "e9be7c40f65f5997",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -82,7 +82,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "7fa7cf793e358cb2",
+   "code": "1cf70a1b4aea0729",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -94,7 +94,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "7fa7cf793e358cb2",
+   "code": "1cf70a1b4aea0729",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -106,7 +106,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "d0929ea5430a2c1c",
+   "code": "58803bc6a2ab0f8e",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -271,7 +271,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "5277fb272c70cc39",
+   "code": "01ccd94c2a536a52",
    "opened": [
     "drape/judge_record.py",
     "drape/related.py",
@@ -338,7 +338,7 @@
   },
   "test_gate_program.py": {
    "ok": true,
-   "code": "c8644abc3898eb24",
+   "code": "63efd22ff7168713",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -349,7 +349,7 @@
   },
   "test_gate_program.py 1": {
    "ok": true,
-   "code": "c8644abc3898eb24",
+   "code": "63efd22ff7168713",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -402,7 +402,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "df506e6c7ad86e4d",
+   "code": "23e1ae0e1342fd85",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -416,7 +416,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "df506e6c7ad86e4d",
+   "code": "23e1ae0e1342fd85",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -620,7 +620,7 @@
   },
   "test_weld.py": {
    "ok": true,
-   "code": "d3e2d60c43e2aeb8",
+   "code": "8f1c00eea7ef2b49",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_weld.py"
@@ -629,7 +629,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "fa8e615ac6caec4f",
+   "code": "b3e263ba2276e8ec",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -638,7 +638,7 @@
   },
   "test_relax_seams.py": {
    "ok": true,
-   "code": "bcfeb053d459ef5b",
+   "code": "f1f7fcf2484c18a4",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_relax_seams.py"
@@ -653,7 +653,7 @@
   },
   "test_viewer_light.py": {
    "ok": true,
-   "code": "fb844fce5dcdb0c7",
+   "code": "e8baf3a275e4bf79",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -663,7 +663,7 @@
   },
   "test_viewer_light.py 1": {
    "ok": true,
-   "code": "fb844fce5dcdb0c7",
+   "code": "e8baf3a275e4bf79",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -673,7 +673,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "b7d1d88a3947b0de",
+   "code": "072550b8b407eea7",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -706,7 +706,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "b7d1d88a3947b0de",
+   "code": "072550b8b407eea7",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -739,7 +739,7 @@
   },
   "test_viewer_frame.py": {
    "ok": true,
-   "code": "412782b53902ee61",
+   "code": "623fa7b03a308a45",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -751,7 +751,7 @@
   },
   "test_viewer_frame.py 1": {
    "ok": true,
-   "code": "412782b53902ee61",
+   "code": "623fa7b03a308a45",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -793,7 +793,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "719a0b82bdf6141c",
+   "code": "bd944779326cd9a4",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -810,7 +810,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "719a0b82bdf6141c",
+   "code": "bd944779326cd9a4",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -839,7 +839,7 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "2d8b606b35d842b4",
+   "code": "5fed6a7fe6c5a7d6",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -921,6 +921,7 @@
     "drape/rib_detect.py",
     "drape/rib_shape.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/smooth_body.py",
     "drape/soft_armpit.py",
@@ -967,6 +968,7 @@
     "drape/test_sample_edge.py",
     "drape/test_short_sleeve.py",
     "drape/test_show_through.py",
+    "drape/test_side_seam.py",
     "drape/test_size_chain.py",
     "drape/test_sleeve_shape.py",
     "drape/test_smooth_body.py",
@@ -996,7 +998,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "2d8b606b35d842b4",
+   "code": "5fed6a7fe6c5a7d6",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1078,6 +1080,7 @@
     "drape/rib_detect.py",
     "drape/rib_shape.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/smooth_body.py",
     "drape/soft_armpit.py",
@@ -1124,6 +1127,7 @@
     "drape/test_sample_edge.py",
     "drape/test_short_sleeve.py",
     "drape/test_show_through.py",
+    "drape/test_side_seam.py",
     "drape/test_size_chain.py",
     "drape/test_sleeve_shape.py",
     "drape/test_smooth_body.py",
@@ -1195,7 +1199,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "e0b2831cb8242e79",
+   "code": "12572abe0c63c8fe",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1271,6 +1275,24 @@
     "drape/test_larger_print.py"
    ],
    "tail": "in the flat photo\ncaught: NEARLY = 0.95 | a part of a covered spot is trusted, or a place far from it is not\ncaught: np.maximum(sure, 1e-6), 0) | 604 points round a covered spot are neither the one photo's nor the other's\ncaught: ink = 0 * cv2.resize( | larger: another ink than the flat photo's\ncaught: return at * scale | a place of the flat photo is not found again in the finer picture\nseed 1: ok"
+  },
+  "test_side_seam.py 1": {
+   "ok": true,
+   "code": "ed6f6dd14091b9ab",
+   "opened": [
+    "drape/side_seam.py",
+    "drape/test_side_seam.py"
+   ],
+   "tail": "ok 400 pairs of trousers"
+  },
+  "test_side_seam.py 0": {
+   "ok": true,
+   "code": "ed6f6dd14091b9ab",
+   "opened": [
+    "drape/side_seam.py",
+    "drape/test_side_seam.py"
+   ],
+   "tail": "ok 400 pairs of trousers"
   }
  }
 }

@@ -1,15 +1,36 @@
 {
- "code": "fb7408a38f9ed252",
+ "code": "3a3187ff40cb7c8f",
  "reviewers": [
-  "af472b01a45596477",
-  "ac87aaad5d41bf1dd"
+  "a923f2dc20eb5f406",
+  "a195bd1aab6847f31"
  ],
  "findings": [
   {
-   "title": "Kept pages from before 2026-12-21 (m6238769, m7779210) still came out with the colour before the curve",
-   "proved_by": "af472b01a45596477 ran exposed() on the 13 kept pages and the pages' own onBeforeCompile in node: up to 5 of 255 apart; looked at the mend again: holds",
+   "title": "Smoothing again after a waist fold took the hip in a second time",
+   "proved_by": "a923f2dc20eb5f406: p.py, -2.7 against -2.4; a195bd1aab6847f31: more.py, 93.23 to 89.63 in four passes. Both looked at the mend: gone",
    "fixed": true
+  },
+  {
+   "title": "The corner was laid to GarmentCode; make_pants.py's leg_shape block makes it",
+   "proved_by": "a923f2dc20eb5f406 and a195bd1aab6847f31: 0 degrees without leg_shape, 8.3 with it. Both looked at the mend: gone",
+   "fixed": true
+  },
+  {
+   "title": "leg_bend no longer moved the outer seam",
+   "proved_by": "a923f2dc20eb5f406 and a195bd1aab6847f31: the same edge for LEG_BEND .55 and .95. Both looked at the mend: gone",
+   "fixed": true
+  },
+  {
+   "title": "The leg's width and the hip changed on other cuts",
+   "proved_by": "a923f2dc20eb5f406: w.py; a195bd1aab6847f31: many.py. Mean change under the hip now 0.000 cm, no vertex moves",
+   "fixed": true
+  },
+  {
+   "title": "Over the hip a strong taper is let out too much",
+   "proved_by": "a923f2dc20eb5f406: +5.28 cm round for hip 56, hem 15; a195bd1aab6847f31: the same on narrow charts. OHESHIO +1.39",
+   "fixed": false,
+   "limit": "옆 솔기를 매끈하게 이으면 통이 많이 좁아지는 바지(엉덩이 56, 밑단 15 cm)는 엉덩이 위 둘레가 5 cm 넓어지고 밑단보다 10 cm 위가 0.7~1.0 cm 좁아진다. OHESHIO는 1.4 cm와 0.15 cm. 그런 바지를 만들 때 다시 본다."
   }
  ],
- "when": "2026-12-25 00:31"
+ "when": "2026-12-25 09:31"
 }
