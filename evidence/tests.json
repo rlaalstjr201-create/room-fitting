@@ -1,10 +1,10 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 01:28",
+ "when": "2026-12-27 01:57",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
-   "code": "4d527863aaadb68f",
+   "code": "10a92220e471a98c",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -19,7 +19,7 @@
   },
   "test_lamp_shade.py 1": {
    "ok": true,
-   "code": "4d527863aaadb68f",
+   "code": "10a92220e471a98c",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -82,7 +82,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "ed0ac8f2b8773208",
+   "code": "d404f5011d8ff730",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -94,7 +94,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "ed0ac8f2b8773208",
+   "code": "d404f5011d8ff730",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -106,7 +106,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "93d38126f1a6b5c0",
+   "code": "09c5c4a87b7beaf2",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -385,7 +385,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "9650f519994ab555",
+   "code": "ba062bd5f4925569",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -464,7 +464,7 @@
   },
   "test_gate_program.py": {
    "ok": true,
-   "code": "c11f952273ca75af",
+   "code": "fb1636ff6a49f602",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -476,7 +476,7 @@
   },
   "test_gate_program.py 1": {
    "ok": true,
-   "code": "c11f952273ca75af",
+   "code": "fb1636ff6a49f602",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -530,7 +530,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "f8c26dac9a262611",
+   "code": "bea3ca675cf91f87",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -544,7 +544,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "f8c26dac9a262611",
+   "code": "bea3ca675cf91f87",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -791,7 +791,7 @@
   },
   "test_weld.py": {
    "ok": true,
-   "code": "c1a2ca9c2c5ff130",
+   "code": "75b10598c1fe789f",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_weld.py"
@@ -800,7 +800,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "0686fa4ba3323233",
+   "code": "bd05c13fd63d1545",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -815,7 +815,7 @@
   },
   "test_viewer_light.py": {
    "ok": true,
-   "code": "db371f170026ac50",
+   "code": "a21704d404a30f9d",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -825,7 +825,7 @@
   },
   "test_viewer_light.py 1": {
    "ok": true,
-   "code": "db371f170026ac50",
+   "code": "a21704d404a30f9d",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -835,7 +835,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "752e2bba399c38c8",
+   "code": "ca2cf08546ce0c0b",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -869,7 +869,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "752e2bba399c38c8",
+   "code": "ca2cf08546ce0c0b",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -903,7 +903,7 @@
   },
   "test_viewer_frame.py": {
    "ok": true,
-   "code": "d1edbc6901014f4f",
+   "code": "69a3f0754a2b1ea8",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -915,7 +915,7 @@
   },
   "test_viewer_frame.py 1": {
    "ok": true,
-   "code": "d1edbc6901014f4f",
+   "code": "69a3f0754a2b1ea8",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -957,7 +957,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "25112abb300b9afe",
+   "code": "46f9462839b3d113",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -974,7 +974,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "25112abb300b9afe",
+   "code": "46f9462839b3d113",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -1003,7 +1003,7 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "61dcc666ebc413ce",
+   "code": "8e83258e5875be2c",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1033,6 +1033,7 @@
     "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
     "drape/gpu/gpu_budget.py",
+    "drape/gpu/hem_layers.py",
     "drape/gpu/host.sh",
     "drape/gpu/import_result.py",
     "drape/gpu/kaggle_run.py",
@@ -1041,15 +1042,17 @@
     "drape/gpu/nedo_cloth.py",
     "drape/gpu/nedo_energy.py",
     "drape/gpu/nedo_job.sh",
-    "drape/gpu/nedo_send.py",
     "drape/gpu/nedo_tests.py",
     "drape/gpu/nedo_wear.py",
     "drape/gpu/pack_job.py",
     "drape/gpu/ppf_cloth.py",
     "drape/gpu/ppf_crumple.py",
     "drape/gpu/ppf_garment.py",
+    "drape/gpu/ppf_scene.py",
     "drape/gpu/ppf_tests.py",
+    "drape/gpu/ppf_trousers.py",
     "drape/gpu/ppf_view.py",
+    "drape/gpu/send_trousers.py",
     "drape/gpu/test_anywhere.py",
     "drape/gpu/test_creased.py",
     "drape/gpu/test_fetch_result.py",
@@ -1057,6 +1060,7 @@
     "drape/gpu/test_gate_stamp.py",
     "drape/gpu/test_gpu_budget.py",
     "drape/gpu/test_host.py",
+    "drape/gpu/test_host_trousers.py",
     "drape/gpu/test_import_result.py",
     "drape/gpu/test_kaggle_run.py",
     "drape/gpu/test_modal_budget.py",
@@ -1064,10 +1068,11 @@
     "drape/gpu/test_nedo_cloth.py",
     "drape/gpu/test_nedo_energy.py",
     "drape/gpu/test_nedo_job.py",
-    "drape/gpu/test_nedo_send.py",
     "drape/gpu/test_nedo_wear.py",
     "drape/gpu/test_ppf_crumple.py",
+    "drape/gpu/test_ppf_trousers.py",
     "drape/gpu/test_rest_on.py",
+    "drape/gpu/test_send_trousers.py",
     "drape/gpu/test_trouser_motion.py",
     "drape/gpu/test_wrap_sleeve.py",
     "drape/gpu/trouser_motion.py",
@@ -1203,7 +1208,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "61dcc666ebc413ce",
+   "code": "8e83258e5875be2c",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1233,6 +1238,7 @@
     "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
     "drape/gpu/gpu_budget.py",
+    "drape/gpu/hem_layers.py",
     "drape/gpu/host.sh",
     "drape/gpu/import_result.py",
     "drape/gpu/kaggle_run.py",
@@ -1241,15 +1247,17 @@
     "drape/gpu/nedo_cloth.py",
     "drape/gpu/nedo_energy.py",
     "drape/gpu/nedo_job.sh",
-    "drape/gpu/nedo_send.py",
     "drape/gpu/nedo_tests.py",
     "drape/gpu/nedo_wear.py",
     "drape/gpu/pack_job.py",
     "drape/gpu/ppf_cloth.py",
     "drape/gpu/ppf_crumple.py",
     "drape/gpu/ppf_garment.py",
+    "drape/gpu/ppf_scene.py",
     "drape/gpu/ppf_tests.py",
+    "drape/gpu/ppf_trousers.py",
     "drape/gpu/ppf_view.py",
+    "drape/gpu/send_trousers.py",
     "drape/gpu/test_anywhere.py",
     "drape/gpu/test_creased.py",
     "drape/gpu/test_fetch_result.py",
@@ -1257,6 +1265,7 @@
     "drape/gpu/test_gate_stamp.py",
     "drape/gpu/test_gpu_budget.py",
     "drape/gpu/test_host.py",
+    "drape/gpu/test_host_trousers.py",
     "drape/gpu/test_import_result.py",
     "drape/gpu/test_kaggle_run.py",
     "drape/gpu/test_modal_budget.py",
@@ -1264,10 +1273,11 @@
     "drape/gpu/test_nedo_cloth.py",
     "drape/gpu/test_nedo_energy.py",
     "drape/gpu/test_nedo_job.py",
-    "drape/gpu/test_nedo_send.py",
     "drape/gpu/test_nedo_wear.py",
     "drape/gpu/test_ppf_crumple.py",
+    "drape/gpu/test_ppf_trousers.py",
     "drape/gpu/test_rest_on.py",
+    "drape/gpu/test_send_trousers.py",
     "drape/gpu/test_trouser_motion.py",
     "drape/gpu/test_wrap_sleeve.py",
     "drape/gpu/trouser_motion.py",
@@ -1445,7 +1455,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "29058f2dca4f411b",
+   "code": "24dc8dbabade4824",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1799,7 +1809,7 @@
   },
   "gpu/test_host.py": {
    "ok": true,
-   "code": "16285754e6c017c6",
+   "code": "35060dc5701aab97",
    "opened": [
     "drape/gpu/host.sh",
     "drape/gpu/test_host.py"
@@ -1944,29 +1954,31 @@
   },
   "gpu/test_nedo_wear.py 0": {
    "ok": true,
-   "code": "5acd43269e96aa68",
+   "code": "59ac8ffdb080f91a",
    "opened": [
     "drape/gpu/garment_steps.py",
+    "drape/gpu/hem_layers.py",
     "drape/gpu/nedo_wear.py",
     "drape/gpu/test_nedo_wear.py",
     "drape/gpu/trouser_motion.py",
     "drape/hem_roll.py",
     "drape/quality_gate.py"
    ],
-   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpoajyyuli/out.npz bad: torn\nworn 6.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmprpnlisfh/out.npz bad: torn\nworn -14.6 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmptw8_x1x6/out.npz bad: torn\nworn 1.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmptvbyn7ee/out.npz bad: torn\nok 20 pairs of panels"
+   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpyvkd61wu/out.npz bad: torn\nworn 6.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpihm4az9_/out.npz bad: torn\nworn -14.6 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpn36li_3d/out.npz bad: torn\nworn 1.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpcfn9up0g/out.npz bad: torn\nok 20 pairs of panels"
   },
   "gpu/test_nedo_wear.py 1": {
    "ok": true,
-   "code": "5acd43269e96aa68",
+   "code": "59ac8ffdb080f91a",
    "opened": [
     "drape/gpu/garment_steps.py",
+    "drape/gpu/hem_layers.py",
     "drape/gpu/nedo_wear.py",
     "drape/gpu/test_nedo_wear.py",
     "drape/gpu/trouser_motion.py",
     "drape/hem_roll.py",
     "drape/quality_gate.py"
    ],
-   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpos7lhjcj/out.npz bad: torn\nworn 7.0 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp34i086s8/out.npz bad: torn\nworn -12.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpbcrdoql3/out.npz bad: torn\nworn 7.3 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpm6qxa7m_/out.npz bad: torn\nok 20 pairs of panels"
+   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpq8a_ja7u/out.npz bad: torn\nworn 7.0 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpck95ks0o/out.npz bad: torn\nworn -12.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpp3wtdyog/out.npz bad: torn\nworn 7.3 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpp3uph5ud/out.npz bad: torn\nok 20 pairs of panels"
   },
   "gpu/test_nedo_cloth.py 0": {
    "ok": true,
@@ -1987,25 +1999,6 @@
    ],
    "tail": "no room on Kaggle nor on Modal today: use Colab\nno room on Kaggle nor on Modal today: use Colab\nno room on Kaggle nor on Modal today: use Colab\nok 40 jobs sent"
   },
-  "gpu/test_nedo_send.py": {
-   "ok": true,
-   "code": "a124dd5ab1747b1a",
-   "opened": [
-    "drape/gpu/anywhere.py",
-    "drape/gpu/garment_steps.py",
-    "drape/gpu/nedo_cloth.py",
-    "drape/gpu/nedo_energy.py",
-    "drape/gpu/nedo_job.sh",
-    "drape/gpu/nedo_send.py",
-    "drape/gpu/nedo_tests.py",
-    "drape/gpu/nedo_wear.py",
-    "drape/gpu/test_nedo_send.py",
-    "drape/gpu/trouser_motion.py",
-    "drape/hem_roll.py",
-    "drape/quality_gate.py"
-   ],
-   "tail": "ok 8 files are enough"
-  },
   "gpu/test_nedo_job.py": {
    "ok": true,
    "code": "2521722f3c0c984d",
@@ -2014,6 +2007,71 @@
     "drape/gpu/test_nedo_job.py"
    ],
    "tail": "ok 10 jobs"
+  },
+  "gpu/test_send_trousers.py": {
+   "ok": true,
+   "code": "78c5b8c0856fbe66",
+   "opened": [
+    "drape/gpu/anywhere.py",
+    "drape/gpu/build_solver.py",
+    "drape/gpu/garment_steps.py",
+    "drape/gpu/hem_layers.py",
+    "drape/gpu/host.sh",
+    "drape/gpu/nedo_cloth.py",
+    "drape/gpu/nedo_energy.py",
+    "drape/gpu/nedo_job.sh",
+    "drape/gpu/nedo_tests.py",
+    "drape/gpu/nedo_wear.py",
+    "drape/gpu/ppf_cloth.py",
+    "drape/gpu/ppf_scene.py",
+    "drape/gpu/ppf_trousers.py",
+    "drape/gpu/send_trousers.py",
+    "drape/gpu/test_send_trousers.py",
+    "drape/gpu/trouser_motion.py",
+    "drape/hem_roll.py",
+    "drape/quality_gate.py"
+   ],
+   "tail": "ok 4 steps have what they need"
+  },
+  "gpu/test_ppf_trousers.py 0": {
+   "ok": true,
+   "code": "d542f7ecf98e0b9d",
+   "opened": [
+    "drape/gpu/garment_steps.py",
+    "drape/gpu/hem_layers.py",
+    "drape/gpu/ppf_cloth.py",
+    "drape/gpu/ppf_scene.py",
+    "drape/gpu/ppf_trousers.py",
+    "drape/gpu/test_ppf_trousers.py",
+    "drape/hem_roll.py",
+    "drape/quality_gate.py"
+   ],
+   "tail": "ok 8 strips sewn and brought to rest, or not"
+  },
+  "gpu/test_ppf_trousers.py 1": {
+   "ok": true,
+   "code": "d542f7ecf98e0b9d",
+   "opened": [
+    "drape/gpu/garment_steps.py",
+    "drape/gpu/hem_layers.py",
+    "drape/gpu/ppf_cloth.py",
+    "drape/gpu/ppf_scene.py",
+    "drape/gpu/ppf_trousers.py",
+    "drape/gpu/test_ppf_trousers.py",
+    "drape/hem_roll.py",
+    "drape/quality_gate.py"
+   ],
+   "tail": "ok 8 strips sewn and brought to rest, or not"
+  },
+  "gpu/test_host_trousers.py": {
+   "ok": true,
+   "code": "297771e0ea2788cb",
+   "opened": [
+    "drape/gpu/host.sh",
+    "drape/gpu/test_host_trousers.py",
+    "drape/gpu/test_nedo_job.py"
+   ],
+   "tail": "ok 16 steps on a played machine"
   }
  }
 }

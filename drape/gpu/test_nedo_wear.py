@@ -1,13 +1,13 @@
 """nedo_wear.py without a GPU, on two made-up panels sewn at one side: what it hands to the solver.
-  (1) the hem's points count two layers and bend 8 times as stiffly, a seam's point as its stiffer side; over the ankle the cloth is as soft as asked,
-      whatever height the panel is drawn at
+  (1) hem_layers.py: the hem's points count two layers and bend 8 times as stiffly, a seam's point as its stiffer side; over the ankle the cloth is as
+      soft as asked, whatever height the panel is drawn at
   (2) the waist is worn as high as the job says, wherever sewing left it, and only the band's points are held
   (3) main gives the solver that cloth, that band and that friction, and writes down where the solver left it, unwelded
 Planted faults that must fail: FAULT=once (the hem 2 times as stiff), all (soft cloth all over), drawn (heights not from the panel's own hem), floor
 (the lifted ground forgotten), loose (nothing held), welded (written welded), crossed (stiff and layers exchanged), few (one iteration), quiet (what went
 wrong not written), lying (the body saved is not the one worn), first (the film's first picture taken for the sewn cloth), rough (another friction),
-still (the hoist forgotten), stands (the body not shaken), coarse (the sewn cloth's
-welded points taken for its own). python drape/gpu/test_nedo_wear.py <seed>"""
+still (the hoist forgotten), stands (the body not shaken), coarse (the sewn cloth's welded points taken for its
+own). python drape/gpu/test_nedo_wear.py <seed>"""
 import json
 import os
 import pathlib
@@ -20,6 +20,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 FAULT = os.environ.pop("FAULT", "")
+import hem_layers
 import nedo_wear as W
 
 if FAULT:
@@ -30,9 +31,11 @@ if FAULT:
             "crossed": ("stiff=stiff, layers=layers", "stiff=layers, layers=stiff"), "few": ("iterations=int(iterations)", "iterations=1"),
             "quiet": ('bad=str(r["bad"])', "bad=None"), "lying": ('J["poses"][2]', 'J["poses"][1]'), "first": ("film[-1]", "film[0]"),
             "rough": ('"friction", .05', '"friction", .5'), "welded": ('r["X"][m.inv]', 'r["X"]')}[FAULT]
-    text = pathlib.Path(W.__file__).read_text(encoding="utf-8")
+    module = hem_layers if FAULT in ("once", "all", "drawn") else W
+    text = pathlib.Path(module.__file__).read_text(encoding="utf-8")
     assert text.count(a) == 1, "the fault has no place in the code any more"
-    exec(compile(text.replace(a, b), W.__file__, "exec"), W.__dict__)
+    exec(compile(text.replace(a, b), module.__file__, "exec"), module.__dict__)
+    W.above_hem, W.bending = hem_layers.above_hem, hem_layers.bending
 
 
 def cloth(r):

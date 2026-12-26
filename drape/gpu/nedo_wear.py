@@ -9,27 +9,9 @@ import numpy as np
 
 import trouser_motion as motion
 from garment_steps import Cloth, refine, untangle
+from hem_layers import above_hem, bending
 
-FADE = .02      # m: over so much to each side the soft cloth goes over into the rest
 EDGE = .002      # m: this near a panel's top is the waist's upper edge
-
-
-def above_hem(m):
-    """m: each point's height on its own panel, and the panel's own height"""
-    n = m.pid.max() + 1
-    low, top = (np.array([f(m.UV[m.pid == k, 1]) for k in range(n)])[m.pid] for f in (np.min, np.max))
-    return m.UV[:, 1] - low, top - low
-
-
-def bending(m, soft, hem):
-    """per welded point: (how many times the cloth's own bending, how many layers are sewn together there). A hem is two layers held together: twice the
-    weight and pull, 8 times the bending (ppf_cloth.py two_layers, as the tees)"""
-    up, _ = above_hem(m)
-    stiff, layers = np.ones(m.inv.max() + 1), np.ones(m.inv.max() + 1)
-    if soft:
-        stiff[m.inv] = np.interp(up, [soft[0] - FADE, soft[0] + FADE], [soft[1], 1])
-    np.maximum.at(layers, m.inv, 1 + (up < hem))
-    return stiff * layers ** 3, layers
 
 
 def sewn(J, film):

@@ -1,50 +1,45 @@
 {
- "code": "b881f415674a02e5",
+ "code": "99dcff4c45ab9743",
  "reviewers": [
   "opus reviewer A (fresh)",
   "opus reviewer B (fresh)"
  ],
  "findings": [
   {
-   "title": "a failed Kaggle job was reported as success",
-   "proved_by": "played ERROR: run.py rc 0, anywhere 0; now 1",
+   "title": "points that are no numbers passed for done",
+   "proved_by": "settle with every point NaN: exit 0; now refused, film kept",
    "fixed": true
   },
   {
-   "title": "a crash or a timeout counted as a caught planted fault",
-   "proved_by": "CUDA out of memory in both fault runs: end, exit 0; now only exit 9 counts",
+   "title": "cloth that never rests passed for done",
+   "proved_by": "15 mm per 0.5 s: exit 0; now refused above 0.5 mm",
    "fixed": true
   },
   {
-   "title": "a job could run twice",
-   "proved_by": "turn came during the delete: rc 3 and Modal asked; now waited for (a run failing within 90 s without files goes on)",
+   "title": "the same bending everywhere was not handed over",
+   "proved_by": "wanted 16.3, the solver had 130.5; now 16.3",
    "fixed": true
   },
   {
-   "title": "the week's quota used up never reached Modal",
-   "proved_by": "AssertionError, Modal not asked; now it is",
+   "title": "host.sh handed over an earlier job's result",
+   "proved_by": "old sew.npz in /kaggle/working after a crash; now cleared",
    "fixed": true
   },
   {
-   "title": "a torn cloth ended in 0",
-   "proved_by": "bad: not a number after 0.20 s, rc 0; now 1",
+   "title": "the film could end before the cloth did",
+   "proved_by": "frame 59 of 60: 5 mm apart; now 0",
    "fixed": true
   },
   {
-   "title": "trial.txt lost when the clone failed; ModuleNotFoundError filtered out",
-   "proved_by": "stand-ins: working folder empty; now copied on every exit",
+   "title": "the film was lost when a later rest gave nothing; a run cut short went on",
+   "proved_by": "no output file, 3 runs; now kept, 1 run",
    "fixed": true
   },
   {
-   "title": "names differing in case, '=' in a path, an empty folder that kept its name",
-   "proved_by": "replayed, all three mended",
-   "fixed": true
-  },
-  {
-   "title": "tests that did not notice an exit code always 0",
-   "proved_by": "call() returning 0 passed; now checked",
+   "title": "the solver call was not tested",
+   "proved_by": "18 planted faults passed; now 26 of the test's own are caught, time step and momentum included",
    "fixed": true
   }
  ],
- "when": "2026-12-27 01:24"
+ "when": "2026-12-27 01:57"
 }
