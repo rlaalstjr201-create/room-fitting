@@ -1,7 +1,7 @@
 # 피팅 하네스
 
 옷을 입혀 볼 때는 손으로 단계를 치지 말고 여기 있는 명령을 쓴다. 같은 손작업을 두 번 하게 되면 그 작업을 이 하네스에 옮기고 이 파일을 고친다.
-명령은 모두 저장소의 맨 위 폴더에서 친다. 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
+명령은 모두 저장소의 맨 위 폴더에서 친다. `python`은 3.14 환경 `~/.venvs/py314`이다(2026-12-27, PATH 맨 앞. 라이브러리와 새로 만드는 법은 `requirements.txt`). 지금 상태는 `STATUS.md`, 기록은 `drape/LOG.md`.
 
 ## 옷 하나를 만드는 세 단계 (2026-12-14)
 
@@ -55,7 +55,7 @@
 
 옵션 설명은 각 스크립트 머리말에 있다. 단계마다 재료가 바뀌었을 때만 다시 한다("reused"로 표시). `FORCE=1`은 전부 다시.
 `pose_body.py`는 `ARM_AXES='{"upperarm01.L":[1,1],"upperarm01.R":[1,-1]}'`와 `PYTHONPATH=.pylib`가 필요하다.
-지금 만드는 것은 상의뿐이다. 바지는 옷본(`make_pants.py`)까지만 남아 있다. Blender로 입히던 코드와 신발·청바지는 git 태그 `before-cleanup`에 있다.
+위의 세 단계는 상의의 것이다. 바지는 `drape/trousers.py`가 처음부터 끝까지 돌린다(아래 표). Blender로 입히던 옛 코드는 git 태그 `before-cleanup`에 있다.
 
 ### 마무리·검사 명령 (2026-12-12)
 
@@ -68,6 +68,7 @@
 | 바지 허리를 입는 몸에 맞추기 | `python drape/waist_place.py <판 옷본.json> <몸 폴더> <결과.json>`: 어디에 걸치는지 몸에서 찾고, 남는 허리를 뒤에서 줄인 옷본을 쓴다. 작으면 줄이지 않고 몇 cm 모자란지 말한다. 고무줄은 그대로 둔다. 상품 사진 속 높이는 쓰지 않는다 | 5초 |
 | 천 계산 (Kaggle, 자동) | `python drape/gpu/kaggle_run.py m<id>:<원단> [m<id>:<원단> ...]`: 올리기, T4에서 차례로 계산(상한은 벌 수에 맞춘다: 한 벌 24분, 세 벌 68분), 받기, 도장 확인까지. exit 0이면 줄 끝의 경로를 `--result`로. exit 3이면 Modal(아래 줄)로: 오늘 Kaggle 할당이 모자라거나, 10분 줄을 서도 기계가 안 난 것이다(올린 파일은 스스로 지우고 몫도 쓰지 않는다. 2026-12-26 전에는 120분을 말없이 기다렸다). 할당은 `python drape/gpu/gpu_budget.py`(주 시간을 남은 날로 나눔, 안 쓴 시간은 뒤로 넘어감). 두 벌을 동시에는 못 돌린다: 계산기가 한 기계에 하나만 허락한다 | 한 벌 약 7분 + 기계 기다림 1~10분, 묶어 보내면 준비는 한 번 |
 | 빈 GPU를 찾아 보내기 | `python drape/gpu/anywhere.py <이름> <분> "<명령>" <파일>[=<거기서 쓸 이름>] ...`: Kaggle에서 10분 안에 기계가 안 나면 Modal로 넘어간다. 둘 다 없으면 exit 3(Colab). 결과는 `drape/out_exp/<이름>/` |
+| **바지 한 벌을 처음부터 끝까지** | `python drape/trousers.py <상품 폴더> <몸> <이름> [시작할 단계]`: job → texture → sew → wear → settle → page. 상품 폴더의 `trousers.json`에 옷본, 사진, 밑단 폭, 원단 파일을 적어 둔다. 몸은 `runs/<몸>`, `<몸>_straight`, `<몸>_down` 셋이 있어야 한다. 멈추면 그 단계 이름을 붙여 이어 간다(같은 상품과 몸일 때만: `out_trousers/<이름>/of.json`). 상품 사진은 바로 세워 넣는다: 한쪽 밑단이 6픽셀 넘게 높으면(약 3도) 거부한다. 화면은 `viewer/<이름>.html` | 약 30분(정리 13분, 화면 7분) |
 | 바지를 봉제하고, 입히고, 다듬기 | `python drape/gpu/send_trousers.py sew <이름> <작업.npz> <원단.json>` → `wear <이름> <작업.npz> <원단.json> <sew.npz>`(NeDO) → `settle <이름> <작업.npz> <원단.json> <worn.npz>`. 결과는 `drape/out_exp/<이름>/`. `tests <이름>`은 NeDO의 교과서 시험과 심은 결함 |
 | 천 계산 (Modal T4, Kaggle 다음) | `python drape/gpu/modal_run.py <작업.zip> <분> <받을 폴더> -- <명령>`. 순서는 Kaggle → Modal → Colab. **결제 금지**(사용자, 2026-12-23): Modal은 이 파일로만 켠다. 한 달 27달러를 남은 날로 나눈 하루 몫을 넘으면 시작하지 않는다(exit 3이면 Colab). 계정의 한도(사용 28달러, 청구 0달러)를 올리지 않고 볼륨을 만들지 않는다. 몫은 `python drape/gpu/modal_budget.py` | 한 벌 13분, 약 0.2달러 |
 | 천 계산 (Colab T4, Kaggle과 Modal이 모두 모자랄 때) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 15분쯤(구김까지) |

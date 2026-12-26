@@ -1,0 +1,24 @@
+# What the code here imports, at the versions all 168 tests passed with on Python 3.14.3 (2026-12-27).
+#   uv venv --python 3.14 <folder>
+#   uv pip install --python <folder>/Scripts/python.exe -r requirements.txt
+# Put <folder>/Scripts first in PATH: the git hooks and the harness call plain `python`.
+anny==0.6.2
+h5py==3.16.0
+matplotlib==3.10.9
+numba==0.66.0
+numpy==2.4.4
+opencv-python==5.0.0.93
+pillow==12.2.0
+PyYAML==6.0.5
+requests==2.34.2
+roma==1.8.0
+scikit-image==0.26.0
+scipy==1.17.1
+torch==2.13.0
+torchvision==0.28.0
+trimesh==4.12.2
+# In folders of their own, as the code looks for them there (uv pip install --target <folder> --no-deps ...):
+#   .pylib-onnx    onnxruntime==1.32.0      drape/cutout.py
+#   .pylib_kaggle  kaggle==2.2.6            drape/gpu/kaggle_run.py, drape/exp/run.py (with its dependencies)
+#   .pylib_modal   modal==1.7.1             drape/gpu/modal_run.py (with its dependencies)
+# Compiled files in these folders and in .pylib belong to one Python version: after a change of Python install them again.
