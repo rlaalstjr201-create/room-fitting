@@ -1,7 +1,9 @@
 """A pair of trousers put on by NeDO, from the cloth as ppf sewed it: ppf's own way of pulling them on left creases at the knee (LOG.md 2026-12-25).
 python nedo_wear.py <job.npz> <sew_film.npz> <fabric.json> <out.npz> [iterations = 20]
 The fabric's file may say, beside the measured values: shake [x, y, z] m, how far they are shaken once they are down; soft [m above the hem, times],
-the cloth over the ankle that many times as stiff, where worn trousers have their creases; friction, against the skin."""
+the cloth over the ankle that many times as stiff, where worn trousers have their creases; friction, against the skin; pressed, by how many degrees
+the side seams and inseams were pressed flat below the crotch. A leg is sewn flat and pressed: open at rest, its seams make a round pipe of it, 4 cm
+narrower at the knee than the worn one (LOG.md 2026-12-27)."""
 import json
 import sys
 
@@ -31,6 +33,19 @@ def waist(J, X, m):
     return held, float(J["worn"]) - (X[edge, 2].mean() - float(J["lift"]))
 
 
+def leg_seams(m, X, back):
+    """which points lie on a seam from the front to the back of one leg, below the crotch (the lowest point where the legs are sewn together); a dart,
+    a yoke's and the seams in the middle are none. Pressed up to the waist the side seam stood off the body: the hip 1 cm wider (LOG.md 2026-12-27).
+    X: where the sewn cloth is; back: which of its points, as cut, are the back's"""
+    leg = np.array([np.sign(X[m.inv[m.pid == k], 0].mean()) for k in range(m.pid.max() + 1)])[m.pid]
+    a, b = np.asarray(m.sew).T
+    height = X[m.inv, 2]      # as sewn: a yoke of its own does not reach the hem
+    crotch = height[a[leg[a] != leg[b]]].min(initial=np.inf)
+    seam = np.zeros(len(X), bool)
+    seam[m.inv[a[(back[a] != back[b]) & (height[a] < crotch)]]] = True
+    return seam
+
+
 def main(job, film, fabric, out, iterations=20):
     import nedo_cloth      # here: it asks for a GPU, and the rest of this file does not
     with np.load(job) as z, np.load(film) as sewing, open(fabric, encoding="utf-8") as f:
@@ -42,8 +57,11 @@ def main(job, film, fabric, out, iterations=20):
     print(f"worn {higher * 100:.1f} cm higher than it was sewn", flush=True)
     path = motion.band(motion.with_skin(X[held], start, lifted), float(J["lift"]), higher, shake, fab.get("hoist", 0))
     stiff, layers = bending(m, fab.get("soft"), float(J["hem"]))
+    pressed = leg_seams(m, X, J["back"]) * np.radians(fab.get("pressed", 0))
+    if fab.get("pressed") and not pressed.any():
+        raise SystemExit("nedo_wear: no seam from the front to the back of a leg to press")
     r = nedo_cloth.solve("wear", X, m.Fw, m.uv, motion.END, fab, start, F, moves=go, friction=fab.get("friction", .05),
-                         pin=held, pin_path=path, iterations=int(iterations), stiff=stiff, layers=layers)
+                         pin=held, pin_path=path, iterations=int(iterations), stiff=stiff, layers=layers, pressed=pressed)
     np.savez_compressed(out, V=r["X"][m.inv].astype(np.float32), body=J["poses"][2], BF=J["BF"], film=r["film"], F=m.Fw,
                         moving=r["moved"], bad=str(r["bad"]), seconds=r["seconds"])
     print("done", out, "bad:", r["bad"], flush=True)

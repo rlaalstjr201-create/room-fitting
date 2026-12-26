@@ -17,6 +17,8 @@ import torch
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 FAULT = os.environ.pop("FAULT", "")
+import nedo_energy
+
 FAULTS = {"still": ("                last = now\n", "                pass\n"), "end": (" or b == n) and not", ") and not"),
           "whole": ("            if b == n - tail:\n", "            if False:\n"),
             "poster": ("film.append(state.positions.clone())", "film.append(x)"), "held": ("held is None or pin_path is None", "True")} 
@@ -37,6 +39,7 @@ def played():
     with tempfile.TemporaryDirectory() as d:
         os.makedirs(d + "/nedo/energy")
         source = "@wp.func\ndef stretching():\n    pass\n\n\n@wp.func\ndef normal_derivative():\n    pass\n"
+        source += "".join(theirs * times for theirs, _, times in nedo_energy.RESTS)
         pathlib.Path(d, "nedo/energy/kernels.py").write_text(source, encoding="utf-8")
         os.environ["NEDO"] = d
         exec(compile(text, "nedo_cloth.py", "exec"), m.__dict__)

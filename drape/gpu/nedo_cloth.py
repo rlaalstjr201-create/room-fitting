@@ -51,7 +51,7 @@ def settings(fab, friction, damping, iterations):
     return replace(cfg, material=material, physics=physics, solver=replace(cfg.solver, iterations=iterations, query_radius=.02))
 
 
-def model(x, f, uv, fab, cfg, pin, stiff, layers):
+def model(x, f, uv, fab, cfg, pin, stiff, layers, pressed):
     """NeDO's model of the cloth, with the pattern as its rest shape and our bending and weight"""
     m = ModelBuilder(x, f, pinned=pin, stitches=None).build(cfg.material, cfg.physics, filter_rings=cfg.solver.filter_rings)
     F = f.cpu().numpy()
@@ -62,7 +62,7 @@ def model(x, f, uv, fab, cfg, pin, stiff, layers):
     assert (np.sort(order, 1) == np.sort(shared, 1)).all(), "the hinges are in another order"
     m.dm_inverse, m.face_area = tensor(inverse), tensor(thick)
     m.vertex_mass = tensor(energy.masses(F, thick, rho, len(x)))
-    m.bending_weight = tensor(energy.hinges(uv, F, pairs, shared, area, B, stiff))
+    m.bending_weight = tensor(np.c_[energy.hinges(uv, F, pairs, shared, area, B, stiff), energy.rests(F, pairs, shared, pressed)])
     return m
 
 
@@ -104,17 +104,19 @@ def run(solver, x, held, body_at, pin_path, seconds):
     return state.positions, float((state.positions - half).norm(dim=1).mean()), film, bad
 
 
-def solve(tag, V, F, uv, seconds, fab, body=None, BF=None, moves=(), friction=.4, pin=None, pin_path=None, iterations=20, damping=0.0, stiff=None, layers=None):
+def solve(tag, V, F, uv, seconds, fab, body=None, BF=None, moves=(), friction=.4, pin=None, pin_path=None, iterations=20, damping=0.0, stiff=None, layers=None,
+          pressed=None):
     """uv (faces, 3, 2): each triangle's own rest shape. moves: [(pose, from, to)] of the body. pin: the held points; pin_path: time -> how far they have
-    been carried. stiff, layers: per point, for cloth that is held. -> dict(X, moved: mean over the last half second, m, seconds: computing, film, bad)"""
-    assert pin is not None or (stiff is None and layers is None), "the points are put in another order when none are held"
+    been carried. stiff, layers, pressed (energy.rests): per point, for cloth that is held.
+    -> dict(X, moved: mean over the last half second, m, seconds: computing, film, bad)"""
+    assert pin is not None or (stiff is None and layers is None and pressed is None), "the points are put in another order when none are held"
     cfg = settings(fab, friction, damping, iterations)
     x, f, uv = tensor(up(np.asarray(V, float))), tensor(np.asarray(F, np.int64), torch.long), np.asarray(uv)
     back = torch.arange(len(x), device=DEV)
     if pin is None:
         order, back, faces = morton_mesh_permutation(x, f)
         x, f, uv = x[order].contiguous(), back[f][faces].contiguous(), uv[faces.cpu().numpy()]
-    m = model(x, f, uv, fab, cfg, None if pin is None else tensor(pin, torch.bool), stiff, layers)
+    m = model(x, f, uv, fab, cfg, None if pin is None else tensor(pin, torch.bool), stiff, layers, pressed)
     solid, body_at = moving(body, BF, moves, seconds)
     s = Solver(m, network(), solid, config=cfg.solver, prescribe_pins=pin is not None)
     began = time.time()

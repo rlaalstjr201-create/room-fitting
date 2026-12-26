@@ -3,16 +3,23 @@
       way across the bend, as a strip that droops is, it is a plate (Peirce, where the .75 was found: ppf_cloth.py); `stiff` times it
   (2) the cloth weighs its area times rho, sewn layers counted; a stretched pattern triangle comes back as the stretch
   (3) a body with openings is closed, its own points and triangles as they were; between two moves it stands still
-  (4) NeDO's source gets our stretching once, the rest of it untouched
+  (4) NeDO's source gets our stretching and the hinges' rest angles once, the rest of it untouched; a source with other words is refused
   (5) K, G and B are ppf_cloth.py's
+  (6) a seam pressed by some angle holds no energy when it is folded outward by just that, whichever way its edge is counted; no other hinge rests folded.
+      From wherever it stands, up to 14 degrees short of folded shut inward, it is driven outward to that angle, never through shut
 Planted faults that must fail: FAULT=hinge (without the .75), edge (one side's length only), thin (layers not weighed), gap (moves run together), twice
-(swapped at every start), shear (G is K), half (a source cut short taken for a whole one), seddi (SEDDI's numbers not turned into B), floor (a bias pull
+(swapped at every start), shear (G is K), seddi (SEDDI's numbers not turned into B), floor (a bias pull
 as stiff as the threads makes G endless), late (no batch ends half a second before the end),
-away (the caps' middles at the origin). The energy itself runs on the GPU and is held against the textbook there. python drape/gpu/test_nedo_energy.py <seed>"""
+away (the caps' middles at the origin), inward (pressed seams folded into the cloth), wide (the cloth beside a seam pressed with it), other (another
+NeDO taken for ours), short (a seam bent inward goes the shorter way, through shut), half (a source
+cut short taken for a whole one). The energy itself runs on the GPU and is held against the textbook there. python drape/gpu/test_nedo_energy.py <seed>"""
 import os
 import pathlib
+import re
 import sys
 import tempfile
+import textwrap
+import types
 
 import numpy as np
 from scipy.spatial import Delaunay
@@ -24,10 +31,13 @@ import trouser_motion
 
 if FAULT:
     a, b = {"hinge": ("HINGE = .75", "HINGE = 1"), "edge": ("L += .5 *", "L += side *"), "thin": ("area * np.asarray(layers, float)[F].mean(1)", "area"),
-            "gap": ("a > times[-1] + 1e-9", "False"), "twice": ("if source[a:b] == STRETCHING:", "if False:"), "half": ("if not 0 <= a < b:", "if a < 0:"),
+            "gap": ("a > times[-1] + 1e-9", "False"), "twice": ("if source[a:b] == STRETCHING and", "if False and"),
             "seddi": ("4.5 *", "1 *"), "floor": (", 1 / K)", ", 1e-9)"),
             "late": ("max(0, steps - last), ", ""), "away": ("poses[:, loop].mean(1, keepdims=True)", "0 * poses[:, :1]"),
-            "shear": ("return K, G, B", "return K, K, B")}[FAULT]
+            "shear": ("return K, G, B", "return K, K, B"), "inward": ("np.where(along, 1, -1)", "-1"),
+            "wide": ("(ends > 0).all(1)", "(ends > 0).any(1)"),
+            "half": ("if not 0 <= a < b:", "if False:"), "other": ("source.count(theirs) != times", "False"),
+            "short": ("over = {SHUT} * wp.sign(rest)", "over = rest")}[FAULT]
     text = pathlib.Path(E.__file__).read_text(encoding="utf-8")
     assert text.count(a) == 1, "the fault has no place in the code any more"
     exec(compile(text.replace(a, b), E.__file__, "exec"), E.__dict__)
@@ -91,6 +101,53 @@ def weighed(seed, r):
     assert np.allclose(D @ inverse, pull), (seed, "the pull does not come back")
 
 
+def nedo_angle(X, F, pairs, shared):
+    """each hinge's angle in NeDO's own words (kernels.py bending)"""
+    i, j = F[pairs[:, 0]].sum(1) - shared.sum(1), F[pairs[:, 1]].sum(1) - shared.sum(1)
+    x0, x1, x2, x3 = X[i], X[j], X[shared[:, 0]], X[shared[:, 1]]
+    n1, n2, t = np.cross(x2 - x0, x3 - x0), np.cross(x3 - x1, x2 - x1), x3 - x2
+    n1, n2, t = (v / np.linalg.norm(v, axis=1, keepdims=True) for v in (n1, n2, t))
+    return np.arctan2((t * np.cross(n1, n2)).sum(1), (n1 * n2).sum(1))
+
+
+def pressed(seed, r):
+    X, F, pairs, shared = sheet(r, .2, .1, .01)
+    line, fold = .1, r.uniform(.3, 3)
+    on = np.abs(X[:, 0] - line) < .004
+    X[on, 0] = line
+    F = F[r.permutation(len(F))]
+    e = np.sort(np.r_[F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]], 1)
+    o = np.lexsort((e[:, 1], e[:, 0]))
+    k = np.nonzero((e[o][1:] == e[o][:-1]).all(1))[0]
+    t = np.sort(np.c_[o[k], o[k + 1]] % len(F), 1)
+    name = r.permutation(len(X))      # NeDO counts an edge from its lower number: both ways must come up
+    Y, G, shared = np.empty((len(X), 3)), name[F], np.sort(name[e[o[k]]], 1)
+    over = np.maximum(X[:, 0] - line, 0)      # the sheet faces up: folded down over the line it is folded outward
+    Y[name] = np.c_[np.minimum(X[:, 0], line) + over * np.cos(fold), X[:, 1], -over * np.sin(fold)]
+    seam = np.zeros(len(X))
+    seam[name[on]] = fold
+    rest = E.rests(G, t, shared, seam)
+    off = nedo_angle(Y, G, t, shared) - rest
+    assert np.abs((off + np.pi) % (2 * np.pi) - np.pi).max() < 1e-6, (seed, "folded as pressed, and it still pulls")
+    assert (rest > 0).any() and (rest < 0).any() and (rest != 0).sum() == on.sum() - 1, (seed, "hinges pressed", (rest != 0).sum())
+    assert (E.rests(G, t, shared) == 0).all()
+
+
+def opens(seed, r):
+    """the line put into NeDO's bending(), worked out here: how far a hinge is off its rest"""
+    wp = types.SimpleNamespace(atan2=np.arctan2, sin=np.sin, cos=np.cos, sign=np.sign)
+    line = compile(textwrap.dedent(E.TURNED), "TURNED", "exec")
+
+    def off(at, rest):
+        names = dict(wp=wp, sine=np.sin(at), cosine=np.cos(at), rest=rest)
+        exec(line, names)
+        return names["angle"]
+    fold, side = r.uniform(.1, 3.1), r.choice([-1, 1])
+    for at in np.linspace(-np.pi + .26, np.pi + .2, 40):      # + outward
+        assert abs(side * off(side * at, side * fold) - (at - fold)) < 1e-9, (seed, "pressed by", fold, "standing at", at)
+    assert off(at - 6, 0) == np.arctan2(np.sin(at - 6), np.cos(at - 6)), (seed, "a hinge that was not pressed")
+
+
 def body(seed, r):
     F = np.array([[0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]])      # a square tube, open at both ends
     X = r.normal(size=(8, 3))
@@ -110,14 +167,22 @@ def source():
         path = pathlib.Path(d, "nedo", "energy", "kernels.py")
         path.parent.mkdir(parents=True)
         head, tail = "import warp as wp\n\n\n", "@wp.func\ndef normal_derivative(x):\n    return x\n"
-        path.write_text(head + "@wp.func\ndef stretching(a):\n    return a\n\n\n" + tail, encoding="utf-8")
+        theirs, ours = ("".join(rest[k] * rest[2] for rest in E.RESTS) for k in (0, 1))
+        path.write_text(head + "@wp.func\ndef stretching(a):\n    return a\n\n\n" + tail + theirs, encoding="utf-8")
         E.swap(d)
         once = path.read_text(encoding="utf-8")
-        assert once == head + E.STRETCHING + tail, "NeDO's source came out otherwise"
+        assert once == head + E.STRETCHING + tail + ours, "NeDO's source came out otherwise"
+        for ours in (rest[1] for rest in E.RESTS if "0]" in rest[1]):      # everywhere the weight first, then the angle it rests at
+            assert re.findall(r"\[\w+, (\d)\]", ours) == ["0", "1"], (ours, "the columns are exchanged")
         os.utime(path, (1, 1))
         E.swap(d)
         assert path.read_text(encoding="utf-8") == once and path.stat().st_mtime == 1, "written again"
-        for part in (once[:len(head + E.STRETCHING)], once[:len(head) + 200], ""):
+        path.write_text(head + E.STRETCHING + tail + theirs, encoding="utf-8")      # as an older version of ours left it
+        E.swap(d)
+        assert path.read_text(encoding="utf-8") == once, "the older swap was not completed"
+        another = head + "@wp.func\ndef stretching(a):\n    return a\n\n\n" + tail + theirs[1:]
+        for part in (another, once[:len(head + E.STRETCHING)], once[:len(head) + 200], "",
+                     head + tail + theirs, head + theirs + E.STRETCHING):
             path.write_text(part, encoding="utf-8")
             try:
                 E.swap(d)
@@ -151,6 +216,6 @@ if __name__ == "__main__":
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     source()
     for k in range(12):
-        for part in (bent, weighed, body, measured, parts):
+        for part in (bent, weighed, pressed, opens, body, measured, parts):
             part((seed, k), np.random.default_rng((seed, k)))
     print("ok 12 sheets and bodies")

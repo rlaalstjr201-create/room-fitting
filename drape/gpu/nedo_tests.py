@@ -1,6 +1,8 @@
 """NeDO with our cloth, on the GPU, against physics neither of them made: how far a hanging strip stretches (rho g L^2 / 2E, along the thread and at
-45 degrees, within 15 %) and how far a held strip droops (Peirce's cantilever, within 6 degrees). The limits are ppf_tests.py's.
-Planted faults that must fail: FAULT=bend (4 times too stiff to bend), FAULT=stretch (1.5 times too stiff to stretch).
+45 degrees, within 15 %), how far a held strip droops (Peirce's cantilever, within 6 degrees), and at what angle a strip stands that was pressed over a
+line across it (as pressed, less what its own weight opens it by, within 6 degrees). The first two limits are ppf_tests.py's.
+Planted faults that must fail: FAULT=bend (4 times too stiff to bend), FAULT=stretch (1.5 times too stiff to stretch), FAULT=rest (the pressed line
+rests open).
 python nedo_tests.py [seed]"""
 import os
 import sys
@@ -71,12 +73,29 @@ def drooping(r, c, rho):
     return say(f"B {B:.1e} N m: droop, degrees", np.degrees(np.arctan2(-tip[2], tip[0] - 6 * h)), droop(long, c), 6)
 
 
+def folded(r):
+    """held level up to the line, pressed downward over it; so stiff and light that its weight moves it by 3 degrees or less"""
+    h, fold = r.uniform(.006, .009), r.uniform(.6, 1.6)
+    line, long = 6 * h, 12 * h
+    B, rho, free = 3e-4, .1, long - line
+    X, F = strip(long, .04, h)
+    fab = dict(Ew=150, Ef=150, Eb=110, rho=rho, Bw=B, Bf=B)
+    pressed = fold * (np.abs(X[:, 0] - line) < h / 2)
+    end = nedo_cloth.solve("folded", np.c_[X, 0 * X[:, 0]], F, X[F], SECONDS, fab, pin=X[:, 0] < line + 1e-9, damping=4.0, pressed=pressed)["X"]
+    tip, near = (end[np.abs(X[:, 0] - x) < h / 2].mean(0) for x in (long, line))
+    way = tip - near
+    sag = rho * G * free ** 3 / 8 / B * np.cos(fold)      # a cantilever's own droop, seen from its root
+    return say("pressed over a line: degrees below the level", np.degrees(np.arctan2(-way[2], way[0])), np.degrees(fold + sag), 6)
+
+
 def main(seed):
     r = np.random.default_rng(seed)
-    if FAULT:
+    if FAULT == "rest":
+        energy.rests = lambda F, pairs, *a: np.zeros(len(pairs))
+    elif FAULT:
         real, (stretch, bend) = energy.fabric, {"bend": (1, 4), "stretch": (1.5, 1)}[FAULT]
         energy.fabric = lambda f: tuple(np.array(real(f)) * [stretch, stretch, bend, 1])
-    good = [hanging(r), hanging(r), drooping(r, .0137, .174), drooping(r, r.uniform(.012, .03), r.uniform(.14, .3))]
+    good = [hanging(r), hanging(r), drooping(r, .0137, .174), drooping(r, r.uniform(.012, .03), r.uniform(.14, .3)), folded(r)]
     print("TEXTBOOK", "PASS" if all(good) else "FAIL")
     return 0 if all(good) else WRONG
 

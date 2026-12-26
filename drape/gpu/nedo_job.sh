@@ -23,7 +23,7 @@ if [ "$1" = wear ]; then
   say wear; run nedo_wear.py job.npz sewn.npz fabric.json $out/worn.npz || code=1
 else
   say tests; run nedo_tests.py 0 || code=1
-  for f in bend stretch; do
+  for f in bend stretch rest; do
     say "planted fault: $f"
     FAULT=$f run nedo_tests.py 0; got=$?      # 9: it ran and an answer was off. A crash or a timeout proves nothing
     [ $got = 9 ] || { say "the fault $f was not caught (exit $got)"; code=1; }

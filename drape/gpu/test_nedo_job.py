@@ -14,9 +14,10 @@ from concurrent.futures import ThreadPoolExecutor
 HERE = pathlib.Path(__file__).resolve().parent
 FAULTS = {"any": ("[ $got = 9 ]", "[ $got != 0 ]"), "quiet": ('return "${PIPESTATUS[0]}"', "return 0"), "late": ("trap keep_all EXIT", ":")}
 BASH = next(b for b in (r"C:\Program Files\Git\bin\bash.exe", shutil.which("bash")) if b and os.path.exists(b))      # Windows' own bash is another machine
-# what is asked, what the clone says, how the solver ends (as it is, with bend, with stretch), what must come out
-CASES = [("wear", 0, (0, 0, 0), 0), ("wear", 0, (1, 0, 0), 1), ("wear", 0, (124, 0, 0), 1), ("wear", 1, (0, 0, 0), 1), ("tests", 0, (0, 9, 9), 0),
-         ("tests", 0, (9, 9, 9), 1), ("tests", 0, (0, 0, 9), 1), ("tests", 0, (0, 9, 0), 1), ("tests", 0, (0, 1, 9), 1), ("tests", 0, (0, 9, 124), 1)]
+# what is asked, what the clone says, how the solver ends (as it is, with bend, with stretch, with rest), what must come out
+CASES = [("wear", 0, (0, 0, 0, 0), 0), ("wear", 0, (1, 0, 0, 0), 1), ("wear", 0, (124, 0, 0, 0), 1), ("wear", 1, (0, 0, 0, 0), 1),
+         ("tests", 0, (0, 9, 9, 9), 0), ("tests", 0, (9, 9, 9, 9), 1), ("tests", 0, (0, 0, 9, 9), 1), ("tests", 0, (0, 9, 0, 9), 1),
+         ("tests", 0, (0, 1, 9, 9), 1), ("tests", 0, (0, 9, 124, 9), 1), ("tests", 0, (0, 9, 9, 0), 1), ("tests", 0, (0, 9, 9, 1), 1)]
 
 
 def tool(path, text):
@@ -41,7 +42,7 @@ def once(case):
             tool(d / "bin" / name, "echo played")
         tool(d / "bin" / "git", f"exit {clone}")
         python = d / "content" / "nv" / "bin" / "python"
-        tool(python, f'echo "ran $1"; case "$FAULT" in bend) exit {ends[1]};; stretch) exit {ends[2]};; *) exit {ends[0]};; esac')
+        tool(python, f'echo "ran $1"; case "$FAULT" in bend) exit {ends[1]};; stretch) exit {ends[2]};; rest) exit {ends[3]};; *) exit {ends[0]};; esac')
         line = f'export PATH="$(cd "{d.as_posix()}/bin" && pwd):$PATH"; bash "{d.as_posix()}/nedo_job.sh" {what}'
         env = {k: v for k, v in os.environ.items() if k != "FAULT"}
         p = subprocess.run([BASH, "-c", line], capture_output=True, text=True, encoding="utf-8", env=env, timeout=80)
