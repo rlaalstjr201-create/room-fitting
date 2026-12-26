@@ -3,7 +3,8 @@
   (2) how far the cloth still goes is counted from just half a second before the end; the film has five pictures a second
   (3) a cloth that is no number any more is reported, whenever it happens
 Planted faults that must fail: FAULT=still (the last body not kept), end (only looked at with the film), whole (counted from the start), held (the path
-not followed), poster (each picture the first one). NeDO itself, and our fabric in it, are held against the textbook on a GPU. python drape/gpu/test_nedo_cloth.py <seed>"""
+not followed), poster (each picture the first one). NeDO itself, and our fabric in it, are held against the textbook on a GPU.
+python drape/gpu/test_nedo_cloth.py <seed>"""
 import os
 import pathlib
 import sys

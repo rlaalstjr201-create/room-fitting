@@ -1,45 +1,50 @@
 {
- "code": "b9e9d4c0aed5fa4d",
+ "code": "b881f415674a02e5",
  "reviewers": [
   "opus reviewer A (fresh)",
   "opus reviewer B (fresh)"
  ],
  "findings": [
   {
-   "title": "hoist, a winning step of the check trousers, was dropped as a lost one",
-   "proved_by": "band path of check21 + fl3 off by 50 mm against the old code; 0.0 mm after the mend",
+   "title": "a failed Kaggle job was reported as success",
+   "proved_by": "played ERROR: run.py rc 0, anywhere 0; now 1",
    "fixed": true
   },
   {
-   "title": "a run that ends between two pictures could fail unsaid",
-   "proved_by": "seconds=1.03, NaN at step 305 of 309: bad None; now 'not a number after 1.03 s'",
+   "title": "a crash or a timeout counted as a caught planted fault",
+   "proved_by": "CUDA out of memory in both fault runs: end, exit 0; now only exit 9 counts",
    "fixed": true
   },
   {
-   "title": "the last half second was measured from up to 9 steps earlier",
-   "proved_by": "1.03 s: 159 steps back; now 150",
+   "title": "a job could run twice",
+   "proved_by": "turn came during the delete: rc 3 and Modal asked; now waited for (a run failing within 90 s without files goes on)",
    "fixed": true
   },
   {
-   "title": "loops() never returned when two openings share a point",
-   "proved_by": "still running after 5 s; now stops with the reason",
+   "title": "the week's quota used up never reached Modal",
+   "proved_by": "AssertionError, Modal not asked; now it is",
    "fixed": true
   },
   {
-   "title": "swap() took a source cut short for a whole one",
-   "proved_by": "normal_derivative kept False; now refused",
+   "title": "a torn cloth ended in 0",
+   "proved_by": "bad: not a number after 0.20 s, rc 0; now 1",
    "fixed": true
   },
   {
-   "title": "main left its input open: on Windows the real error was hidden",
-   "proved_by": "PermissionError WinError 32 in the test; now the real error",
+   "title": "trial.txt lost when the clone failed; ModuleNotFoundError filtered out",
+   "proved_by": "stand-ins: working folder empty; now copied on every exit",
    "fixed": true
   },
   {
-   "title": "many planted faults passed the tests",
-   "proved_by": "both reviewers' lists of copies; tests strengthened, 45 planted faults of ours are all caught",
+   "title": "names differing in case, '=' in a path, an empty folder that kept its name",
+   "proved_by": "replayed, all three mended",
+   "fixed": true
+  },
+  {
+   "title": "tests that did not notice an exit code always 0",
+   "proved_by": "call() returning 0 passed; now checked",
    "fixed": true
   }
  ],
- "when": "2026-12-27 00:49"
+ "when": "2026-12-27 01:24"
 }

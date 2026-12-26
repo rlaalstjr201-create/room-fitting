@@ -83,7 +83,8 @@ def main(name, minutes, line, files, out_dir):
         raise SystemExit(f"{said}: not seen to end; {out_dir} is kept, look on Kaggle")
     K.download(ref)
     print(f"{said} ({took:.1f} min) -> {K.DOWN}: {sorted(os.listdir(K.DOWN))}")
-    return 0
+    came = [f for f in os.listdir(K.DOWN) if not f.endswith(".log") and f != "started.txt"]      # Kaggle adds a log of its own to every run
+    return 0 if "COMPLETE" in said and came else 1
 
 
 if __name__ == "__main__":

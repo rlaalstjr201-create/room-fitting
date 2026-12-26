@@ -99,18 +99,18 @@ def push(owner, data, jobs, minutes):
     with open(os.path.join(KERNEL, "run.py"), "w", encoding="utf-8") as f:
         f.write(RUN.format(jobs=jobs))
     code, out = kaggle("kernels", "push", "-p", KERNEL, "--accelerator", "NvidiaTeslaT4", "-t", str(int(minutes * 60)))
-    if "maximum batch" in out.lower():      # two runs at once, queued ones too, is Kaggle's limit
+    if "maximum batch" in out.lower() or "quota" in out.lower():      # two runs at once, queued ones too, or the week's hours: Kaggle's limits
         return None
     assert code == 0 and "error" not in out.lower(), f"the run was not started: {out[-300:]}"
     return ref
 
 
-def wait(ref, minutes, queue_minutes=None):
+def wait(ref, minutes, queue_minutes=None, seen=False):
     """(the run's last status, when it began to run or None, whether it ended). The wait for a machine is not GPU time
     (10 of 23 minutes once, 2026-12-19): it lasts queue_minutes at most; once running, Kaggle stops the run at its own limit.
     An end is taken only in Kaggle's own words and only after this version was seen queued or running, or 3 minutes on:
-    the first answer after a push may still be the last version's. Asked every 10 s, and once more before it is given up; said aloud every minute"""
-    push, began, seen, lost, told = time.time(), None, False, None, 0
+    the first answer after a push may still be the last version's (seen: it was already). Asked every 10 s, and once more before it is given up; said aloud every minute"""
+    push, began, lost, told = time.time(), None, None, 0
     queue = 60 * (QUEUE if queue_minutes is None else queue_minutes)
     while True:
         code, said = kaggle("kernels", "status", ref)
@@ -130,6 +130,9 @@ def wait(ref, minutes, queue_minutes=None):
         time.sleep(10)
 
 
+EMPTY = 90      # s: a run that ends in an error so soon after its files were taken away found none
+
+
 def drop(data):
     """the uploaded files off Kaggle; whether they are gone"""
     for _ in range(3):
@@ -141,29 +144,46 @@ def drop(data):
     return False
 
 
+def still_queued(ref):
+    """whether it stands in the queue; asked again when there is no answer"""
+    for _ in range(3):
+        said = kaggle("kernels", "status", ref)[1]
+        if "KernelWorkerStatus." in said:
+            return "KernelWorkerStatus.QUEUED" in said
+        time.sleep(10)
+    return False
+
+
 def attempt(owner, data, jobs, minutes, label, started=lambda: None):
     """one run of the uploaded jobs, its hours in the log: (the run, what Kaggle said, minutes it took); the run is None when no machine came
-    free in time. A queued run is not called back but disarmed: its files are taken away, so when its turn comes it finds none and ends at once"""
+    free in time. A queued run is not called back but disarmed: its files are taken away. If its turn comes in that very moment, or the files cannot be
+    taken away, it is waited for or named as still going: never two runs of one job (outside review, 2026-12-27)"""
     full = [time.time(), time.time() + 60 * minutes]      # charged in full at first: if this program is killed before it learns the
     run = full + [label, data]      # end, the share holds the run's limit and no more (a run left open blocked Kaggle for good)
     gpu_budget.record(run)
-    ref, said, ended, idle = None, "Kaggle has as many runs of ours as it takes", False, False      # idle: Kaggle said that no machine has it
+    ref, said, began = None, "Kaggle takes no more runs of ours now", None
+    ended = never = gone = empty = False      # never: sure that it did not and will not run
     try:
         ref = push(owner, data, jobs, minutes)
-        idle = ref is None
+        never = ref is None
         if ref:
             started()
             said, began, ended = wait(ref, minutes)
-            idle = not ended and began is None
+            if not ended and began is None:
+                gone = drop(data)
+                queued = still_queued(ref)
+                if not queued:      # its turn came just now
+                    came = time.time()
+                    said, began, ended = wait(ref, minutes, 0, seen=True)
+                    empty = ended and "COMPLETE" not in said and time.time() - (began or came) < EMPTY
+                never = gone and (queued or empty)
     finally:
         now = time.time()
-        if ended or idle:      # what the GPU ran: from when it was seen running (10 s polls), nothing if never seen running
+        if ended or never:      # what the GPU ran: from when it was seen running (10 s polls), nothing if never seen running
             run[:2] = [began if ended and began else now, now]
-            gone = drop(data)      # not kept on Kaggle; kept while it may still run
-            if idle and not (gone and (ref is None or "KernelWorkerStatus.QUEUED" in kaggle("kernels", "status", ref)[1])):
-                run[:2] = full      # its files are still there, or its turn came just now: it may yet use its hours
+            gone = gone or drop(data)      # not kept on Kaggle; kept while it may still run
         gpu_budget.record(run)      # into the log as it is now: another run may have written to it meanwhile
-    return None if idle else ref, said, (run[1] - run[0]) / 60
+    return None if never else ref, said, (run[1] - run[0]) / 60
 
 
 def download(ref):

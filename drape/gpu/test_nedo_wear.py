@@ -26,7 +26,8 @@ if FAULT:
     a, b = {"once": ("layers ** 3", "layers"), "all": ("[soft[1], 1]", "[soft[1], soft[1]]"),
             "drawn": ("return m.UV[:, 1] - low, top - low", "return m.UV[:, 1], top"),
             "floor": (' - float(J["lift"]))', ")"), "loose": ("] = True\n    edge", "] = False\n    edge"), "still": (', fab.get("hoist", 0))', ")"),
-            "stands": ("motion.body(J, shake)", "motion.body(J, 0 * shake)"), "coarse": ("X[coarse.inv]", "X"), "crossed": ( "stiff=stiff, layers=layers", "stiff=layers, layers=stiff"), "few": ("iterations=int(iterations)", "iterations=1"),
+            "stands": ("motion.body(J, shake)", "motion.body(J, 0 * shake)"), "coarse": ("X[coarse.inv]", "X"),
+            "crossed": ("stiff=stiff, layers=layers", "stiff=layers, layers=stiff"), "few": ("iterations=int(iterations)", "iterations=1"),
             "quiet": ('bad=str(r["bad"])', "bad=None"), "lying": ('J["poses"][2]', 'J["poses"][1]'), "first": ("film[-1]", "film[0]"),
             "rough": ('"friction", .05', '"friction", .5'), "welded": ('r["X"][m.inv]', 'r["X"]')}[FAULT]
     text = pathlib.Path(W.__file__).read_text(encoding="utf-8")
@@ -86,7 +87,12 @@ def whole(seed, r, m, X, J, soft):
             np.savez(d + "/job.npz", **J)
             np.savez(d + "/film.npz", cloth=np.zeros((1, 2, 3)))
             pathlib.Path(d, "fab.json").write_text(json.dumps(fab), encoding="utf-8")
-            W.main(d + "/job.npz", d + "/film.npz", d + "/fab.json", d + "/out.npz")
+            try:
+                W.main(d + "/job.npz", d + "/film.npz", d + "/fab.json", d + "/out.npz")
+            except SystemExit as e:
+                assert e.code == 1
+            else:
+                raise AssertionError((seed, "a torn cloth passed for a good one"))
             with np.load(d + "/out.npz") as z:
                 assert z["V"].shape == (len(m.UV), 3) and np.allclose(z["V"], end[m.inv], atol=1e-6), (seed, "written otherwise")
                 assert str(z["bad"]) == "torn" and (z["body"] == 2).all() and (z["F"] == m.Fw).all(), (seed, "what went wrong, or the body worn")

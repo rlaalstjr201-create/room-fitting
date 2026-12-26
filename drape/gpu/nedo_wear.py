@@ -65,6 +65,8 @@ def main(job, film, fabric, out, iterations=20):
     np.savez_compressed(out, V=r["X"][m.inv].astype(np.float32), body=J["poses"][2], BF=J["BF"], film=r["film"], F=m.Fw,
                         moving=r["moved"], bad=str(r["bad"]), seconds=r["seconds"])
     print("done", out, "bad:", r["bad"], flush=True)
+    if r["bad"]:
+        raise SystemExit(1)      # written all the same: its film shows where it went wrong
 
 
 if __name__ == "__main__":

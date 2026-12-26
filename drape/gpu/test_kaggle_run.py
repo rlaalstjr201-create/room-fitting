@@ -15,10 +15,10 @@ sys.path[:0] = [HERE]
 SOURCE = open(os.path.join(HERE, "kaggle_run.py"), encoding="utf-8").read()
 FAULTS = [("QUEUE = 10 ", "QUEUE = 120 "),
           ("QUEUE = 10 ", "QUEUE = 9 "),
-          ("idle = not ended and began is None", "idle = False"),
-          ("idle = not ended and began is None", "idle = not ended"),
-          ("        if ended or idle:", "        if ended:"),
-          ("        if ended or idle:", "        if True:"),
+          ("            if not ended and began is None:", "            if False:"),
+          ("            if not ended and began is None:", "            if not ended:"),
+          ("        if ended or never:", "        if ended:"),
+          ("        if ended or never:", "        if True:"),
           ("            run[:2] = [began if ended and began else now, now]\n", "            pass\n"),
           ("        return 3\n    print(f\"Kaggle:", "        return 1\n    print(f\"Kaggle:"),
           ("(seen or now - push > 180)", "True"),
@@ -30,11 +30,17 @@ FAULTS = [("QUEUE = 10 ", "QUEUE = 120 "),
           ("QUEUE if queue_minutes is None else queue_minutes", "QUEUE"),
           ("    gpu_budget.record(run)\n    ref, said", "    ref, said"),
           ("        if code == 0:\n            return True\n", "        return True\n"),
-          ("gone and (ref is None", "True and (ref is None"),
-          ('"KernelWorkerStatus.QUEUED" in kaggle(', '"" in kaggle('),
-          ('    if "maximum batch" in out.lower():', "    if False:"),
-          ("said, ended, idle = None, \"Kaggle has as many runs of ours as it takes\", False, False", "said, ended, idle = None, \"\", False, True"),
-          ('"KernelWorkerStatus.QUEUED" in kaggle(', '"RUNNING" not in kaggle('),
+          ("gone and (queued", "(queued"),
+          ("                if not queued:", "                if False:"),
+          (' and "COMPLETE" not in said and time', " and time"),
+          ("(queued or empty)", "queued"),
+          (" and time.time() - (began or came) < EMPTY", ""),
+          ("gone = gone or drop(data)", "drop(data)"),
+          ("0, seen=True)", "0)"),
+          ("    for _ in range(3):\n        said = kaggle", "    for _ in range(1):\n        said = kaggle"),
+          ('    if "maximum batch" in out.lower() or', "    if"),
+          (' or "quota" in out.lower():', ":"),
+          ("        never = ref is None\n", ""),
           ("            started()\n", "")]
 
 
@@ -137,12 +143,18 @@ def corners(fault=None):
     got, log, took, *_ = calls(fault, lambda t, d: None if 95 < t < 125 else queued)
     assert got[0] is None and took < 640 and log[-1] == 0, ("one answer lost while queued", got, log, took)
     got, log, _, deleted, _, said = calls(fault, lambda t, d: queued, delete=1)
-    assert got[0] is None and log[-1] == 1500 and len(deleted) == 3 and "still on Kaggle" in said, ("its files could not be taken away", log, said)
-    for then in ("RUNNING", None):
-        got, log, *_ = calls(fault, lambda t, d: then if d else queued)
-        assert got[0] is None and log[-1] == 1500, ("its turn came, or may have, as it was given up", then, got, log)
-    got, log, took, deleted, began, _ = calls(fault, lambda t, d: queued, push=(1, "Maximum batch GPU session count of 2 reached"))
-    assert got[0] is None and took < 30 and log[-1] == 0 and deleted and not began, ("both places taken", got, log, took)
+    assert got[0] and log[-1] == 1500 and len(deleted) == 3 and "still on Kaggle" in said, ("still armed: it would run twice", log, said)
+    for ends, runs, again in (("COMPLETE", 60, False), ("ERROR", 60, True), ("ERROR", 0, True), ("ERROR", 700, False)):      # its turn came as it was given up:
+        # with its files, without them, or with them and they failed: that is no reason to run them once more elsewhere
+        got, log, took, deleted, *_ = calls(fault, lambda t, d: queued if not d else "RUNNING" if t < d[0] - 1e6 + runs else ends)
+        assert (got[0] is None) == again and abs(log[-1] - runs) < 30 and took < 660 + runs and len(deleted) == 1, ("its turn came", ends, got, log)
+    got, log, took, *_ = calls(fault, lambda t, d: None if d and t < d[0] - 1e6 + 5 else queued)
+    assert got[0] is None and log[-1] == 0, ("one answer lost after it was given up", got, log)
+    got, log, *_ = calls(fault, lambda t, d: None if d else queued)
+    assert got[0] and log[-1] == 1500, ("no answer any more: it may be running", got, log)
+    for words in ("Maximum batch GPU session count of 2 reached", "Maximum weekly GPU quota of 30.00 hours has been reached"):
+        got, log, took, deleted, began, _ = calls(fault, lambda t, d: queued, push=(1, words))
+        assert got[0] is None and took < 30 and log[-1] == 0 and deleted and not began, ("no place", words, got, log, took)
     for lost in ((1, "Connection reset by peer"), KeyboardInterrupt()):
         got, log, _, deleted, *_ = calls(fault, lambda t, d: "RUNNING", push=lost)
         assert isinstance(got, (AssertionError, KeyboardInterrupt)) and log[-1] == 1500 and not deleted, ("it may have started", got, log)
@@ -159,22 +171,28 @@ def experiment():
     """exp/run.py: its name is free again and it ends in 3 when no machine came; its results come down when one did"""
     sys.path[:0] = [os.path.join(os.path.dirname(HERE), "exp")]
     import run as x
-    for ref, said, code in ((None, "queued", 3), ("me/run", "COMPLETE", 0), ("me/run", "RUNNING (still not finished: look)", None)):
+    for ref, said, code, brings in ((None, "queued", 3, 0), ("me/run", "COMPLETE", 0, 1), ("me/run", "COMPLETE", 1, 0), ("me/run", "ERROR", 1, 1),
+                                    ("me/run", "RUNNING (still not finished: look)", None, 0)):
         with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as work:
             fetched = []
+
+            def download(ref):
+                fetched.append(ref)
+                if brings:
+                    open(os.path.join(out, "trial.txt"), "w").close()
 
             def attempt(owner, data, jobs, minutes, label, started):
                 started()
                 return ref, said, 1.0
 
             x.HERE = work
-            x.K = types.SimpleNamespace(user=lambda: "me", kaggle=lambda *a: (0, "ready"), attempt=attempt, download=fetched.append)
+            x.K = types.SimpleNamespace(user=lambda: "me", kaggle=lambda *a: (0, "ready"), attempt=attempt, download=download)
             with contextlib.redirect_stdout(io.StringIO()):
                 try:
                     got = x.main("t", 5, "true", [], out)
                 except SystemExit:
                     got = None
-            assert got == code and fetched == ([ref] if code == 0 else []), (said, got, fetched)
+            assert got == code and fetched == ([ref] if code in (0, 1) else []), (said, got, fetched)
             assert bool(os.listdir(out)) == (ref is not None), ("the name", said, os.listdir(out))
     with tempfile.TemporaryDirectory() as out, tempfile.TemporaryDirectory() as work:      # stopped while the files get ready
         dropped = []
