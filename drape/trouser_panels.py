@@ -1,8 +1,7 @@
 """Trousers: pattern -> flat meshes -> the four panels stood in front of and behind the legs, as prep_tee_box.py does for a top.
 Each side's front and back panel turn and shift together, unstretched, until they cover that leg: the side seam then closes outside it and the inseam between
 the legs. An elastic waist ("elastic": {round_cm, deep_cm}) and a hem drawn in by a cord ("hem_cord": {drawn, deep_cm}) are cloth that wants to be narrower
-than it was cut, as a knitted rib: no fold is made by hand. An elastic waist is worn
-"above_cm" over the crotch; without it, where the body is as round as it is.
+than it was cut, as a knitted rib: no fold is made by hand. How high the waist is worn is the body's to say (waist_place.py), not the pattern's.
 python drape/trouser_panels.py <pattern.json> <body run> <spacing cm> <out.npz>"""
 import json
 import sys
@@ -10,10 +9,11 @@ import sys
 import numpy as np
 from matplotlib.path import Path
 from scipy.optimize import minimize
-from scipy.spatial import ConvexHull, Delaunay, cKDTree
+from scipy.spatial import Delaunay, cKDTree
 
 import trouser_edges as edges
 import waist_fit
+import waist_place
 from prep_panels_lib import clear_of, inside_triangles, sample_edge
 
 CLEAR = 0.03      # m between the panels and the body
@@ -97,26 +97,6 @@ def gathered(UV, pid, cut, elastic=None, cord=None):
     return out
 
 
-def waist_height(leg, tall, band):
-    """(m above the ground: the lowest place over the hip where the body is no rounder than the band, or its narrowest; the body's girth at a height)"""
-    def girth(z):
-        return ConvexHull(leg[np.abs(leg[:, 2] - z) < .008][:, :2]).area
-    zs = np.arange(.52, .68, .005) * tall
-    g = np.array([girth(z) for z in zs])
-    fits = zs[(zs > zs[g.argmax()]) & (g <= band)]
-    return fits.min() if len(fits) else zs[g.argmin()], girth
-
-
-def worn_at(trunk, above, cut):
-    """(m above the ground where an elastic waist is worn, `above` cm over the crotch, read off the shop's worn photo as waist_fit.py's height; the body's
-    girth there). The elastic stretches, but no further than the cloth it is sewn to, `cut` metres round"""
-    waist = waist_fit.worn(trunk, above)
-    there = waist_fit.around(trunk, waist)
-    if there > cut * 100:
-        print(f"the waist is cut {there - cut * 100:.1f} cm too small to be worn there")
-    return waist / 100, there / 100
-
-
 def leg_sides(q, sg, zz):
     """how far in and out this leg reaches at each height, as seen from the front"""
     out = []
@@ -187,13 +167,12 @@ def build(pat, body, sp):
     UV, F, pid, at = meshes(pat, sp)
     cut = 2 * sum(np.linalg.norm(np.diff(UV[at[n, i]], axis=0), axis=1).sum() for n in ("pant_f_l", "pant_b_l") for i in edges.waist(pat, n))
     gum = pat.get("elastic")
-    band = gum["round_cm"] / 100 if gum else cut      # an elastic band stays where the body is as round as it is unstretched
-    if gum and "above_cm" in gum:
-        waist, there = worn_at(waist_fit.trunk(B, body["F"], body["lab"]), gum["above_cm"], cut)
-    else:
-        waist, girth = waist_height(leg, np.ptp(B[:, 2]), band)
-        there = girth(waist)
-    print(f"the band, {band * 100:.0f} cm, sits at {waist * 100:.0f} cm (body there {there * 100:.0f})")
+    (band, deep), trunk = waist_place.waistband(pat), waist_fit.trunk(B, body["F"], body["lab"])
+    top, there = waist_place.place(trunk, band, deep, edges.rise(pat))
+    print(f"the band, {band:.0f} cm, sits at {top:.0f} cm (body there {there:.0f})")
+    if there > cut * 100:      # an elastic stretches, but no further than the cloth it is sewn to
+        print(f"the waist is cut {there - cut * 100:.1f} cm too small to be worn there")
+    waist = top / 100
     V = stood(pat, UV, pid, at, leg, waist)
     sew = seams(pat, at, V)
     gap = np.linalg.norm(V[sew[:, 0]] - V[sew[:, 1]], axis=1)

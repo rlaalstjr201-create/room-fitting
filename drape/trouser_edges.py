@@ -3,6 +3,8 @@
 Panels are named ..._l or ..._r by the leg they belong to; a pattern is GarmentCode's: panels {vertices, edges} and stitches, in cm."""
 import numpy as np
 
+from prep_panels_lib import sample_edge
+
 WAIST_NEAR = 4.0      # cm under the panel's highest point: the waist slants no more than that
 LEVEL = 3.0      # it runs that many times further across than up
 
@@ -38,6 +40,17 @@ def legs(pattern, panel):
     centre = np.mean([corners(pattern, panel, i)[:, 0].mean() for i in other])
     inner = min(low, key=lambda i: abs(corners(pattern, panel, i)[:, 0].mean() - centre))
     return [inner], sorted(i for i in mine if i != inner)
+
+
+def rise(pattern):
+    """cm: the crotch seam from the front of the waist through the legs to its back, along the cloth: of one leg's panels, what is sewn to the other's"""
+    long = 0.0
+    for x, y in pattern["stitches"]:
+        if x["panel"][-1] != y["panel"][-1]:
+            q = pattern["panels"][x["panel"]]
+            line = sample_edge(np.array(q["vertices"], float), q["edges"][x["edge"]], 50)
+            long += np.linalg.norm(np.diff(line, axis=0), axis=1).sum()
+    return float(long)
 
 
 def held(pattern, names, UV, pid, deep=.012):

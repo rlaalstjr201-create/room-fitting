@@ -2,8 +2,9 @@
   (1) the waist, the inseam and the side seam are the ones that were drawn, whatever their numbers
   (2) a side seam of two pieces is given whole, the inseam is one
   (3) the band holds exactly the points within its depth of the waist's own line, and says how much lower the waist is there than at its highest
+  (4) the crotch seam is as long as its drawn curves, front and back together
 Planted faults that must fail: FAULT=numbers (the first edge taken for the waist), FAULT=side (inseam and side seam swapped), FAULT=level (the band held
-under the highest point instead of under the slanting line). Run: python drape/test_trouser_edges.py <seed>"""
+under the highest point instead of under the slanting line), FAULT=straight (the crotch seam from corner to corner), FAULT=inner (the seams within a leg measured). Run: python drape/test_trouser_edges.py <seed>"""
 import os
 import pathlib
 import sys
@@ -15,7 +16,8 @@ import trouser_edges as E
 
 FAULTS = {"numbers": ("        if (panel, i) not in sewn and", "        if i == 0 or (panel, i) not in sewn and"),
           "side": ("inner = min(low,", "inner = max(low,"),
-          "level": ("(y > line - deep)", "(y > W[:, 1].max() - deep)")}
+          "level": ("(y > line - deep)", "(y > W[:, 1].max() - deep)"),
+          "straight": ('q["edges"][x["edge"]], 50)', 'q["edges"][x["edge"]], 2)'), "inner": ('if x["panel"][-1] != y', 'if x["panel"][-1] == y')}
 if FAULT := os.environ.get("FAULT", ""):
     text = pathlib.Path(E.__file__).read_text(encoding="utf-8")
     assert text.count(FAULTS[FAULT][0]) == 1, "the fault has no place in the code any more"
@@ -56,6 +58,20 @@ def trousers(r, loop=False, least=18):
     return {"panels": panels, "stitches": [stitches[i] for i in r.permutation(len(stitches))]}, number
 
 
+def curved(r, pat, number):
+    """the crotch edges bent, front and back each its own way -> how long each is: a parabola's length, by its speed"""
+    long, t = {}, np.linspace(0, 1, 2001)[:, None]
+    for k in "fb":
+        bend = np.array([r.uniform(.3, .7), r.uniform(-.4, .4)])
+        for n in (f"pant_{k}_l", f"pant_{k}_r"):
+            i = number[n]["crotch"]
+            pat["panels"][n]["edges"][i]["curvature"] = {"type": "quadratic", "params": [bend.tolist()]}
+            a, b = E.corners(pat, n, i)
+            c = a + (b - a) * bend[0] + np.array([a[1] - b[1], b[0] - a[0]]) * bend[1]
+            long[n] = np.linalg.norm(2 * (1 - t) * (c - a) + 2 * t * (b - c), axis=1).mean()
+    return long
+
+
 def main(seed):
     r = np.random.default_rng(seed)
     for case in range(300):
@@ -74,6 +90,9 @@ def main(seed):
         sure = np.abs(down - deep) > 1e-9
         assert (out == (down < deep))[sure].all(), (case, "the band holds other points than those under the waist's line")
         assert np.allclose(low, np.maximum(a[:, 1], b[:, 1]) - P[:, 1]), (case, "how much lower the waist is")
+        each = curved(r, pat, number)
+        long = sum(each[x["panel"]] for x, y in pat["stitches"] if x["panel"][:-1] == y["panel"][:-1])      # a seam's first side: here the two differ
+        assert abs(E.rise(pat) - long) < .05, (case, "the crotch seam is", E.rise(pat), "not", long)
     print("trouser edges: 300 random patterns, the waist, side seam, inseam and band where they were drawn")
 
 

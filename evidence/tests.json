@@ -1,10 +1,10 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-26 16:05",
+ "when": "2026-12-26 20:43",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
-   "code": "648e3fb69d096786",
+   "code": "7c7064f381286818",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -19,7 +19,7 @@
   },
   "test_lamp_shade.py 1": {
    "ok": true,
-   "code": "648e3fb69d096786",
+   "code": "7c7064f381286818",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -82,7 +82,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "e38b62b7a3034c1e",
+   "code": "87226a02bc31cc14",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -94,7 +94,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "e38b62b7a3034c1e",
+   "code": "87226a02bc31cc14",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -106,7 +106,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "0f262573fb1e7869",
+   "code": "04ffc1220564e966",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -385,7 +385,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "13bcc8c05041238b",
+   "code": "9375f321cbbce18f",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -464,7 +464,7 @@
   },
   "test_gate_program.py": {
    "ok": true,
-   "code": "f74071431a29eafb",
+   "code": "99defdbdad23bb03",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -476,7 +476,7 @@
   },
   "test_gate_program.py 1": {
    "ok": true,
-   "code": "f74071431a29eafb",
+   "code": "99defdbdad23bb03",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -530,7 +530,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "56548f039607b6ba",
+   "code": "0e62407395b47d05",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -544,7 +544,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "56548f039607b6ba",
+   "code": "0e62407395b47d05",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -791,7 +791,7 @@
   },
   "test_weld.py": {
    "ok": true,
-   "code": "4117823fb649631a",
+   "code": "fa1fef03935a2162",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_weld.py"
@@ -800,7 +800,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "a5d87ee350e8b6f6",
+   "code": "cdbf1124e61c8740",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -815,7 +815,7 @@
   },
   "test_viewer_light.py": {
    "ok": true,
-   "code": "8045e87ea5a232aa",
+   "code": "358e4d2454021a36",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -825,7 +825,7 @@
   },
   "test_viewer_light.py 1": {
    "ok": true,
-   "code": "8045e87ea5a232aa",
+   "code": "358e4d2454021a36",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -835,7 +835,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "5c619643f60948e8",
+   "code": "fdd542e61bac5c8c",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -869,7 +869,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "5c619643f60948e8",
+   "code": "fdd542e61bac5c8c",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -903,7 +903,7 @@
   },
   "test_viewer_frame.py": {
    "ok": true,
-   "code": "b7d1320edc4694b3",
+   "code": "1000987ef0e187c8",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -915,7 +915,7 @@
   },
   "test_viewer_frame.py 1": {
    "ok": true,
-   "code": "b7d1320edc4694b3",
+   "code": "1000987ef0e187c8",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -957,7 +957,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "1199a5668ea2e971",
+   "code": "a82ac8aeee742d85",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -974,7 +974,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "1199a5668ea2e971",
+   "code": "a82ac8aeee742d85",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -1003,7 +1003,7 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "31f981e1f5f5447a",
+   "code": "66e502d6a9430884",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1166,6 +1166,7 @@
     "drape/test_viewer_frame.py",
     "drape/test_viewer_light.py",
     "drape/test_waist_fit.py",
+    "drape/test_waist_place.py",
     "drape/test_weld.py",
     "drape/test_worn_colour.py",
     "drape/trouser_edges.py",
@@ -1177,6 +1178,7 @@
     "drape/vision.py",
     "drape/vision_bench.py",
     "drape/waist_fit.py",
+    "drape/waist_place.py",
     "drape/worn_colour.py",
     "drape/zoom_tiles.py",
     "gates.py"
@@ -1185,7 +1187,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "31f981e1f5f5447a",
+   "code": "66e502d6a9430884",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1348,6 +1350,7 @@
     "drape/test_viewer_frame.py",
     "drape/test_viewer_light.py",
     "drape/test_waist_fit.py",
+    "drape/test_waist_place.py",
     "drape/test_weld.py",
     "drape/test_worn_colour.py",
     "drape/trouser_edges.py",
@@ -1359,6 +1362,7 @@
     "drape/vision.py",
     "drape/vision_bench.py",
     "drape/waist_fit.py",
+    "drape/waist_place.py",
     "drape/worn_colour.py",
     "drape/zoom_tiles.py",
     "gates.py"
@@ -1409,7 +1413,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "42f1e8a1681dbdfa",
+   "code": "acb8723328acef3c",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1529,7 +1533,7 @@
   },
   "test_waist_fit.py 0": {
    "ok": true,
-   "code": "d3c5a4671288c238",
+   "code": "08d8c6cd3ef2236a",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1542,7 +1546,7 @@
   },
   "test_waist_fit.py 1": {
    "ok": true,
-   "code": "d3c5a4671288c238",
+   "code": "08d8c6cd3ef2236a",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1591,8 +1595,9 @@
   },
   "test_trouser_edges.py 0": {
    "ok": true,
-   "code": "464b2ba5541ca1ec",
+   "code": "08998528db751563",
    "opened": [
+    "drape/prep_panels_lib.py",
     "drape/test_trouser_edges.py",
     "drape/trouser_edges.py"
    ],
@@ -1600,7 +1605,7 @@
   },
   "test_trouser_panels.py 1": {
    "ok": true,
-   "code": "a56eab9c35ab7894",
+   "code": "2837573a94543977",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1609,13 +1614,14 @@
     "drape/test_trouser_panels.py",
     "drape/trouser_edges.py",
     "drape/trouser_panels.py",
-    "drape/waist_fit.py"
+    "drape/waist_fit.py",
+    "drape/waist_place.py"
    ],
    "tail": "trouser panels: 60 random patterns meshed, 4 stood round a body"
   },
   "test_trouser_panels.py 0": {
    "ok": true,
-   "code": "a56eab9c35ab7894",
+   "code": "2837573a94543977",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1624,7 +1630,8 @@
     "drape/test_trouser_panels.py",
     "drape/trouser_edges.py",
     "drape/trouser_panels.py",
-    "drape/waist_fit.py"
+    "drape/waist_fit.py",
+    "drape/waist_place.py"
    ],
    "tail": "trouser panels: 60 random patterns meshed, 4 stood round a body"
   },
@@ -1766,6 +1773,40 @@
     "drape/gpu/test_host.py"
    ],
    "tail": "host.sh: the solver arrives over a broken network, and a missing one is said to be missing"
+  },
+  "test_waist_place.py 0": {
+   "ok": true,
+   "code": "cb01d5ec0daae251",
+   "opened": [
+    "drape/back_waist.py",
+    "drape/prep_panels_lib.py",
+    "drape/side_seam.py",
+    "drape/test_back_waist.py",
+    "drape/test_side_seam.py",
+    "drape/test_waist_fit.py",
+    "drape/test_waist_place.py",
+    "drape/trouser_edges.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py"
+   ],
+   "tail": "ok 14 bodies, each band where the slices say"
+  },
+  "test_waist_place.py 1": {
+   "ok": true,
+   "code": "cb01d5ec0daae251",
+   "opened": [
+    "drape/back_waist.py",
+    "drape/prep_panels_lib.py",
+    "drape/side_seam.py",
+    "drape/test_back_waist.py",
+    "drape/test_side_seam.py",
+    "drape/test_waist_fit.py",
+    "drape/test_waist_place.py",
+    "drape/trouser_edges.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py"
+   ],
+   "tail": "ok 14 bodies, each band where the slices say"
   }
  }
 }

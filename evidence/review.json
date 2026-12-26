@@ -1,35 +1,65 @@
 {
+ "code": "cc08b045a4740edd",
  "reviewers": [
-  "a1b031dc247594cc8",
-  "a6dd8e0dd4f557354"
+  "a4814cc8365055d7b",
+  "a3e86f501ea2317ce"
  ],
  "findings": [
   {
-   "title": "test_host.py crashes when started from PowerShell",
-   "proved_by": "a1b031dc247594cc8",
+   "title": "A belly rounder than the hip put the waist on the belly",
+   "proved_by": "a4814cc8365055d7b",
    "fixed": true
   },
   {
-   "title": "test_host.py is not in TESTS",
-   "proved_by": "a1b031dc247594cc8",
+   "title": "A seam too short to pass the hip gave a place under it",
+   "proved_by": "a4814cc8365055d7b",
    "fixed": true
   },
   {
-   "title": "A stalled connection is waited for without limit",
-   "proved_by": "a6dd8e0dd4f557354",
+   "title": "A body that widens all the way from hip to belly was refused, or worn on the belly's roundest part",
+   "proved_by": "a4814cc8365055d7b",
    "fixed": true
   },
   {
-   "title": "The test passes with -L removed",
-   "proved_by": "a6dd8e0dd4f557354",
+   "title": "The refusal said the seam does not reach over the hip when it did",
+   "proved_by": "a4814cc8365055d7b",
    "fixed": true
   },
   {
-   "title": "The test passes with --connect-timeout removed",
-   "proved_by": "a6dd8e0dd4f557354",
+   "title": "A band without elastic was placed by another rule than it is cut by",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "A wrong lower limit and loose bands were not tested",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "The plane between the legs was tested on symmetric bodies only",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "The threshold of the 'too small' message was not tested",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "A crotch seam read 2 cm too long or 1 cm too short went unnoticed by the test",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "The stated origin of UNDER = 12 was not true",
+   "proved_by": "a3e86f501ea2317ce",
+   "fixed": true
+  },
+  {
+   "title": "The rule for widening bodies was not tested on seed 1",
+   "proved_by": "a3e86f501ea2317ce",
    "fixed": true
   }
  ],
- "code": "5128f0cd85367fd0",
- "when": "2026-12-26 16:02"
+ "when": "2026-12-26 20:34"
 }

@@ -2,7 +2,8 @@
 comes from the body, and back_waist.py takes that in behind.
 A waistband is a straight strip, and a body narrows upwards from the hip: the band touches with its lower edge first. So it is made as long as the
 body is round at its widest within the band's own width. On the jeans that gives 77.0 cm; 77 had been found by hand (LOG.md).
-How high it is worn is counted from the body's crotch, so that it holds for any body; it is read off the shop's worn photo once for each product.
+How high it is worn is counted from the body's crotch, so that it holds for any body; for the jeans it is still read off the
+shop's worn photo; where trousers of a given waist stop by themselves is waist_place.py's.
 Trousers too small for the body are not let out: it says how much is missing, which is what trying them on is for.
   python drape/waist_fit.py <pattern.json> <body run> <cm from the crotch up to the band's top> <out.json>"""
 import json
