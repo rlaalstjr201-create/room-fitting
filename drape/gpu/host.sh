@@ -10,7 +10,7 @@ if [ "$1" = setup ] && [ -e $rel/$ours ] && [ "$(cut -d" " -f2 $rel/$ours)" != "
   tar xzf $here/solver_rest_from_uv.tgz -C $rel/target/cuda/release; chmod 755 $rel/target/cuda/release/ppf-contact-solver
 fi
 if [ "$1" = setup ] && [ ! -e $rel/$ours ]; then
-  mkdir -p /content/ppf; cd /content/ppf; curl -sSLO https://github.com/st-tech/ppf-contact-solver/releases/download/2026-12-11-12-23/$(basename $rel).tar.gz
+  mkdir -p /content/ppf; cd /content/ppf; curl -fsSLO --retry 5 --retry-delay 5 --retry-all-errors --connect-timeout 20 --speed-limit 1000 --speed-time 30 https://github.com/st-tech/ppf-contact-solver/releases/download/2026-12-11-12-23/$(basename $rel).tar.gz
   echo "5aa25047dd5a9cd120c53c608ec3fbadbee9b651292f4063155420a8e760b09a  $(basename $rel).tar.gz" | sha256sum -c; tar xzf $(basename $rel).tar.gz
   tar xzf $here/solver_rest_from_uv.tgz -C $rel/target/cuda/release; chmod 755 $rel/target/cuda/release/ppf-contact-solver
 fi

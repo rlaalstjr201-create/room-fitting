@@ -1,50 +1,35 @@
 {
- "code": "bc1379bc0bf401b3",
  "reviewers": [
-  "a3e48d02a64478e04",
-  "a9642e32fc0fc97a7"
+  "a1b031dc247594cc8",
+  "a6dd8e0dd4f557354"
  ],
  "findings": [
   {
-   "title": "A height in metres or below the crotch is accepted silently",
-   "proved_by": "a3e48d02a64478e04",
+   "title": "test_host.py crashes when started from PowerShell",
+   "proved_by": "a1b031dc247594cc8",
    "fixed": true
   },
   {
-   "title": "The test never checks which body is measured, nor a waist worn higher than the automatic place",
-   "proved_by": "a3e48d02a64478e04",
+   "title": "test_host.py is not in TESTS",
+   "proved_by": "a1b031dc247594cc8",
    "fixed": true
   },
   {
-   "title": "Heights out of range build a wrong garment",
-   "proved_by": "a9642e32fc0fc97a7",
+   "title": "A stalled connection is waited for without limit",
+   "proved_by": "a6dd8e0dd4f557354",
    "fixed": true
   },
   {
-   "title": "The automatic scan still runs and can crash though its height is not used",
-   "proved_by": "a9642e32fc0fc97a7",
+   "title": "The test passes with -L removed",
+   "proved_by": "a6dd8e0dd4f557354",
    "fixed": true
   },
   {
-   "title": "A waist cut too small for the body at that height is accepted without a word",
-   "proved_by": "a9642e32fc0fc97a7",
-   "fixed": true
-  },
-  {
-   "title": "The test passes with the elastic lost or the panels 4 cm too low",
-   "proved_by": "a9642e32fc0fc97a7",
-   "fixed": true
-  },
-  {
-   "title": "The tape goes round fingertips on 11 of 282 bodies",
-   "proved_by": "a9642e32fc0fc97a7",
-   "fixed": true
-  },
-  {
-   "title": "The refusal test passes without the range check",
-   "proved_by": "a9642e32fc0fc97a7",
+   "title": "The test passes with --connect-timeout removed",
+   "proved_by": "a6dd8e0dd4f557354",
    "fixed": true
   }
  ],
- "when": "2026-12-26 07:30"
+ "code": "5128f0cd85367fd0",
+ "when": "2026-12-26 16:02"
 }
