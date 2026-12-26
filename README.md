@@ -140,7 +140,7 @@ python drape/make_garment.py products/m<product id>:<size>
 python -m http.server 8765 --bind 127.0.0.1 --directory viewer
 ```
 
-[drape/HARNESS.md](drape/HARNESS.md) lists the other commands, in Korean. I haven't added the walking code or the trousers code to this repository yet.
+[drape/HARNESS.md](drape/HARNESS.md) lists the other commands, in Korean. The code that makes the jeans is here (`drape/trousers.py`). The walking code and what the checked trousers need on top (checks, elastic, cord) aren't in this repository yet.
 
 | Where | What |
 |---|---|
