@@ -1,6 +1,6 @@
 """A pair of trousers lying flat in a shop photo on a plain ground: row by row, where each leg begins and ends."""
 import numpy as np
-from scipy.ndimage import binary_fill_holes, binary_opening, gaussian_filter1d, label
+from scipy.ndimage import binary_fill_holes, binary_opening, gaussian_filter1d, label, percentile_filter
 
 OTHER = 75      # the three colours together: that far from the ground's colour is cloth
 SURE = 1.2      # times that: cloth whose middle colour is nearer to the ground's comes out ragged
@@ -10,6 +10,7 @@ WHITE, EDGE = .5, .14      # from the cloth's colour to the ground's: how near t
 ONE = .06      # of the height: so near the hem a row may cross one leg only, where the photo is turned or a hem lies higher
 UNEVEN, TALL = 6, 790      # pixels, and more in trousers taller than that: one leg that ends so much higher than the other would show the ground at its hem
 LONG = .25      # of the height: shorter legs are none, but a hem that was cut or drawn
+SHADE = .01      # of the height: the cloth's own shade on the ground is no wider
 LEFT, INNER_LEFT, INNER_RIGHT, RIGHT = range(4)      # the columns of `sides`, as seen in the photo
 
 
@@ -43,6 +44,19 @@ def row_ends(row, legs):
     if legs and len(gap) and gap[k] > GAP:
         return x[0], x[k], x[k + 1], x[-1]
     return x[0], np.nan, np.nan, x[-1]
+
+
+def out_of_shade(far, sides):
+    """in place: the outer edges from the shade the cloth throws onto the ground, which the mask takes along, to where it is the cloth's own colour.
+    Shade runs along the seam and a check does not: a row goes no further than most of those above and below it.
+    far: from_ground of the photo's rows from the waist down"""
+    wide = max(round(SHADE * len(sides)), 1)
+    for column, inward in ((LEFT, 1), (RIGHT, -1)):
+        at = sides[:, column].astype(int)[:, None] + inward * np.arange(3 * wide)
+        seen = np.take_along_axis(far, at.clip(0, far.shape[1] - 1), 1)
+        own = seen > WHITE * np.median(seen[:, wide:], axis=1)[:, None]      # nearer to the cloth beside it than to the ground
+        first = own.argmax(1)
+        sides[:, column] += inward * percentile_filter(np.where(first <= wide, first, 0), 25, 8 * wide + 1, mode="reflect")
 
 
 def two_legs(sides, long):
@@ -92,6 +106,7 @@ def rows(im):
     crotch = two_legs(sides, bottom - top)
     if top == 0 or bottom == len(im) - 1 or sides[:, LEFT].min() == 0 or sides[:, RIGHT].max() == im.shape[1] - 1:
         raise ValueError("the trousers are cut off by the photo's edge")
+    out_of_shade(far[top:bottom + 1], sides)
     waist = (sides[5:30, LEFT] + sides[5:30, RIGHT]).mean() / 2
     sides[:crotch, INNER_LEFT:RIGHT] = np.linspace(waist, sides[crotch, INNER_LEFT:RIGHT].mean(), crotch)[:, None]
     sides = gaussian_filter1d(sides, 2, axis=0, mode="nearest")

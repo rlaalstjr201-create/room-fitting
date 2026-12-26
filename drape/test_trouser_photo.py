@@ -5,10 +5,13 @@
       so is any colour on any other
   (4) a button lying beside them and a hole in the cloth change nothing, nor does light cloth; legs that do not part, or only at the hem, and
       trousers cut off by the photo's edge are refused, not guessed
-Planted faults that must fail: FAULT=closed (the wedge not looked for), specks (everything that is not ground taken), torn (holes left), ground (white taken for
-the ground), swapped (the inner edges exchanged), joined (not refused), bright (cloth taken for black), one (a row through one leg taken
-for the crotch), light (the ground taken for the lighter), far (a turned photo taken), near (ragged cloth taken), size (as near to a large photo's hem),
-cut (cut off, not refused). Run: python drape/test_trouser_photo.py <seed>"""
+  (5) the shade the trousers throw on the ground beside them is no cloth: the outer edges are where they were
+Planted faults that must fail: FAULT=shade (taken for cloth), broad (an edge moved however far), bites (each row by itself), beyond (a pixel too far), ends
+(left at waist and hem), dim (a dark shade taken for cloth), closed (the wedge not looked for), specks (everything that is not ground taken), torn (holes
+left), ground (white taken for the ground), swapped (the inner edges exchanged), joined (not refused), bright (cloth taken for black), one (a row through one
+leg taken for the crotch), light (the ground taken for the lighter), far (a turned photo taken), near (ragged cloth taken), size (as near to a large photo's
+hem), cut (cut off, not refused).
+Run: python drape/test_trouser_photo.py <seed>"""
 import os
 import pathlib
 import sys
@@ -20,7 +23,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 FAULT = os.environ.pop("FAULT", "")
 import trouser_photo as P
 
-FAULTS = {"closed": ("crotch = parted(far[top:], sides, crotch)", "pass"), "one": ("end = len(sides) - int(ONE * long)", "end = len(sides)"),
+FAULTS = {"shade": ("    out_of_shade(far[top:bottom + 1], sides)\n", ""), "broad": ("np.where(first <= wide, first, 0)", "first"),
+          "bites": ("8 * wide + 1", "1"), "beyond": ("np.where(first <= wide, first, 0)", "np.where(first <= wide, first + 1, 0)"),
+          "ends": ('"reflect"', '"nearest"'), "dim": ("seen > WHITE * np.median(seen", "seen > .3 * np.median(seen"),
+          "closed": ("crotch = parted(far[top:], sides, crotch)", "pass"), "one": ("end = len(sides) - int(ONE * long)", "end = len(sides)"),
           "near": ("np.median(far[mask]) < SURE * OTHER", "False"), "far": ("whole[end:].sum() >= uneven(long)", "False"), "size": ("max(long / TALL, 1)", "1"),
           "light": ("return np.abs(im - ground).sum(2)", "return (ground - im).sum(2)"),
           "specks": ("(parts == np.bincount(parts.ravel())[1:].argmax() + 1)", "(parts > 0)"),
@@ -76,6 +82,27 @@ def check(seed, r):
     assert np.allclose(up[:, 1], up[:, 2], atol=.2) and np.abs(up[:, 1] - edges[a:c - 6, [0, 3]].mean(1)).max() < 12, (seed, "no middle line")
 
 
+def shaded(seed, r):
+    """a line of shade along one side; and one side whose cloth is faded or has pale checks, which are no shade"""
+    im, top, bottom, _, edges = drawn(r)
+    side, x = r.choice([0, 3]), np.arange(im.shape[1])[None]
+    out = (edges[:, [side]] - x) * (1 if side == 0 else -1)      # pixels outwards from the edge
+    level = (np.arange(len(im)) >= top) & (np.arange(len(im)) <= bottom)
+    shade, faded = (out > 0) & (out < max(r.uniform(.6, .8) * P.SHADE * (bottom - top), 3)) & level[:, None], (out <= 0) & (out > -11) & level[:, None]
+    ground = np.median(im[-12:].reshape(-1, 3), 0)
+    square = int(P.SHADE * (bottom - top))      # as deep as a shade may be
+    check = (out <= 0) & ((np.arange(len(im))[:, None] // square + np.floor(-out / square)) % 2 == 1) & level[:, None]
+    x = int(edges[40 + top, [0, 1]].mean())
+    cloth = np.median(im[top + 35:top + 45, x - 5:x + 5].reshape(-1, 3), 0)
+    for what, where, dark in (("shade", shade, .4 * (ground - cloth)), ("a faded edge", faded, 60), ("checks", check, 50)):
+        new = im.astype(float)
+        new[where] = ground - dark
+        a, b, _, sides = P.rows(new.round().astype(np.uint8))
+        off = np.abs(sides[:, side] - edges[a:b + 1, side])[6:-6]
+        assert np.percentile(off, 95) < 1.3, (seed, what, "the edge is off by", off.max())
+        assert what != "shade" or max(np.median(off[:20]), np.median(off[-20:])) < 1.3, (seed, "the shade stays at an end")
+
+
 def turned(seed, r):
     """a photo that was not laid straight, and a hem that lies higher"""
     im, top, bottom, crotch, edges = drawn(r)
@@ -93,7 +120,7 @@ def turned(seed, r):
             raise AssertionError((seed, "turned by", deg, "and not refused"))
         got = P.rows(big.astype(np.uint8))[2]
         assert abs(got - crotch) < 40, (seed, "turned by", deg, "the crotch is", got, "not", crotch)
-    short, up = im.copy(), int(r.integers(1, P.UNEVEN - 1))
+    short, up = im.copy(), int(r.integers(1, P.UNEVEN - 2))      # the blur takes two more
     short[bottom - up:bottom + 3, :int(edges[bottom, 1:3].mean())] = ground
     assert abs(P.rows(short)[2] - P.rows(im)[2]) <= 2, (seed, "one hem higher by", up)
 
@@ -163,6 +190,7 @@ if __name__ == "__main__":
     start = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     for n in range(12):
         check((start, n), np.random.default_rng((start, n)))
+        shaded((start, n), np.random.default_rng((start, n)))
     for n in range(4):
         turned((start, n), np.random.default_rng((start, 70 + n)))
         larger((start, n), np.random.default_rng((start, 130 + n)))
