@@ -6,21 +6,33 @@ cm to one side, with arms and a head (test_waist_fit.py's).
       widest within the band's 3 cm. Found here from the drawn slices alone
   (2) a seam that does not reach 12 cm over the crotch is refused, and so is a pattern that brings a height of its own
   (3) the same body standing higher, or with its arms elsewhere, wears it at the same place
-  (4) the way through the legs is as long as drawn, in the middle between them though one thigh is thicker
+  (4) trousers as sold, fitted: the waist comes out as long as the body is round within its 3 cm where it is worn, the amount told is what went, and
+      fitted again they stay as they are; too small ones and elastic ones are not changed. The command writes the same pattern and says the same
+  (5) the way through the legs is as long as drawn, in the middle between them though one thigh is thicker
 Planted faults that must fail: FAULT=rise (the seam not heeded), long, less (heeded 1 cm wrong), high (the highest place that fits), rib (with no
 place small enough, as high as it goes), under (a place under the hip taken), belly (only what is over the widest place of all: nothing in the dip
 under a belly), half (the opening at the top counted as cloth), aside (the way through measured at 0, not between the legs), short (a seam too short
 not refused), barrel (no place without one that holds the band), edge (a stiff band measured at its upper edge only), above (a height in the pattern
-not refused), start (looked for from 4 cm higher up). Run: python drape/test_waist_place.py <seed>"""
+not refused), start (looked for from 4 cm higher up), lower (taken in for 3 cm lower than it is worn), gum (an elastic taken in too), untold (a
+waist too small told as taken in). Run: python drape/test_waist_place.py <seed>, and <seed> fitted for
+(4), which lower, gum, untold, sign and bare (a number
+said wrong) and hair (the highest place refused for a rounding) are for"""
+import contextlib
+import copy
+import io
+import json
 import os
 import pathlib
+import re
 import sys
+import tempfile
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 FAULT = os.environ.pop("FAULT", "")      # not the other tests' to read
 import test_waist_fit as made
+import trouser_edges
 import waist_fit
 import waist_place as W
 
@@ -34,6 +46,12 @@ if FAULT:
         "half": (" - np.ptp(ends[1][:, 0])", ""),
         "edge": ("round(deep / STEP)", "0"),
         "above": ('"above_cm" in gum', "False"),
+        "lower": ("waist_fit.fit(pattern, body, over)", "waist_fit.fit(pattern, body, over - 3)"),
+        "gum": ('None if pattern.get("elastic") else waist', "waist"),
+        "untold": ("if spare >= 0 else", "if True else"),
+        "sign": ('{-spare:.1f} cm too', "{spare:.1f} cm too"),
+        "hair": ("np.clip(z - waist_fit.crotch(body), *waist_fit.WORN)", "z - waist_fit.crotch(body)"),
+        "bare": ("{over + waist_fit.crotch(body):.1f}", "{over:.1f}"),
         "start": ("np.arange(waist_fit.WORN[0],", "np.arange(waist_fit.WORN[0] + 4,"),
         "aside": ("    x = (left[:, :, 0].max() + right[:, :, 0].min()) / 2", "    x = 0"),
         "long": ("z) <= rise for", "z) <= rise + 1 for"),
@@ -156,8 +174,84 @@ def patterns(r):
     raise AssertionError("a pattern with a height of its own was not refused")
 
 
+def command(pattern, V, F, lab):
+    """the command line on the same trousers and body: (the pattern it wrote, the numbers it said, what it said)"""
+    with tempfile.TemporaryDirectory() as d:
+        np.savez(d + "/fitted.npz", V=V, F=F, lab=lab)
+        with open(d + "/sold.json", "w", encoding="utf-8") as f:
+            json.dump(pattern, f)
+        with contextlib.redirect_stdout(io.StringIO()) as said:
+            W.main(d + "/sold.json", d, d + "/worn.json")
+        with open(d + "/worn.json", encoding="utf-8") as f:
+            return json.load(f), [float(x) for x in re.findall(r"-?[0-9]+\.[0-9]", said.getvalue())], said.getvalue()
+
+
+def fitted(seed, r):
+    """trousers of a waist up to 5 cm too large, or too small, on a body; -> "large", "small", or None: their seam does not reach"""
+    V, F, lab, low, half = body(r, False)
+    trunk = waist_fit.trunk(V, F, lab)
+    pattern, _ = made.T.trousers(r)
+    narrow = min(half.round_ * half(z)[0] for z in np.arange(12, 35))
+    size = (narrow + r.uniform(-5, 9)) / waist_fit.garment(pattern)
+    for q in pattern["panels"].values():
+        q["vertices"] = (np.array(q["vertices"], float) * size).tolist()
+    if trouser_edges.rise(pattern) < way(half, 14):
+        return None
+    sold, gum = copy.deepcopy(pattern), dict(copy.deepcopy(pattern), elastic=dict(round_cm=narrow, deep_cm=4))
+    was = waist_fit.garment(pattern)
+    over, there, spare = W.fit(pattern, trunk)
+    now, real = waist_fit.garment(pattern), half.round_ * max(half(over - d)[0] for d in np.arange(0, 3.01, .1))
+    assert abs(there - real) < .3 and abs(was - spare - real) < .4, (seed, "told", spare, "of", was, "on", real)
+    small = was < real      # where it is worn: a short seam stops where the body is rounder
+    if abs(was - real) < .5:
+        return None
+    if small:
+        assert spare < 0 and pattern == sold, (seed, "too small, and changed")
+    else:
+        assert spare > 0 and abs(now - real) < .4, (seed, "the waist is", now, "on a body", real)
+        assert abs(W.fit(copy.deepcopy(pattern), trunk)[0] - over) < NEAR, (seed, "fitted again, worn elsewhere")
+    written, told, said = command(sold, V, F, lab)
+    assert abs(waist_fit.garment(written) - now) < .01 and ("too small" in said) == small and ("taken in" in said) != small, (seed, said)
+    assert np.allclose(told, [low + over, over, there, abs(spare)], atol=.12), (seed, said, "and it is", low + over, over, there, spare)
+    before = copy.deepcopy(gum)
+    assert W.fit(gum, trunk)[2] is None and gum == before, (seed, "an elastic was taken in")
+    if seed[1] < 4:
+        written, told, said = command(before, V, F, lab)
+        assert written == before and "an elastic" in said and len(told) == 3, (seed, said)
+    return "small" if small else "large"
+
+
+def highest(r):
+    """a band at the highest place there is, 40 cm over the crotch, over crotches of any height"""
+    pattern, _ = made.T.trousers(r)
+    real = W.place, waist_fit.crotch, waist_fit.around
+    try:
+        waist_fit.around = lambda body, top: 200
+        for low in r.uniform(60, 95, 300):
+            waist_fit.crotch, W.place = lambda body: low, lambda *a: (low + HIGHEST, 200)
+            over, _, spare = W.fit(pattern, None)
+            assert abs(over - HIGHEST) < 1e-6 and spare < 0, (low, over, spare)
+    finally:
+        W.place, waist_fit.crotch, waist_fit.around = real
+
+
+def all_fitted(seed):
+    """until three pairs too large and two too small have been worn"""
+    highest(np.random.default_rng(seed))
+    kinds = []
+    for k in range(40):
+        kinds.append(fitted((seed, k), np.random.default_rng((seed, 100 + k))))
+        if kinds.count("large") >= 3 and kinds.count("small") >= 2:
+            print("ok", len(kinds), "pairs of trousers tried on, 3 or more taken in, 2 or more too small")
+            return
+    raise AssertionError(("too few trousers to say anything", kinds))
+
+
 if __name__ == "__main__":
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    if "fitted" in sys.argv:
+        all_fitted(seed)
+        sys.exit()
     patterns(np.random.default_rng(seed))
     for k in range(14):
         check((seed, k), np.random.default_rng((seed, k)))

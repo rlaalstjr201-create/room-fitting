@@ -4,7 +4,7 @@ place that is no rounder than the band and has a wider one under it, which holds
 body is nowhere so small, it is worn at the narrowest such place, or under the belly if that is narrower: a body that only widens from the hip to the
 belly has nothing that holds a band, and its wearer belts it there. An elastic must grip up to its upper edge; a band that does not stretch stops with
 whichever of its edges meets the body first, as waist_fit.py makes it.
-  python drape/waist_place.py <pattern.json> <body run>..."""
+  python drape/waist_place.py <pattern as sold.json> <body run> <out.json>      the pattern taken in to fit there (waist_fit.py)"""
 import json
 import sys
 
@@ -66,16 +66,25 @@ def place(body, band, deep, rise):
     return tops[at], girth[at]
 
 
-def main(src, *runs):
+def fit(pattern, body):
+    """in place: the trousers taken in to the body where it wears them. -> (cm over the crotch: the band's upper edge; how round the body is there; cm
+    taken in, less than 0: too small by that much and nothing changed, None: an elastic holds itself)"""
+    band, deep = waistband(pattern)
+    z, there = place(body, band, deep, trouser_edges.rise(pattern))
+    over = np.clip(z - waist_fit.crotch(body), *waist_fit.WORN)      # place's highest, 40 cm, comes back a hair over it
+    return over, there, None if pattern.get("elastic") else waist_fit.fit(pattern, body, over)
+
+
+def main(src, run, out):
     with open(src, encoding="utf-8") as f:
         pattern = json.load(f)
-    (band, deep), rise = waistband(pattern), trouser_edges.rise(pattern)
-    print(f"band {band:.1f} cm, crotch seam {rise:.1f} cm")
-    for run in runs:
-        d = np.load(run + "/fitted.npz")
+    with np.load(run + "/fitted.npz") as d:
         body = waist_fit.trunk(d["V"], d["F"], d["lab"])
-        z, there = place(body, band, deep, rise)
-        print(f"{run}: worn at {z:.1f} cm, {z - waist_fit.crotch(body):.1f} over the crotch, body {there:.0f} cm round there")
+    over, there, spare = fit(pattern, body)
+    with open(out, "w", encoding="utf-8") as f:
+        json.dump(pattern, f, indent=1)
+    said = "an elastic" if spare is None else f"{spare:.1f} cm taken in" if spare >= 0 else f"{-spare:.1f} cm too small for this body"
+    print(f"worn {over + waist_fit.crotch(body):.1f} cm above the ground on bare feet, {over:.1f} over the crotch; the body is {there:.1f} round there; {said}")
 
 
 if __name__ == "__main__":

@@ -1,45 +1,25 @@
 {
- "code": "eaf7ce7833f0f475",
+ "code": "62bd942d9d4b107d",
  "reviewers": [
-  "a579c5c7194888a6c",
-  "a604e34dd3a455851"
+  "a8d06eb7e1162d3f1",
+  "ae50dd065d165645c"
  ],
  "findings": [
   {
-   "title": "exp/run.py did not know a run that never began: charged in full, files left, no result",
-   "proved_by": "a579c5c7194888a6c",
+   "title": "a waist exactly the body's was called too small",
+   "proved_by": "ae50dd065d165645c",
    "fixed": true
   },
   {
-   "title": "a failed delete was passed over, the queued run could compute uncharged",
-   "proved_by": "a604e34dd3a455851",
+   "title": "the test did not compare the numbers the command prints",
+   "proved_by": "ae50dd065d165645c",
    "fixed": true
   },
   {
-   "title": "the turn coming just as the run was given up, or no answer then, was charged nothing",
-   "proved_by": "a604e34dd3a455851",
-   "fixed": true
-  },
-  {
-   "title": "make_garment and kaggle_run gave the wrong reason for exit 3",
-   "proved_by": "a579c5c7194888a6c",
-   "fixed": true
-  },
-  {
-   "title": "answers lost while queued, and other planted faults, were not tested",
-   "proved_by": "a604e34dd3a455851",
-   "fixed": true
-  },
-  {
-   "title": "a push whose answer was lost was taken as never started, its files deleted",
-   "proved_by": "a579c5c7194888a6c",
-   "fixed": true
-  },
-  {
-   "title": "exp/run.py left its files on Kaggle when stopped before the run",
-   "proved_by": "a604e34dd3a455851",
+   "title": "a band placed exactly 40 cm over the crotch was refused for a rounding",
+   "proved_by": "a8d06eb7e1162d3f1",
    "fixed": true
   }
  ],
- "when": "2026-12-26 23:27"
+ "when": "2026-12-27 00:07"
 }
