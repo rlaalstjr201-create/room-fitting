@@ -1,25 +1,45 @@
 {
- "code": "62bd942d9d4b107d",
+ "code": "b9e9d4c0aed5fa4d",
  "reviewers": [
-  "a8d06eb7e1162d3f1",
-  "ae50dd065d165645c"
+  "opus reviewer A (fresh)",
+  "opus reviewer B (fresh)"
  ],
  "findings": [
   {
-   "title": "a waist exactly the body's was called too small",
-   "proved_by": "ae50dd065d165645c",
+   "title": "hoist, a winning step of the check trousers, was dropped as a lost one",
+   "proved_by": "band path of check21 + fl3 off by 50 mm against the old code; 0.0 mm after the mend",
    "fixed": true
   },
   {
-   "title": "the test did not compare the numbers the command prints",
-   "proved_by": "ae50dd065d165645c",
+   "title": "a run that ends between two pictures could fail unsaid",
+   "proved_by": "seconds=1.03, NaN at step 305 of 309: bad None; now 'not a number after 1.03 s'",
    "fixed": true
   },
   {
-   "title": "a band placed exactly 40 cm over the crotch was refused for a rounding",
-   "proved_by": "a8d06eb7e1162d3f1",
+   "title": "the last half second was measured from up to 9 steps earlier",
+   "proved_by": "1.03 s: 159 steps back; now 150",
+   "fixed": true
+  },
+  {
+   "title": "loops() never returned when two openings share a point",
+   "proved_by": "still running after 5 s; now stops with the reason",
+   "fixed": true
+  },
+  {
+   "title": "swap() took a source cut short for a whole one",
+   "proved_by": "normal_derivative kept False; now refused",
+   "fixed": true
+  },
+  {
+   "title": "main left its input open: on Windows the real error was hidden",
+   "proved_by": "PermissionError WinError 32 in the test; now the real error",
+   "fixed": true
+  },
+  {
+   "title": "many planted faults passed the tests",
+   "proved_by": "both reviewers' lists of copies; tests strengthened, 45 planted faults of ours are all caught",
    "fixed": true
   }
  ],
- "when": "2026-12-27 00:07"
+ "when": "2026-12-27 00:49"
 }
