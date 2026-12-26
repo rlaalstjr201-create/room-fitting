@@ -1,7 +1,6 @@
 """The body as it is shown: the garment was computed on <run>_down; here its fingers hang half bent and it wears plain dark
 trousers, as a shop's model does. Neither touches a tee, and neither goes into the cloth's computation.
   python show_body.py <run> <out run> [the roll given to pose_set.py, its ROLL]      e.g. runs/model182t runs/model182t_show"""
-import json
 import os
 import subprocess
 import sys

@@ -1,5 +1,5 @@
 """Draw the model outline over the real video frames. Usage: python overlay_real.py <run> <subject_dir> <out.png> [initial]"""
-import sys, os, json, pickle
+import sys, os, json
 import numpy as np, cv2
 import fit as FT, fit_real as FR
 from prep_snapshot import SafeUnpickler

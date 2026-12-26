@@ -5,7 +5,6 @@ Run: PYTHONPATH=".pylib;drape;drape/gpu" python drape/gpu/test_gate_stamp.py    
 import ast
 import hashlib
 import os
-import subprocess
 import sys
 import tempfile
 import numpy as np

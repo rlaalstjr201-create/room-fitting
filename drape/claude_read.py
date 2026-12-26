@@ -7,7 +7,7 @@ Every question is asked twice, side by side. The photos must be the same in both
 garment's length (0.5 cm of 66), else it is asked a third time and stands only if two of the three agree. A point without two
 agreeing answers is null, never an average: product_build.py's own checks say what that costs.
 """
-import json, os, pathlib, re, shutil, subprocess, sys, tempfile
+import json, pathlib, re, shutil, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 
 NEAR = 0.0075

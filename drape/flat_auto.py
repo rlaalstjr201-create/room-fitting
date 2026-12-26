@@ -122,7 +122,7 @@ def neck_v(coh, cx, hps_y, gw, ppc):
 
 def find(a, total_cm=None):
     g, bg = garment_mask(a)
-    H, W = g.shape; gray = a.astype(float).mean(2)
+    H, W = g.shape
     ys, xs = np.nonzero(g)
     cx = 0.5 * (xs.min() + xs.max()); gw = xs.max() - xs.min()
     c = contour(g); n = len(c)

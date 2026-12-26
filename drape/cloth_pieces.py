@@ -326,7 +326,7 @@ def closeup(a, z, others, least=0.5):
             best = (r[2], (i, *r[:2]))
     if best[1] is None:
         return None
-    i, k, (cx, cy) = best[1]; m = 8 / k; x, y = cx * k, cy * k; w, h = (x1 - x0) * k, (y1 - y0) * k; M = np.float32([[1, 0, x], [0, 1, y]]); b = cv2.warpAffine(others[i].astype(np.float32), M, (int(np.ceil(w)), int(np.ceil(h))), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).astype(float)
+    i, k, (cx, cy) = best[1]; x, y = cx * k, cy * k; w, h = (x1 - x0) * k, (y1 - y0) * k; M = np.float32([[1, 0, x], [0, 1, y]]); b = cv2.warpAffine(others[i].astype(np.float32), M, (int(np.ceil(w)), int(np.ceil(h))), flags=cv2.INTER_LINEAR | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE).astype(float)
     zz = cv2.resize(z[y0:y1, x0:x1].astype(np.uint8), b.shape[1::-1], interpolation=cv2.INTER_NEAREST) > 0; far = edt(~zz) > 0.35 * p * k; cloth, own = np.median(b[far], 0), np.mean(b[zz], 0); way = own - cloth; solid = np.clip((((b - cloth) @ way) / max(way @ way, 1e-6) - 0.25) / 0.35, 0, 1)
     solid = np.where(edt(zz) > 0.08 * min(zz.sum(0).max(), zz.sum(1).max()), 1, solid) * (edt(~zz) < 0.5 * p * k); gain = np.mean(a[z], 0) / np.maximum(own, 1); print(f"label taken from a photo that shows it {k:.2f} times as large (likeness {best[0]:.2f})"); return b * gain, solid, k, x0, y0
 

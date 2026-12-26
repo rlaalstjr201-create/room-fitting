@@ -3,7 +3,6 @@
 # Run: blender -b -P make_and_render.py -- <out_dir> <gender> <weight> <muscle> <height> <n_frames>
 import bpy, sys, json, math, os
 import numpy as np
-from mathutils import Matrix
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 out = argv[0]

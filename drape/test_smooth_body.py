@@ -12,7 +12,7 @@ seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAU
 
 
 def smooth(V, F):
-    W, G, E = sb.loop_closed(V, F); n = len(V)
+    W, G, E = sb.loop_closed(V, F)
     if FAULT == "flat":
         W = np.r_[V, (V[E[:, 0]] + V[E[:, 1]]) / 2]
     if FAULT == "order":

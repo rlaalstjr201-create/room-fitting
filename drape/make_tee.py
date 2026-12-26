@@ -110,7 +110,6 @@ def measure(pat):
             top = V[V[:, 1] > V[:, 1].max() - 8]
             out["neck_half_w"] = float(np.abs(top[:, 0]).min()) if len(top) else None
             out["front_neck_drop"] = float(V[:, 1].max() - V[np.abs(V[:, 0]) < 0.5, 1].max())
-            sh = V[np.argmin(V[:, 0])] if V[:, 0].min() < 0 else V[np.argmax(V[:, 0])]
             out["verts"] = np.round(V, 1).tolist()
     return out
 
@@ -290,7 +289,7 @@ def true_armhole(pat, width=None):
         o = next(x for x in edges if i in x["endpoints"] and x is not e); d = unit(V[next(k for k in o["endpoints"] if k != i)] - V[i]); n = np.array([-d[1], d[0]]); return n * np.sign(n @ (inward - V[i]))
     for n, pn in P_.items():
         if n.endswith("torso"):
-            V, edges = np.array(pn["vertices"], float), pn["edges"]; e = next(e for e in edges if "armhole" in (e.get("label") or "")); up, un = sorted(e["endpoints"], key=lambda k: -V[k, 1]); h = V[up, 1] - V[un, 1]; mid = V.mean(0); curve(V, e, up, square(V, e, up, V[un]), square(V, e, un, np.array([0, V[un, 1]])), h / 3, h / 4); long_.append(size(V, e))
+            V, edges = np.array(pn["vertices"], float), pn["edges"]; e = next(e for e in edges if "armhole" in (e.get("label") or "")); up, un = sorted(e["endpoints"], key=lambda k: -V[k, 1]); h = V[up, 1] - V[un, 1]; curve(V, e, up, square(V, e, up, V[un]), square(V, e, un, np.array([0, V[un, 1]])), h / 3, h / 4); long_.append(size(V, e))
     want = float(np.mean(long_))
     for n, pn in P_.items():
         if "sleeve" in n:

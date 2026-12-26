@@ -64,7 +64,7 @@ def main():
         P = {"hps_left": at(-9.5, 0.44), "hps_right": at(x, y), "hem_bottom_center": at(0, 70)}
         rep = Rep()
         landmarks.outline_points(tee(), P, {"총장": 70}, rep)
-        if not rep.ok or (far := np.hypot(*np.subtract(P["hps_right"], at(8, 0))) / PPC) > 0.4:
+        if not rep.ok or np.hypot(*np.subtract(P["hps_right"], at(8, 0))) / PPC > 0.4:
             bad.append(f"(4) case {case}: read at {x:.1f}, {y:.1f}, ok {rep.ok}, now {np.round(P['hps_right'], 0)}, not on the corner")
         for deep, want in ((r.uniform(1.1, 1.4), True), (r.uniform(1.7, 3), False)):
             x = r.uniform(27, 38)      # on the slanted top from (25, 5) to (42, 18), and square to it into the cloth

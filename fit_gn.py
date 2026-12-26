@@ -5,7 +5,7 @@ For every view:
 The body is linear in its shape coefficients, so the Jacobian is exact.
 Usage: python fit_gn.py <run_dir> [n_components] [every_nth_view]
 """
-import sys, os, json, time
+import sys, os, time
 import numpy as np
 import cv2
 from scipy.spatial import cKDTree

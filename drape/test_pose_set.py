@@ -199,7 +199,7 @@ def look(p, at0, d, roll, broad):
                 return f"{tail}: legs or head moved by {np.linalg.norm(q - np.median(q, 0), axis=1).max() * 1000:.0f} mm"
         if np.linalg.norm(V[twin] * [-1, 1, 1] - V, axis=1).max() > 0.002:
             return f"{tail}: left and right differ"
-        j, j0 = joints(p, V, at0, V0), joints(p, V0, at0, V0)
+        j = joints(p, V, at0, V0)
         if tail == "_down" and p.beside(V, p.pit()) < pose_set.ROOM + 0.003:
             hi, early = 25, True      # the arm lies as near to the side as cloth allows
         for s in "LR":

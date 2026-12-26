@@ -3,7 +3,7 @@
 point moves less than one median edge (display smoothing, not reshaping; the V's tip once moved 2.4 cm); (4) faces x4; (6) flat cloth with an uneven mesh: no point leaves its place in the pattern;
 (7) no point moves otherwise than Loop's rule lets it. On three made-up garments (without them only (6) ran in the commit gate: code review, 2026-12-13), and on a real one if given.
 Usage: python drape/test_loop_subdivide.py [draped.npz uv.npz]     FAULT=far|tip|wrongside|seam plants a fault"""
-import os, sys, types
+import os, sys
 import numpy as np
 sys.argv_saved = sys.argv; src = open(__file__.replace("test_loop_subdivide.py", "export_viewer.py"), encoding="utf-8").read()
 import trimesh

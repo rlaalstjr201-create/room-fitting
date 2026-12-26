@@ -1,5 +1,5 @@
 # Export which body vertices belong to arms / hands / head, for the masked MPFB body (same order as sample_bodies.py).
-import bpy, sys, json
+import bpy, sys
 import numpy as np
 out = sys.argv[sys.argv.index("--") + 1]
 from bl_ext.user_default.mpfb.services.humanservice import HumanService

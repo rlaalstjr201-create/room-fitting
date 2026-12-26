@@ -90,7 +90,7 @@ pat = Pants(body, des).assembly().pattern
 
 def panel_poly(p):
     """2D outline (cm) of a panel, curves sampled; plus each edge's sample range."""
-    V = np.array(p["vertices"], float); pts, spans = [], []
+    V = np.array(p["vertices"], float); spans = []
     for e in p["edges"]:
         a, b = V[e["endpoints"][0]], V[e["endpoints"][1]]
         n = 24 if "curvature" in e else 2

@@ -1,0 +1,10 @@
+# python -m ruff check .      names that are not there and code that nothing uses
+exclude = ["drape/out_*", "runs", ".pylib*", "refs"]
+[lint]
+select = ["F", "E9"]
+[lint.per-file-ignores]
+"drape/gpu/ppf_cloth.py" = ["F401"]      # a change here voids the GPU's evidence (gates.py)
+"drape/quality_gate.py" = ["F841"]      # and here every garment's quality evidence
+"drape/print_check.py" = ["F401"]      # the same; its test asks for seller_value by this name
+"drape/product_build.py" = ["F401"]      # its test asks for CORNER_PTS by this name
+"drape/pattern_girths.py" = ["F821"]      # not so: top is there

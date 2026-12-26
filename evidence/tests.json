@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 05:45",
+ "when": "2026-12-27 06:05",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -46,14 +46,22 @@
   },
   "test_worn_colour.py 0": {
    "ok": true,
-   "code": "0581955aaf3ee3ba",
-   "opened": [],
+   "code": "c9209175bd809b32",
+   "opened": [
+    "drape/cloth_pieces.py",
+    "drape/test_worn_colour.py",
+    "drape/worn_colour.py"
+   ],
    "tail": "PASS"
   },
   "test_worn_colour.py 1": {
    "ok": true,
-   "code": "0581955aaf3ee3ba",
-   "opened": [],
+   "code": "c9209175bd809b32",
+   "opened": [
+    "drape/cloth_pieces.py",
+    "drape/test_worn_colour.py",
+    "drape/worn_colour.py"
+   ],
    "tail": "PASS"
   },
   "test_soft_armpit.py 0": {
@@ -70,19 +78,33 @@
   },
   "test_short_sleeve.py 0": {
    "ok": true,
-   "code": "124f70d960cdd2a4",
-   "opened": [],
-   "tail": "ght: if False: | case 0: ValueError('max() arg is an empty sequence')\ncaught: {\"width\": cap, \"cap\": width} | case 0: (1) 19.6 wide, cap 9.4, 5.5 hidden, read {'width': 9.2, 'cap': 19.6}: front left: 19.5 wide, cap 9.2, \ncaught: for side, hand in ((-1, \"left\"), (-1, \"right\")): | case 0: (2) left and right differ: read {'width': 19.7, 'cap': 5.3}, front left: 19.7 wide, cap 5.3, 5.5 cm hi\nseed 0: ok"
+   "code": "e8eda16bb2180ffa",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/short_sleeve.py",
+    "drape/sleeve_shape.py",
+    "drape/test_short_sleeve.py"
+   ],
+   "tail": "t: if False: | case 0: ValueError('max() iterable argument is empty')\ncaught: {\"width\": cap, \"cap\": width} | case 0: (1) 19.6 wide, cap 9.4, 5.5 hidden, read {'width': 9.2, 'cap': 19.6}: front left: 19.5 wide, cap 9.2, \ncaught: for side, hand in ((-1, \"left\"), (-1, \"right\")): | case 0: (2) left and right differ: read {'width': 19.7, 'cap': 5.3}, front left: 19.7 wide, cap 5.3, 5.5 cm hi\nseed 0: ok"
   },
   "test_short_sleeve.py 1": {
    "ok": true,
-   "code": "124f70d960cdd2a4",
-   "opened": [],
-   "tail": "ght: if False: | case 0: ValueError('max() arg is an empty sequence')\ncaught: {\"width\": cap, \"cap\": width} | case 0: (1) 20.4 wide, cap 11.9, 1.1 hidden, read {'width': 12.0, 'cap': 20.4}: front left: 20.4 wide, cap 12.\ncaught: for side, hand in ((-1, \"left\"), (-1, \"right\")): | case 0: (2) left and right differ: read {'width': 20.5, 'cap': 8.2}, front left: 20.5 wide, cap 8.2, 1.1 cm hi\nseed 1: ok"
+   "code": "e8eda16bb2180ffa",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/short_sleeve.py",
+    "drape/sleeve_shape.py",
+    "drape/test_short_sleeve.py"
+   ],
+   "tail": "t: if False: | case 0: ValueError('max() iterable argument is empty')\ncaught: {\"width\": cap, \"cap\": width} | case 0: (1) 20.4 wide, cap 11.9, 1.1 hidden, read {'width': 12.0, 'cap': 20.4}: front left: 20.4 wide, cap 12.\ncaught: for side, hand in ((-1, \"left\"), (-1, \"right\")): | case 0: (2) left and right differ: read {'width': 20.5, 'cap': 8.2}, front left: 20.5 wide, cap 8.2, 1.1 cm hi\nseed 1: ok"
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "f45a9e936f1a9562",
+   "code": "2049b6c5f4253458",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -94,7 +116,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "f45a9e936f1a9562",
+   "code": "2049b6c5f4253458",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -106,7 +128,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "75c3f643285bc001",
+   "code": "6c9894c7119eb675",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -182,15 +204,21 @@
   },
   "test_pose_set.py 0": {
    "ok": true,
-   "code": "c18f6bebb6e3fa08",
-   "opened": [],
+   "code": "349e398c45e1f938",
+   "opened": [
+    "drape/pose_set.py",
+    "drape/test_pose_set.py"
+   ],
    "tail": "@ np.diag([ | forearm L hangs [ 8.9 17. ] deg off straight down\ncaught: V=p.posed(t, elbow)[::-1 if t else 1], F | _am30: it does not stand on the middle of the floor\ncaught: ROOM = -0.002 | broad: _down: -14.4 mm between arms and body\ncaught: p = Poser(run) | broad: _am30: a roll of -12 turned the shoulders by -0\ncaught: lo, hi = 0.3, 1.0 | heavy: refused, no room between arms and body\nseed 0: ok"
   },
   "test_pose_set.py 1": {
    "ok": true,
-   "code": "c18f6bebb6e3fa08",
-   "opened": [],
-   "tail": " | C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp15lhghhs/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -9.4 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
+   "code": "349e398c45e1f938",
+   "opened": [
+    "drape/pose_set.py",
+    "drape/test_pose_set.py"
+   ],
+   "tail": " | C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp1hdg7cbv/b is not the body its parameters give (38.3 \ncaught: [v[0], v[1], v[2]] | _am30: left and right differ\ncaught: 9.0 | broad: _down: -9.4 mm between arms and body\ncaught: if off > 100: | a body its parameters do not give was made again\ncaught: trunk, left, right = sorted(rings, key=lambda c: - | heavy: refused, no room between arms and body\nseed 1: ok"
   },
   "gpu/test_garment_steps.py 0": {
    "ok": true,
@@ -307,7 +335,7 @@
   },
   "gpu/test_gate_stamp.py": {
    "ok": true,
-   "code": "871d3ea0086ed35a",
+   "code": "f39c6cd21e53feaa",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/build_solver.py",
@@ -385,7 +413,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "1f507fcfa360eec5",
+   "code": "80ef756507316633",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -412,26 +440,54 @@
   },
   "test_pattern_outline.py": {
    "ok": true,
-   "code": "cfffff1c60462674",
-   "opened": [],
+   "code": "975a9b5a5683192f",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/pattern_outline.py",
+    "drape/sleeve_shape.py",
+    "drape/test_pattern_outline.py"
+   ],
    "tail": "PASS"
   },
   "test_pattern_outline.py 1": {
    "ok": true,
-   "code": "cfffff1c60462674",
-   "opened": [],
+   "code": "975a9b5a5683192f",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/pattern_outline.py",
+    "drape/sleeve_shape.py",
+    "drape/test_pattern_outline.py"
+   ],
    "tail": "PASS"
   },
   "test_armhole_seam.py": {
    "ok": true,
-   "code": "85d11f2d3e2e65bb",
-   "opened": [],
+   "code": "68c6801416386606",
+   "opened": [
+    "drape/armhole_seam.py",
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/sleeve_shape.py",
+    "drape/test_armhole_seam.py"
+   ],
    "tail": "PASS"
   },
   "test_armhole_seam.py 1": {
    "ok": true,
-   "code": "85d11f2d3e2e65bb",
-   "opened": [],
+   "code": "68c6801416386606",
+   "opened": [
+    "drape/armhole_seam.py",
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/sleeve_shape.py",
+    "drape/test_armhole_seam.py"
+   ],
    "tail": "PASS"
   },
   "test_rib_shape.py": {
@@ -488,7 +544,7 @@
   },
   "test_garment_box.py": {
    "ok": true,
-   "code": "4e0a161d04bd56c9",
+   "code": "a75695e5d3852e31",
    "opened": [
     "drape/cloth_mask.py",
     "drape/cloth_pieces.py",
@@ -500,7 +556,7 @@
   },
   "test_garment_box.py 1": {
    "ok": true,
-   "code": "4e0a161d04bd56c9",
+   "code": "a75695e5d3852e31",
    "opened": [
     "drape/cloth_mask.py",
     "drape/cloth_pieces.py",
@@ -512,8 +568,13 @@
   },
   "test_flat_photos.py": {
    "ok": true,
-   "code": "864ee4fb64b0569c",
-   "opened": [],
+   "code": "9190a8e29ce9bafa",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_photos.py",
+    "drape/test_flat_photos.py"
+   ],
    "tail": "PASS"
   },
   "test_cutout.py": {
@@ -530,7 +591,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "e35f47c85fcb438b",
+   "code": "ea62e243c9728955",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -544,7 +605,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "e35f47c85fcb438b",
+   "code": "ea62e243c9728955",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -576,14 +637,27 @@
   },
   "test_landmarks.py": {
    "ok": true,
-   "code": "f7406510bee6fe89",
-   "opened": [],
+   "code": "a4a63b1d56f454c9",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/landmarks.py",
+    "drape/photo_sizes.py",
+    "drape/test_landmarks.py",
+    "drape/vision.py"
+   ],
    "tail": "PASS"
   },
   "test_tee_length.py": {
    "ok": true,
-   "code": "0283e8ec0be479bf",
-   "opened": [],
+   "code": "df732e59afcc2674",
+   "opened": [
+    "drape/make_tee.py",
+    "drape/prep_panels_lib.py",
+    "drape/test_tee_length.py",
+    "garment_fit.py",
+    "measure.py"
+   ],
    "tail": "PASS"
   },
   "test_back_place.py 0": {
@@ -644,7 +718,7 @@
   },
   "test_print_check.py 0": {
    "ok": true,
-   "code": "4708e97848212c93",
+   "code": "aab5aaaa4c035508",
    "opened": [
     "drape/cloth_mask.py",
     "drape/cloth_pieces.py",
@@ -659,7 +733,7 @@
   },
   "test_print_check.py 1": {
    "ok": true,
-   "code": "4708e97848212c93",
+   "code": "aab5aaaa4c035508",
    "opened": [
     "drape/cloth_mask.py",
     "drape/cloth_pieces.py",
@@ -686,7 +760,7 @@
   },
   "test_prints.py": {
    "ok": true,
-   "code": "dab1635971c8b935",
+   "code": "84c61e2869781e94",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/hem_roll.py",
@@ -701,7 +775,7 @@
   },
   "test_prints.py 1": {
    "ok": true,
-   "code": "dab1635971c8b935",
+   "code": "84c61e2869781e94",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/hem_roll.py",
@@ -716,7 +790,7 @@
   },
   "test_flat_texture.py": {
    "ok": true,
-   "code": "7591ef2547d185f0",
+   "code": "c64a4b8a34ab4d28",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/flat_texture.py",
@@ -726,7 +800,7 @@
   },
   "test_flat_texture.py 1": {
    "ok": true,
-   "code": "7591ef2547d185f0",
+   "code": "c64a4b8a34ab4d28",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/flat_texture.py",
@@ -736,7 +810,7 @@
   },
   "test_cloth_pieces.py": {
    "ok": true,
-   "code": "ba9b1186902a5680",
+   "code": "75d53575d4e98971",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/flat_texture.py",
@@ -746,7 +820,7 @@
   },
   "test_cloth_pieces.py 1": {
    "ok": true,
-   "code": "ba9b1186902a5680",
+   "code": "75d53575d4e98971",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/flat_texture.py",
@@ -756,31 +830,51 @@
   },
   "test_make_tee.py": {
    "ok": true,
-   "code": "1414c5efefb7e39f",
-   "opened": [],
+   "code": "1ef71beeb2aa5195",
+   "opened": [
+    "drape/make_tee.py",
+    "drape/prep_panels_lib.py",
+    "drape/test_make_tee.py"
+   ],
    "tail": "PASS"
   },
   "test_make_tee.py 1": {
    "ok": true,
-   "code": "1414c5efefb7e39f",
-   "opened": [],
+   "code": "1ef71beeb2aa5195",
+   "opened": [
+    "drape/make_tee.py",
+    "drape/prep_panels_lib.py",
+    "drape/test_make_tee.py"
+   ],
    "tail": "PASS"
   },
   "test_sleeve_shape.py": {
    "ok": true,
-   "code": "aa01944c07fedbe3",
-   "opened": [],
+   "code": "9ceed884e8797222",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/sleeve_shape.py",
+    "drape/test_sleeve_shape.py"
+   ],
    "tail": "PASS"
   },
   "test_sleeve_shape.py 1": {
    "ok": true,
-   "code": "aa01944c07fedbe3",
-   "opened": [],
+   "code": "9ceed884e8797222",
+   "opened": [
+    "drape/cloth_mask.py",
+    "drape/cutout.py",
+    "drape/flat_auto.py",
+    "drape/sleeve_shape.py",
+    "drape/test_sleeve_shape.py"
+   ],
    "tail": "PASS"
   },
   "test_size_chain.py": {
    "ok": true,
-   "code": "22e5979bf5ccfaf3",
+   "code": "de4cf51ae81815a2",
    "opened": [
     "drape/fit.sh",
     "drape/hem_roll.py",
@@ -800,7 +894,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "cd3926ce4f4d9205",
+   "code": "0bfec014b1736d6b",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -835,7 +929,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "6986319c760b887b",
+   "code": "81b5548e17cdda21",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -869,7 +963,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "6986319c760b887b",
+   "code": "81b5548e17cdda21",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -957,7 +1051,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "c0d2ad2f7501fd59",
+   "code": "b63dc99631e8565c",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -974,7 +1068,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "c0d2ad2f7501fd59",
+   "code": "b63dc99631e8565c",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -991,19 +1085,25 @@
   },
   "test_show_through.py": {
    "ok": true,
-   "code": "fbb3390da345e98d",
-   "opened": [],
+   "code": "c8ec3fb522073910",
+   "opened": [
+    "drape/cloth_pieces.py",
+    "drape/test_show_through.py"
+   ],
    "tail": "PASS"
   },
   "test_show_through.py 1": {
    "ok": true,
-   "code": "fbb3390da345e98d",
-   "opened": [],
+   "code": "c8ec3fb522073910",
+   "opened": [
+    "drape/cloth_pieces.py",
+    "drape/test_show_through.py"
+   ],
    "tail": "PASS"
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "8384ed2d8d08476e",
+   "code": "62c71baad927ba46",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1038,7 +1138,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "8384ed2d8d08476e",
+   "code": "62c71baad927ba46",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1073,14 +1173,22 @@
   },
   "test_smooth_body.py": {
    "ok": true,
-   "code": "940b1719d0418b68",
-   "opened": [],
+   "code": "370194aa871d66d4",
+   "opened": [
+    "drape/smooth_body.py",
+    "drape/soft_armpit.py",
+    "drape/test_smooth_body.py"
+   ],
    "tail": "PASS"
   },
   "test_smooth_body.py 1": {
    "ok": true,
-   "code": "940b1719d0418b68",
-   "opened": [],
+   "code": "370194aa871d66d4",
+   "opened": [
+    "drape/smooth_body.py",
+    "drape/soft_armpit.py",
+    "drape/test_smooth_body.py"
+   ],
    "tail": "PASS"
   },
   "test_pose_body.py": {
@@ -1115,7 +1223,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "ba79f5b6d8fe50c2",
+   "code": "5ae30959658a6363",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1175,7 +1283,7 @@
   },
   "test_larger_print.py 0": {
    "ok": true,
-   "code": "f4e1c28d731b5f87",
+   "code": "a06971569be43527",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/larger_print.py",
@@ -1185,7 +1293,7 @@
   },
   "test_larger_print.py 1": {
    "ok": true,
-   "code": "f4e1c28d731b5f87",
+   "code": "a06971569be43527",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/larger_print.py",

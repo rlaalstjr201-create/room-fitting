@@ -81,7 +81,6 @@ def on_panels(r, cut=False, photos=2):
     beside, below = side * int(r.integers(2)) if photos > 1 else side, side * int(r.integers(2)) if photos > 1 else side
     pw, ph = width - 2 * beside, int(width * r.uniform(0.9, 1.2))
     page = Image.new("RGB", (width, photos * (ph + side) + below), "white")
-    d = ImageDraw.Draw(page)
     w, h = int(pw * r.uniform(0.6, 0.85)), int(ph * r.uniform(0.6, 0.85))
     for k in range(photos):
         photo = Image.new("RGB", (pw, ph), ground)

@@ -403,7 +403,7 @@ def main():
         return rep.save(chart=str(chart))
     name = d.name; B = A.body; out = f"drape/out_{name}"
     q = shlex.quote
-    chart_r = q(chart.relative_to(ROOT).as_posix()); dir_r = q(d.relative_to(ROOT).as_posix()); size_q = q(skey)
+    chart_r = q(chart.relative_to(ROOT).as_posix()); size_q = q(skey)
     label = re.sub(r"[^\w\s()\-]", "", page["title"])[:20].strip() or name      # ':' ';' split the viewer spec
     env = PRESETS[kind]
     # pass 1: the torso's straight armhole decides the sleeve's (real garments: one seam, one length)
