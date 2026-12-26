@@ -1,0 +1,203 @@
+"""trouser_texture.py on random trousers and photos with known edges.
+  (1) the side seams lie on the photo's outer edge and the middle on its inner one, just inside
+  (2) the wearer's left leg is on the right of the front photo and on the left of the back one, however a panel was drawn
+  (3) the waist is at the photo's waist and the hem at its hem; what was cut slanting at the waist lies level; the front's middle is as much lower as it is told
+  (4) a pattern that is not this cloth's and a dip further down than a band hangs are refused
+  (5) the command writes a picture with both photos side by side in which each point finds its own photo
+Planted faults that must fail: FAULT=mirror (left and right legs exchanged), inside (a panel laid the wrong way round), slant (a slanting waist left so),
+dip (forgotten), back (the back's points in the front's photo), edge (no distance from the photo's edges), upside (the hem at the waist), told (the dip not
+read), high (the legs levelled with the waist), other (another's pattern taken), thigh (looked at only where
+it is widest), deep (any dip taken),
+clear (a cut-out laid on black).
+Run: python drape/test_trouser_texture.py <seed>"""
+import contextlib
+import io
+import json
+import os
+import pathlib
+import sys
+import tempfile
+
+import numpy as np
+from PIL import Image
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+FAULT = os.environ.pop("FAULT", "")
+import test_trouser_edges as made
+import test_trouser_photo as drawing
+import trouser_edges
+import trouser_panels
+import trouser_texture as T
+
+FAULTS = {"mirror": ("left != back, 0 if", "left == back, 0 if"), "inside": ("outward = 1 if right == left else -1", "outward = 1"),
+          "slant": ("        y = y + low * np", "        y = y + 0 * np"), "dip": ("0 if back else dip)", "0)"), "back": ("wide[0] * back", "0"),
+          "clear": ('im.size, "white"', 'im.size, "black"'), "thigh": ("STEP = 5", "STEP = 500"), "other": ("if another(UV[q], a, b, from_):", "if False:"),
+          "deep": ("if not 0 <= dip <= LOWEST * (bottom - top):", "if False:"),
+          "told": ('about.get("front_dip", 0)', "0"), "high": ("trouser_edges.fork(pattern, n)", "0"),
+          "edge": ("SEAM * np.sign(side - middle)", "0 * middle"), "upside": ("(y.max() - y) / tall", "(y - y.min()) / tall")}
+if FAULT:
+    text = pathlib.Path(T.__file__).read_text(encoding="utf-8")
+    assert text.count(FAULTS[FAULT][0]) == 1, "the fault has no place in the code any more"
+    exec(compile(text.replace(*FAULTS[FAULT]), T.__file__, "exec"), T.__dict__)
+
+
+def cloth(r):
+    """(job, names, pattern): the flat meshes of random trousers, x the wearer's left"""
+    pattern, number = made.trousers(r, loop=True, least=24)
+    names = list(pattern["panels"])
+    UV, F, pid, _ = trouser_panels.meshes(pattern, 3.0)
+    _, low = trouser_edges.held(pattern, names, UV, pid)
+    V = np.c_[UV[:, 0], 0 * UV[:, 0], UV[:, 1]]
+    for k, n in enumerate(names):      # the crotch towards the middle
+        q = pid == k
+        inner = np.mean(made.E.corners(pattern, n, number[n]["crotch"])[:, 0])
+        outer = np.mean(made.E.corners(pattern, n, number[n]["side_low"])[:, 0])
+        flip = (outer > inner) != (n[-1] == "l")
+        V[q, 0] = -UV[q, 0] if flip else UV[q, 0]
+    return dict(UV=UV, F=F, pid=pid, low=low, V=V), names, pattern, number
+
+
+def straight(r):
+    """what trouser_photo.rows would say of trousers with straight edges"""
+    top, bottom, wide = int(r.integers(30, 90)), int(r.integers(700, 850)), 600
+    crotch, n = top + 260, bottom - top + 1
+    down = np.linspace(0, 1, n)
+    apart = np.where(np.arange(n) + top > crotch, 30, 0)
+    return np.zeros((900, wide, 3), np.uint8), (top, bottom, crotch, np.stack([150 - 60 * down, 300. - apart, 300. + apart, 450 + 60 * down], 1))
+
+
+def check(seed, r):
+    J, names, pattern, number = cloth(r)
+    photos, dip = [straight(r), straight(r)], r.uniform(5, 30)
+    _, uv = T.laid(J, names, pattern, photos, dip)
+    at = uv * [1200, 900]
+    for k, n in enumerate(names):
+        q = np.nonzero(J["pid"] == k)[0]
+        back, left = "_b_" in n, n[-1] == "l"
+        top, bottom, crotch, sides = photos[back][1]
+        x, row = at[q, 0] - 600 * back, at[q, 1]
+        right_half = left != back
+        assert ((x > 299) if right_half else (x < 301)).all(), (seed, n, "on the other leg")
+        UV = J["UV"][q] * 100
+        line = {w: made.E.corners(pattern, n, number[n][w]) for w in ("side_low", "inseam", "hem", "waist", "crotch")}
+        rows = np.clip(np.interp(row, np.arange(top, bottom + 1), np.arange(bottom - top + 1)).round().astype(int), 0, bottom - top)
+        outer, inner = sides[rows, 3 if right_half else 0], sides[rows, 2 if right_half else 1]
+        toward = 1 if right_half else -1
+        on = {w: beside(UV, *line[w]) < .02 for w in line}
+        assert on["side_low"].sum() > 5 and np.abs((outer - x)[on["side_low"]] * toward - T.SEAM).max() < 1, (seed, n, "the side seam")
+        leg = on["inseam"] & (row > crotch + 3)
+        assert np.abs((x - inner)[leg] * toward - 3 * T.SEAM).max() < 1, (seed, n, "the inseam")
+        assert np.allclose(row[on["hem"]], bottom - T.trouser_photo.uneven(bottom - top), atol=.6), (seed, n, "the hem")
+        if back:
+            unmoved((seed, n), UV[:, 1], row, line["crotch"][:, 1].min(), (top, bottom))
+        level = row[on["waist"]] - (0 if back else dip * np.clip((1 - share(x, inner, outer)[on["waist"]]) / .72, 0, 1))
+        assert np.allclose(level, top + T.WAIST, atol=1.5), (seed, n, "the waist", level.min() - top, level.max() - top)
+
+
+def refused(seed, r):
+    J, names, pattern, _ = cloth(r)
+    photos = [straight(r), straight(r)]
+
+    def moved(change):
+        return dict(pattern, panels={n: dict(q, vertices=[change(*v) for v in q["vertices"]]) for n, q in pattern["panels"].items()})
+    far, wide = r.uniform(3, 500), r.uniform(1.2, 3)
+    n = names[int(r.integers(4))]
+    foot = min(v[1] for v in pattern["panels"][n]["vertices"]) + 1
+    middle = np.mean([v[0] for v in pattern["panels"][n]["vertices"] if v[1] < foot])
+    by = r.choice([-1, 1]) * r.uniform(1.5, 5)
+    slim = dict(pattern, panels=pattern["panels"] | {n: dict(pattern["panels"][n], vertices=[
+        [x + by * np.sign(x - middle) * (y < foot), y] for x, y in pattern["panels"][n]["vertices"]])})
+    bad = {"another hem": (slim, 5), "wider": (moved(lambda x, y: [x * wide, y]), 5), "elsewhere": (moved(lambda x, y: [x + far, y]), 5),
+           "higher": (moved(lambda x, y: [x, y + far]), 5), "a dip of 5000": (pattern, 5000), "a dip upwards": (pattern, -5), "no number": (pattern, np.nan)}
+    for what, (p, dip) in bad.items():
+        try:
+            T.laid(J, names, p, photos, dip)
+        except ValueError:
+            continue
+        raise AssertionError((seed, what, "not refused"))
+
+
+def forked(r):
+    """the crotch seam's end between the legs, wherever the inseam goes from there"""
+    pattern, number = made.trousers(r, loop=True)
+    for n, q in pattern["panels"].items():
+        a, b = made.E.corners(pattern, n, number[n]["inseam"])
+        want = max(a[1], b[1])
+        foot = q["edges"][number[n]["inseam"]]["endpoints"][int(b[1] < a[1])]
+        q["vertices"][foot][0] += (1 if a[0] + b[0] > 0 else -1) * r.uniform(0, 12)
+        assert np.isclose(trouser_edges.fork(pattern, n), want), (n, "the fork")
+
+
+def unmoved(case, y, row, end, photo):
+    """a waist is levelled above the crotch only: a leg's rows are the panel's own, evenly"""
+    top, bottom = photo[:2]
+    leg = y <= end
+    want = top + T.WAIST + (y.max() - y) / np.ptp(y) * (bottom - top - T.WAIST - T.trouser_photo.uneven(bottom - top))
+    assert np.allclose(row[leg], want[leg], atol=1e-6), (case, "a leg's rows moved with the waist")
+
+
+def beside(P, a, b):
+    """cm from the line a-b, for points between its ends"""
+    d = b - a
+    s = ((P - a) @ d) / (d @ d)
+    return np.where((s >= -1e-6) & (s <= 1 + 1e-6), np.abs(np.cross(np.r_[d, 0], np.c_[P - a, 0 * s])[:, 2]) / np.linalg.norm(d), 99)
+
+
+def share(x, inner, outer):
+    return np.clip((x - inner) / (outer - inner), 0, 1)
+
+
+def cut_out(d):
+    """the photos with a clear ground, black under it, give each point the same place"""
+    places = {}
+    for pre in ("clear_", ""):
+        pathlib.Path(d, "photos.json").write_text(json.dumps(dict(front=pre + "a.png", back=pre + "b.png")), encoding="utf-8")
+        with contextlib.redirect_stdout(io.StringIO()):
+            T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
+        with np.load(d + "/j_uv.npz") as z:
+            places[pre] = z["uv"]
+        with Image.open(d + "/j_tex.png") as im:
+            assert im.getpixel((2, 2))[0] > 200, (pre, "a clear ground came out dark")
+    assert np.abs(places["clear_"] - places[""]).max() < .006, "a cut-out is read otherwise"
+
+
+def command(r):
+    J, names, pattern, _ = cloth(r)
+    with tempfile.TemporaryDirectory() as d:
+        np.savez(d + "/j.npz", **J)
+        np.savez(d + "/j_mesh.npz", names=np.array(names))
+        pathlib.Path(d, "p.json").write_text(json.dumps(pattern), encoding="utf-8")
+        for f, red in (("a.png", 90), ("b.png", 10)):
+            im = drawing.drawn(r)[0]
+            im[im.max(2) < 120] = [red, 40, 60]
+            Image.fromarray(im).save(f"{d}/{f}")
+            seen = np.where(im.astype(int).sum(2) > 600, 0, 255).astype(np.uint8)
+            Image.fromarray(np.dstack([im * (seen > 0)[:, :, None], seen])).save(f"{d}/clear_{f}")
+        rows = []
+        for dip in (0, 60):
+            pathlib.Path(d, "photos.json").write_text(json.dumps(dict(front="a.png", back="b.png", front_dip=dip)), encoding="utf-8")
+            with contextlib.redirect_stdout(io.StringIO()):
+                T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
+            with np.load(d + "/j_uv.npz") as z:
+                rows.append(z["uv"][:, 1])
+        cut_out(d)
+        with Image.open(d + "/j_tex.png") as im, np.load(d + "/j_uv.npz") as z:
+            im = np.asarray(im)
+            x, y = (z["uv"] * [im.shape[1], im.shape[0]]).astype(int).T
+    back = np.array(["_b_" in n for n in names])[J["pid"]]
+    red = im[y, x, 0]
+    lower = (rows[1] - rows[0]) * len(im)
+    assert np.isclose(lower[~back].max(), 60, atol=2) and np.allclose(lower[back], 0), "the front's dip"
+    assert (red[back] == 10).mean() > .97 and (red[~back] == 90).mean() > .97, "a point found the other photo, or the ground"
+
+
+if __name__ == "__main__":
+    start = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+    for n in range(12):
+        check((start, n), np.random.default_rng((start, n)))
+    for n in range(20):
+        forked(np.random.default_rng((start, n)))
+    for n in range(6):
+        refused((start, n), np.random.default_rng((start, 40 + n)))
+    command(np.random.default_rng(start))
+    print("ok 12 pairs of trousers laid on their photos")

@@ -1,0 +1,122 @@
+"""The shop's flat photos of a pair of trousers, laid on its panels: each point of the cloth gets its place in the picture. The panel's row is laid on the
+photo's row of the same leg, from the middle line to the side seam.
+  python drape/trouser_texture.py <job.npz> <pattern as drawn.json> <photos.json>      -> <job>_tex.png, <job>_uv.npz
+photos.json: {"front": file, "back": file, "front_dip": pixels}, the files beside it. front_dip: how far the front band hangs down in the middle of the
+photo, where the lining of the back shows above it. As drawn: the photo is of the whole panel, before anything was taken in at the waist."""
+import json
+import os
+import sys
+
+import numpy as np
+from PIL import Image
+
+import trouser_edges
+import trouser_photo
+from prep_panels_lib import panel_outline
+
+WAIST = 3      # pixels: not nearer to the waist's edge in the photo; to the hem's trouser_photo.uneven
+SEAM = 3      # nor to an edge at the side; twice that on the inside of a leg
+OVER_CROTCH = 12      # rows
+DIP = 30, .28      # cm from the waist down in which the dip fades; the share of the width, from the side seam, that has none
+
+LOWEST = .25      # of the trousers' height in the photo: no band hangs down further
+SAME = 1      # cm: below the crotch the pattern of the photo and the cloth are the same panel
+STEP = 5      # cm: compared at least that far apart on the way down, each time by the cloth's outermost points
+
+
+def outline(panel):
+    """the panel's edges as short lines: (where each begins, where it ends), cm"""
+    lines = [np.asarray(e) for e in panel_outline(panel)]
+    return np.concatenate([e[:-1] for e in lines]), np.concatenate([e[1:] for e in lines])
+
+
+def widths(a, b, y):
+    """the panel's outermost x on both sides at each height"""
+    low, high = np.empty(len(y)), np.empty(len(y))
+    for j, at in enumerate(np.clip(y, a[:, 1].min() + .02, a[:, 1].max() - .02)):
+        m = (a[:, 1] - at) * (b[:, 1] - at) <= 0
+        up = b[m, 1] - a[m, 1]
+        flat = np.abs(up) < 1e-9
+        x = a[m, 0] + np.where(flat, 0, (at - a[m, 1]) / np.where(flat, 1, up)) * (b[m, 0] - a[m, 0])
+        low[j], high[j] = x.min(), x.max()
+    return low, high
+
+
+def across(a, b, x, y, outward):
+    """0 on the middle's side of the panel, 1 at the side seam"""
+    low, high = widths(a, b, y)
+    t = np.clip((x - low) / np.maximum(high - low, .1), 0, 1)
+    return t if outward > 0 else 1 - t
+
+
+def another(UV, a, b, fork):
+    """whether this cloth was not cut from this outline: under the crotch, where nothing is taken in, they end elsewhere. All in cm"""
+    x, y = UV[UV[:, 1] <= fork].T
+    if not len(y):
+        return True
+    low, high = widths(a, b, y)
+    steps = max(int(np.ptp(y) / STEP), 1)      # equal ones: a thin rest at the top may hold no point of the edge
+    at = np.minimum((y - y.min()) / max(np.ptp(y), 1e-9) * steps, steps - 1).astype(int)
+    ends = [f(q[at == k]) for k in np.unique(at) for f, q in ((np.min, x - low), (np.max, x - high))]
+    return max(np.abs(ends).max(), abs(y.min() - a[:, 1].min())) > SAME
+
+
+def placed(t, y, photo, image_right, dip):
+    """(column, row) in the photo of points at t across, y cm up"""
+    top, bottom, crotch, sides = photo
+    tall = np.ptp(y)
+    row = np.clip((y.max() - y) / tall, 0, 1) * (bottom - top - WAIST - trouser_photo.uneven(bottom - top)) + WAIST
+    r = row.round().astype(int)
+    inner, outer = (trouser_photo.INNER_RIGHT, trouser_photo.RIGHT) if image_right else (trouser_photo.INNER_LEFT, trouser_photo.LEFT)
+    middle, side = sides[r, inner], sides[r, outer]
+    off = SEAM * np.sign(side - middle)
+    column = (middle + 3 * off * (r > crotch - top - OVER_CROTCH)) * (1 - t) + (side - off) * t
+    row = row + dip * np.clip((1 - t) / (1 - DIP[1]), 0, 1) * np.clip(1 - (y.max() - y) / DIP[0], 0, 1)
+    return column, row + top
+
+
+def laid(job, names, pattern, photos, dip):
+    """photos: (front, back), each (picture, what trouser_photo.rows says) -> (the atlas, each point's place in it from 0 to 1)"""
+    top, bottom = photos[0][1][:2]
+    if not 0 <= dip <= LOWEST * (bottom - top):
+        raise ValueError(f"front_dip {dip}: it is from 0 to {LOWEST} of the trousers' {bottom - top} pixels")
+    wide = [im.shape[1] for im, _ in photos]
+    atlas = np.zeros((max(im.shape[0] for im, _ in photos), sum(wide), 3), np.uint8)
+    for (im, _), at in zip(photos, (0, wide[0])):
+        atlas[:im.shape[0], at:at + im.shape[1]] = im
+    UV, uv = job["UV"] * 100, np.zeros((len(job["UV"]), 2))
+    for k, n in enumerate(names):
+        q = np.nonzero(job["pid"] == k)[0]
+        back, left = "_b_" in n, n.endswith("_l")
+        x, y = UV[q].T
+        right = job["V"][q[x.argmax()], 0] > job["V"][q[x.argmin()], 0]      # the panel's x runs to the wearer's left, which is where V's x grows
+        outward = 1 if right == left else -1
+        a, b = outline(pattern["panels"][n])
+        low, from_ = job["low"][q] * 100, trouser_edges.fork(pattern, n)
+        if another(UV[q], a, b, from_):
+            raise ValueError(f"the pattern of the photo is not this cloth's: {n}")
+        y = y + low * np.clip((y - from_) / (y.max() - low - from_), 0, 1)      # a waist cut slanting lies level in the photo
+        column, row = placed(across(a, b, x, y, outward), y, photos[back][1], left != back, 0 if back else dip)
+        uv[q] = np.c_[(column + wide[0] * back) / sum(wide), row / len(atlas)]
+    return atlas, uv
+
+
+def main(job, pattern, about):
+    stem, folder = job[:-4], os.path.dirname(about)
+    with open(pattern, encoding="utf-8") as f, open(about, encoding="utf-8") as g:
+        pattern, about = json.load(f), json.load(g)
+    photos = []
+    for side in ("front", "back"):
+        with Image.open(os.path.join(folder, about[side])) as im:
+            im = im.convert("RGBA")      # a cut-out lies on white: what is under its clear parts is any colour, mostly black
+            im = np.asarray(Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB"))
+        photos.append((im, trouser_photo.rows(im)))
+    with np.load(job) as J, np.load(stem + "_mesh.npz") as m:
+        atlas, uv = laid(J, [str(n) for n in m["names"]], pattern, photos, about.get("front_dip", 0))
+    Image.fromarray(atlas).save(stem + "_tex.png")
+    np.savez(stem + "_uv.npz", uv=uv)
+    print("picture", atlas.shape[:2], "places", uv.min(0).round(3), uv.max(0).round(3))
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])

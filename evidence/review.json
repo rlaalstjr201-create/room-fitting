@@ -1,45 +1,80 @@
 {
- "code": "99dcff4c45ab9743",
+ "code": "fde596c87b04708f",
  "reviewers": [
-  "opus reviewer A (fresh)",
-  "opus reviewer B (fresh)"
+  "A: opus, seams, job, body, order of the build",
+  "B: opus, photo, texture, page, tests"
  ],
  "findings": [
   {
-   "title": "points that are no numbers passed for done",
-   "proved_by": "settle with every point NaN: exit 0; now refused, film kept",
+   "title": "a pattern with a seam missing was made into a job",
+   "proved_by": "reviewA/p1.py: no_inseam.json accepted; now refused, naming the edges",
    "fixed": true
   },
   {
-   "title": "cloth that never rests passed for done",
-   "proved_by": "15 mm per 0.5 s: exit 0; now refused above 0.5 mm",
+   "title": "a body whose arms are not marked passed when its head was",
+   "proved_by": "reviewA/p1.py: hands; now refused",
    "fixed": true
   },
   {
-   "title": "the same bending everywhere was not handed over",
-   "proved_by": "wanted 16.3, the solver had 130.5; now 16.3",
+   "title": "an elastic waist crashed the job",
+   "proved_by": "reviewB/elastic.json: TypeError; now made",
    "fixed": true
   },
   {
-   "title": "host.sh handed over an earlier job's result",
-   "proved_by": "old sew.npz in /kaggle/working after a crash; now cleared",
+   "title": "a photo turned by 1 degree was refused as legs that do not part",
+   "proved_by": "reviewA/ph2.py; now read, crotch where it was",
    "fixed": true
   },
   {
-   "title": "the film could end before the cloth did",
-   "proved_by": "frame 59 of 60: 5 mm apart; now 0",
+   "title": "after a failed rebuild a later start used the earlier results",
+   "proved_by": "reviewA/stale.py; the later results are now gone first",
    "fixed": true
   },
   {
-   "title": "the film was lost when a later rest gave nothing; a run cut short went on",
-   "proved_by": "no output file, 3 runs; now kept, 1 run",
+   "title": "hems of -1.5, nan and 150 cm were taken",
+   "proved_by": "trouser_job.py by hand; now refused",
    "fixed": true
   },
   {
-   "title": "the solver call was not tested",
-   "proved_by": "18 planted faults passed; now 26 of the test's own are caught, time step and momentum included",
+   "title": "another cloth's photo pattern and any front_dip were taken",
+   "proved_by": "reviewA/tx.py, reviewB/other.py; now refused, compared at every height",
+   "fixed": true
+  },
+  {
+   "title": "cloth lighter than its ground, and cut-outs, were misread",
+   "proved_by": "reviewB/photo.py, light.py, alpha.py; now within 3 px",
+   "fixed": true
+  },
+  {
+   "title": "a hem 1 cm higher at the inseam: the side seam taken for the inseam",
+   "proved_by": "reviewA/n4.py: leg 5.4 cm off; now placed as sold",
+   "fixed": true
+  },
+  {
+   "title": "ground laid on the higher leg's hem, also in large photos",
+   "proved_by": "reviewA/n2.py, m3.py, reviewB/turn.py; now refused or 1 px at most",
+   "fixed": true
+  },
+  {
+   "title": "loose fingertips kept in 17 of 290 bodies",
+   "proved_by": "reviewA/n3.py; now none",
+   "fixed": true
+  },
+  {
+   "title": "wrong input was noticed only after a build's GPU results were deleted",
+   "proved_by": "reviewA/n5.py, m2.py, reviewB/wipe.py, wipe2.py; now refused first",
+   "fixed": true
+  },
+  {
+   "title": "a later start for another body, or after a failed deletion, showed the old one's cloth",
+   "proved_by": "reviewA/n5.py, m2.py; now refused by of.json",
+   "fixed": true
+  },
+  {
+   "title": "cloth just over the colour threshold came out ragged",
+   "proved_by": "reviewB/near.py: 24 px off; now refused",
    "fixed": true
   }
  ],
- "when": "2026-12-27 01:57"
+ "when": "2026-12-27 05:48"
 }

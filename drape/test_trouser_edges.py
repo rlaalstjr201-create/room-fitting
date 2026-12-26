@@ -3,8 +3,11 @@
   (2) a side seam of two pieces is given whole, the inseam is one
   (3) the band holds exactly the points within its depth of the waist's own line, and says how much lower the waist is there than at its highest
   (4) the crotch seam is as long as its drawn curves, front and back together
+  (5) hems that slant by up to 8 cm change none of this; nothing is loose; with any seam left out both its edges are
 Planted faults that must fail: FAULT=numbers (the first edge taken for the waist), FAULT=side (inseam and side seam swapped), FAULT=level (the band held
-under the highest point instead of under the slanting line), FAULT=straight (the crotch seam from corner to corner), FAULT=inner (the seams within a leg measured). Run: python drape/test_trouser_edges.py <seed>"""
+under the highest point instead of under the slanting line), FAULT=straight (the crotch seam from corner to corner), FAULT=inner (the seams within a
+leg measured),
+FAULT=loose (a missing seam not seen), FAULT=hem (a hem taken for one), FAULT=foot (one end of a hem). Run: python drape/test_trouser_edges.py <seed>"""
 import os
 import pathlib
 import sys
@@ -14,7 +17,9 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import trouser_edges as E
 
-FAULTS = {"numbers": ("        if (panel, i) not in sewn and", "        if i == 0 or (panel, i) not in sewn and"),
+FAULTS = {"loose": ("if (n, i) not in sewn and i not in waist", "if False and i not in waist"), "hem": (" + hem(pattern, n)]", "]"),
+          "foot": ("foot & set(", "{min(foot)} & set("),
+          "numbers": ("        if (panel, i) not in sewn and", "        if i == 0 or (panel, i) not in sewn and"),
           "side": ("inner = min(low,", "inner = max(low,"),
           "level": ("(y > line - deep)", "(y > W[:, 1].max() - deep)"),
           "straight": ('q["edges"][x["edge"]], 50)', 'q["edges"][x["edge"]], 2)'), "inner": ('if x["panel"][-1] != y', 'if x["panel"][-1] == y')}
@@ -77,9 +82,15 @@ def main(seed):
     for case in range(300):
         pat, number = trousers(r)
         names = list(pat["panels"])
+        for n in names:      # one end of the hem lies higher
+            pat["panels"][n]["vertices"][int(r.choice(pat["panels"][n]["edges"][number[n]["hem"]]["endpoints"]))][1] += r.choice([0, r.uniform(0, 8)])
         for n in names:
             assert E.waist(pat, n) == [number[n]["waist"]], (case, n, "waist")
             assert E.legs(pat, n) == ([number[n]["inseam"]], sorted(number[n][k] for k in ("side_up", "side_low"))), (case, n, "legs")
+        assert E.loose(pat) == [], (case, "a waist or a hem taken for a missing seam", E.loose(pat))
+        gone = int(r.integers(len(pat["stitches"])))
+        less = dict(pat, stitches=pat["stitches"][:gone] + pat["stitches"][gone + 1:])
+        assert set(E.loose(less)) == {(x["panel"], x["edge"]) for x in pat["stitches"][gone]}, (case, "a missing seam", E.loose(less))
         pid = r.integers(0, 4, 400)
         line = np.array([sorted(E.corners(pat, n, number[n]["waist"]).tolist()) for n in names]) / 100
         a, b = line[pid, 0], line[pid, 1]

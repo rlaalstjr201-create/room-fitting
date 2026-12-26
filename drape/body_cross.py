@@ -4,6 +4,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 NUDGE = np.array([.61, -.47, .64]) * 1e-9      # m: one of each pair is moved so far: a wall through a floor at its very grid points has no edge going through
+REACH = 1e-8      # m: more than NUDGE
 
 
 def near_pairs(V, F):
@@ -17,8 +18,11 @@ def near_pairs(V, F):
     big = np.nonzero(r > usual)[0]      # asked one by one: with their reach for everyone the list of pairs is many times longer
     far = [(i, j) for i, near in zip(big, tree.query_ball_point(c[big], r[big] + r.max())) for j in near if j != i]
     P = np.r_[tree.query_pairs(2 * usual, output_type="ndarray"), np.array(far, int).reshape(-1, 2)]
-    P = np.unique(np.sort(P, 1), axis=0)
     P = P[np.linalg.norm(c[P[:, 0]] - c[P[:, 1]], axis=1) < r[P[:, 0]] + r[P[:, 1]]]
+    low, high = T.min(1) - REACH, T.max(1) + REACH
+    P = P[((low[P[:, 0]] <= high[P[:, 1]]) & (low[P[:, 1]] <= high[P[:, 0]])).all(1)]      # their boxes meet: few of the pairs, so they are sorted last
+    one = np.unique(P.min(1).astype(np.int64) * len(F) + P.max(1))
+    P = np.c_[one // len(F), one % len(F)]
     return P[~(F[P[:, 0]][:, :, None] == F[P[:, 1]][:, None, :]).any((1, 2))], c
 
 

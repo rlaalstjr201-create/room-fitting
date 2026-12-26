@@ -27,6 +27,22 @@ def waist(pattern, panel):
     return out
 
 
+def hem(pattern, panel):
+    """edges in the panel's lower half that run more across than up, level or slanting, and are sewn to nothing"""
+    q = pattern["panels"][panel]
+    sewn = {(x["panel"], x["edge"]) for s in pattern["stitches"] for x in s}
+    half = np.mean([f(v[1] for v in q["vertices"]) for f in (min, max)])
+    ends = [corners(pattern, panel, i) for i in range(len(q["edges"]))]
+    return [i for i, (a, b) in enumerate(ends) if (panel, i) not in sewn and max(a[1], b[1]) < half and abs(a[0] - b[0]) > abs(a[1] - b[1])]
+
+
+def loose(pattern):
+    """[(panel, edge)] sewn to nothing that are neither a waist nor a hem: a seam is missing there"""
+    sewn = {(x["panel"], x["edge"]) for s in pattern["stitches"] for x in s}
+    return [(n, i) for n, q in pattern["panels"].items() for i in range(len(q["edges"]))
+            if (n, i) not in sewn and i not in waist(pattern, n) + hem(pattern, n)]
+
+
 def legs(pattern, panel):
     """(inseam edges, side seam edges). Both are sewn to the other panel of the same leg and the lowest piece of each ends at the hem; the inseam is the
     one on the side of the crotch seam, which is sewn to the other leg"""
@@ -35,11 +51,19 @@ def legs(pattern, panel):
         for x, y in (s, s[::-1]):
             if x["panel"] == panel and y["panel"] != panel:
                 (mine if y["panel"][-1] == panel[-1] else other).append(x["edge"])
-    hem = min(v[1] for v in pattern["panels"][panel]["vertices"])
-    low = [i for i in mine if corners(pattern, panel, i)[:, 1].min() < hem + 1e-6]
+    q = pattern["panels"][panel]
+    foot = {v for i in hem(pattern, panel) for v in q["edges"][i]["endpoints"]}      # not the lowest point: a hem may slant
+    low = [i for i in mine if foot & set(q["edges"][i]["endpoints"])]
     centre = np.mean([corners(pattern, panel, i)[:, 0].mean() for i in other])
     inner = min(low, key=lambda i: abs(corners(pattern, panel, i)[:, 0].mean() - centre))
     return [inner], sorted(i for i in mine if i != inner)
+
+
+def fork(pattern, panel):
+    """cm: how high the crotch seam, which is sewn to the other leg, ends between the legs"""
+    ends = [corners(pattern, panel, x["edge"])[:, 1].min() for s in pattern["stitches"] for x, y in (s, s[::-1])
+            if x["panel"] == panel and y["panel"][-1] != panel[-1]]
+    return min(ends)
 
 
 def rise(pattern):

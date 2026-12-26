@@ -5,7 +5,8 @@
       thin triangles crossing at their tips; a corner resting above a face is no crossing
 Planted faults that must fail: FAULT=big (large triangles found only as far as the usual ones reach), FAULT=one (only one triangle's edges tried),
 FAULT=shared (neighbours counted), FAULT=reach and FAULT=far (searched
-less far than two triangles reach), FAULT=nudge (a corner exactly on the other's plane counted as no crossing). Run: python drape/test_body_cross.py <seed>"""
+less far than two triangles reach), FAULT=nudge (a corner exactly on the other's plane counted as no crossing),
+FAULT=box (their boxes taken too small). Run: python drape/test_body_cross.py <seed>"""
 import os
 import pathlib
 import sys
@@ -17,7 +18,7 @@ import body_cross as C
 
 FAULTS = {"big": ("r[big] + r.max()", "0 * r[big]"), "one": ("((0, 1), (1, 0))", "((0, 1),)"),
           "reach": ("query_pairs(2 * usual", "query_pairs(1.0 * usual"), "far": ("r[big] + r.max()", "r[big]"),
-          "nudge": ("+ NUDGE", "+ 0"),
+          "nudge": ("+ NUDGE", "+ 0"), "box": ("T.min(1) - REACH", "T.min(1) + .3 * r[:, None]"),
           "shared": ("return P[~(", "return P[(P[:, 0] >= 0) | ~(")}
 if FAULT := os.environ.get("FAULT", ""):
     text = pathlib.Path(C.__file__).read_text(encoding="utf-8")
