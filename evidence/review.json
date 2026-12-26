@@ -1,60 +1,9 @@
 {
- "code": "0a91e815363fc034",
+ "code": "2df772d626067105",
  "reviewers": [
-  "opus reviewer A (fresh, physics)",
-  "opus reviewer B (fresh, tests)"
+  "opus reviewer A",
+  "opus reviewer B"
  ],
- "findings": [
-  {
-   "title": "a seam bent inward past 180 less its pressing was driven through shut",
-   "proved_by": "one step on the real job at 150 degrees: 4 of 384 hinges the wrong way, 7 at 170; now 0 at 90, 150 and 170",
-   "fixed": true
-  },
-  {
-   "title": "a yoke's or waistband's seams would be pressed too",
-   "proved_by": "seam found by panel, not by front and back; now by the job's back array",
-   "fixed": true
-  },
-  {
-   "title": "trousers with nothing to press went on without a word",
-   "proved_by": "one-piece leg: 0 seams, no message; now it stops and says so",
-   "fixed": true
-  },
-  {
-   "title": "the turn-over near shut was tested nowhere",
-   "proved_by": "'no wrap' planted: every test passed; now test_nedo_energy.opens fails",
-   "fixed": true
-  },
-  {
-   "title": "columns exchanged in the replacement passed",
-   "proved_by": "planted: passed; now asserted",
-   "fixed": true
-  },
-  {
-   "title": "a source swapped by an older version was taken for finished",
-   "proved_by": "shown on the pinned source; now completed",
-   "fixed": true
-  },
-  {
-   "title": "FAULT=half had been dropped",
-   "proved_by": "guard replaced by False: all passed; two cases added",
-   "fixed": true
-  },
-  {
-   "title": "the crotch came out at the hem when a yoke is a panel of its own",
-   "proved_by": "jeans-straight with a relabelled yoke: 0 or 20 points pressed instead of 322; now 322",
-   "fixed": true
-  },
-  {
-   "title": "a fixed crotch height passed the test",
-   "proved_by": "(up < .7) planted: passed; now caught in 20 of 20",
-   "fixed": true
-  },
-  {
-   "title": "the front-to-back condition was not tested below the crotch",
-   "proved_by": "removed: caught in 0 of 20; now 20 of 20",
-   "fixed": true
-  }
- ],
+ "findings": [],
  "when": "2026-12-27 06:53"
 }

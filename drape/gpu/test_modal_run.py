@@ -16,7 +16,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE]
 FILES = {n: open(os.path.join(HERE, n + ".py"), encoding="utf-8").read() for n in ("modal_budget", "modal_run")}
-FAULTS = [("modal_budget", "    f.seek(0)\n", "    return\n"),
+FAULTS = [("modal_run", '"{}.{}".format(*sys.version_info)', '"3.11"'),
+          ("modal_budget", "    f.seek(0)\n", "    return\n"),
           ("modal_budget", 'put([now, unknown, "not in our log, reported by Modal", f"unknown {now}"], path)', "pass"),
           ("modal_run", "max(run[1], budget.cost(took))", "min(run[1] or 9, budget.cost(took), budget.cost(seconds + START))"),
           ("modal_run", "if blob or code == MONEY:", "if True:"),
@@ -202,7 +203,11 @@ def refused(r):
                 raise RuntimeError(Job.why)
             return tempfile.TemporaryDirectory()
     image = types.SimpleNamespace(apt_install=lambda *a: None)
-    sys.modules["modal"] = types.SimpleNamespace(App=App, Image=types.SimpleNamespace(debian_slim=lambda **k: image))
+
+    def slim(python_version):
+        assert python_version == ".".join(map(str, sys.version_info[:2])), "Modal refuses another Python than the one that sends"
+        return image
+    sys.modules["modal"] = types.SimpleNamespace(App=App, Image=types.SimpleNamespace(debian_slim=slim))
     try:
         assert r.start(b"", "x", 1)[:2] == (1, "RuntimeError: no T4 for this account"), "Modal's own reason is lost"
         Job.why = "workspace spend limit reached"

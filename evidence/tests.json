@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 06:52",
+ "when": "2026-12-27 06:53",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -379,15 +379,23 @@
   },
   "gpu/test_modal_run.py 0": {
    "ok": true,
-   "code": "dc9c6a3bdce328c8",
-   "opened": [],
-   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 298 looks or writes failed\nseed 0: ok"
+   "code": "5ca563abe9b7ad86",
+   "opened": [
+    "drape/gpu/modal_budget.py",
+    "drape/gpu/modal_run.py",
+    "drape/gpu/test_modal_run.py"
+   ],
+   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 422 looks or writes failed\nseed 0: ok"
   },
   "gpu/test_modal_run.py 1": {
    "ok": true,
-   "code": "dc9c6a3bdce328c8",
-   "opened": [],
-   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 297 looks or writes failed\nseed 1: ok"
+   "code": "5ca563abe9b7ad86",
+   "opened": [
+    "drape/gpu/modal_budget.py",
+    "drape/gpu/modal_run.py",
+    "drape/gpu/test_modal_run.py"
+   ],
+   "tail": "esult.txt'\nnot started: 5 min may cost $0.15 and our log has $0.00 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: pass | last month's money is in the new month's log\nnot started: 5 min may cost $0.15 and our log has $0.87 left today, or Modal's own figure is higher or could not be read: use Colab\ncaught: return read(path) | 423 looks or writes failed\nseed 1: ok"
   },
   "gpu/test_rest_on.py 0": {
    "ok": true,
@@ -1760,7 +1768,7 @@
   },
   "gpu/test_anywhere.py 0": {
    "ok": true,
-   "code": "788320b0cc6b42da",
+   "code": "c84903c503259dae",
    "opened": [
     "drape/gpu/anywhere.py",
     "drape/gpu/test_anywhere.py"

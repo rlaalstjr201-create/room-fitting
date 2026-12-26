@@ -63,7 +63,8 @@ def start(blob, command, seconds):
     """(exit code, words, zip) from Modal; the app is stopped when this returns, whatever happened"""
     import modal
     app = modal.App("bodyscan-gpu")
-    image = modal.Image.debian_slim(python_version="3.11").apt_install("curl", "git", "libgomp1")
+    here = "{}.{}".format(*sys.version_info)      # work() goes there as this Python has it: Modal refuses another version
+    image = modal.Image.debian_slim(python_version=here).apt_install("curl", "git", "libgomp1")
     job = app.function(image=image, gpu="T4", cpu=(budget.CORES, budget.CORES), memory=(1024 * budget.GIB, 1024 * budget.GIB), timeout=seconds + START,
                        startup_timeout=START, retries=0, max_containers=1, min_containers=0, scaledown_window=2, serialized=True)(work)
     got = []
