@@ -49,7 +49,7 @@ def refused(product, body, out, first):
     files += [ROOT / "runs" / (body + stance) / "fitted.npz" for stance in ("", "_straight", "_down")]
     if files[1].exists():
         shots = json.loads(files[1].read_text(encoding="utf-8"))
-        files += [files[1].parent / shots[side] for side in ("front", "back")]
+        files += [files[1].parent / f for f in (shots["front"], shots["back"], *(w["file"] for w in shots.get("worn", {}).values()))]
     missing = [str(f) for f in files if not f.exists()]
     if missing:
         return "not there: " + ", ".join(missing)

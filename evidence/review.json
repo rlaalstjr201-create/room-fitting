@@ -1,9 +1,80 @@
 {
- "code": "2df772d626067105",
+ "code": "eabc192bf2a95ae8",
  "reviewers": [
-  "opus reviewer A",
-  "opus reviewer B"
+  "opus reviewer A (fresh, behaviour on the real photos)",
+  "opus reviewer B (fresh, tests and health)"
  ],
- "findings": [],
- "when": "2026-12-27 06:53"
+ "findings": [
+  {
+   "title": "each pixel carried by itself made the grain 1.5 times stronger",
+   "proved_by": "patches of the lower leg: 5.3 -> 8.0 (worn 4.0); now 5.4",
+   "fixed": true
+  },
+  {
+   "title": "a leg at the picture's left edge made the jeans white",
+   "proved_by": "crops 0, 5, 10 px: L 93 instead of 44; now refused",
+   "fixed": true
+  },
+  {
+   "title": "cloth near the ground's colour measured from its remains",
+   "proved_by": "grey ground and pale beige; now refused by SEEN",
+   "fixed": true
+  },
+  {
+   "title": "one side worn was held against both flats",
+   "proved_by": "only the front: L 54.6 for the pair; now each side against its own",
+   "fixed": true
+  },
+  {
+   "title": "even cloth came out far too light",
+   "proved_by": "solid L 30, target 38: 85.8; now 35 for 34.9",
+   "fixed": true
+  },
+  {
+   "title": "lower legs came out cloudy",
+   "proved_by": "lightness spread at 7-30 px 3.1 against 2.3 worn; now 2.0",
+   "fixed": true
+  },
+  {
+   "title": "a ground lit from one side made them white",
+   "proved_by": "30 L ramp: L 79.9; now refused by SHADED",
+   "fixed": true
+  },
+  {
+   "title": "pale fades taken for the ground",
+   "proved_by": "light wash: 7.5 % of the cloth outside the mask; now 0.1 %",
+   "fixed": true
+  },
+  {
+   "title": "the shaded ground beside the cloth became a bright line",
+   "proved_by": "143 points over L 85; now 61, by 1 to 2",
+   "fixed": true
+  },
+  {
+   "title": "the test did not see one hue for every lightness",
+   "proved_by": "reach 150 passed seeds 0 and 1; now fault 'one' is caught at 4.3 against 2.5",
+   "fixed": true
+  },
+  {
+   "title": "the test failed on right code for some seeds",
+   "proved_by": "9, 13, 22; limits now on the median of eight gradings",
+   "fixed": true
+  },
+  {
+   "title": "a line of 171 characters",
+   "proved_by": "rewrapped",
+   "fixed": true
+  },
+  {
+   "title": "UNEVEN did nothing SHADED does not",
+   "proved_by": "removed with its fault",
+   "fixed": true
+  },
+  {
+   "title": "fault 'none' proved only the wording",
+   "proved_by": "an empty flat photo is its case now",
+   "fixed": true
+  }
+ ],
+ "when": "2026-12-27 07:49"
 }

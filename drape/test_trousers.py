@@ -6,7 +6,7 @@
   (4) a body, a file or a hem that cannot be, and a later step for another body than the job's, are refused, and nothing made earlier is lost
 Planted faults that must fail: FAULT=on (goes on after a failure), old (an earlier result taken for this one's), later (only the first step's thrown
 away), order (settled before it is worn), lost (nothing refused), early (the old job keeps its name), blind (the pictures not
-looked for), whose (another body's job taken), first
+looked for), unworn (nor those of someone in them), whose (another body's job taken), first
 (always from the beginning), bare (the page shows the body as it wears them), folded (the photo laid on
 the folded pattern). Run: python drape/test_trousers.py <seed>"""
 import contextlib
@@ -28,7 +28,8 @@ import trousers as T
 
 FAULTS = {"on": ("if code or not made.exists():", "if False:"), "old": ("        made.unlink(missing_ok=True)", "        pass"),
           "early": ("    if first == \"job\":\n        (out / \"of.json\").unlink(missing_ok=True)", "    if True:\n        pass"),
-          "blind": ("for side in (\"front\", \"back\")", "for side in ()"), "lost": ("    if why:", "    if False:"),
+          "blind": ("(shots[\"front\"], shots[\"back\"], *(", "(\"photos.json\", *("),
+          "unworn": ("shots.get(\"worn\", {}).values()", "[]"), "lost": ("    if why:", "    if False:"),
           "whose": ("made == [str(product), body]", "True"),
           "later": ("for _, _, made in steps:", "for _, _, made in steps[:1]:"),
           "order": ("sew, wear, settle,\n", "sew, settle, wear,\n"),
@@ -50,6 +51,7 @@ def check(seed, r, root):
         (product / f).write_text(json.dumps(drawn.trousers(r)[0]) if f == "pattern.json" else "{}")
     (product / "photos.json").write_text(json.dumps(dict(front="cloth.json", back="flat.json")))      # any files: no step reads them here
     (product / "typo.json").write_text(json.dumps(dict(front="cloth.json", back="none.png")))
+    (product / "gone.json").write_text(json.dumps(dict(front="cloth.json", back="flat.json", worn=dict(back=dict(file="none.jpg", top=.1, bottom=.9)))))
     about = dict(pattern="pattern.json", photos="photos.json", fabric="cloth.json", hem_cm=2.5)
     if r.random() < .5:
         about["photo_pattern"] = "flat.json"
@@ -107,6 +109,7 @@ def not_begun(seed, product, name, made, about, root):
     note = product / "trousers.json"
     for what, given, first, change in (("no such body", "bb", "job", {}), ("a hem of 0", "b", "job", {"hem_cm": 0}),
                                        ("no fabric", "b", "job", {"fabric": "none.json"}), ("no picture", "b", "texture", {"photos": "typo.json"}),
+                                       ("no picture worn", "b", "texture", {"photos": "gone.json"}),
                                        ("another body", "c", "page", {}), ("another body", "c", "settle", {})):
         note.write_text(json.dumps(about | change), encoding="utf-8")
         fails = mock.patch.object(T.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=1))

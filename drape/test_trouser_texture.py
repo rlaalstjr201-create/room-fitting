@@ -4,11 +4,13 @@
   (3) the waist is at the photo's waist and the hem at its hem; what was cut slanting at the waist lies level; the front's middle is as much lower as it is told
   (4) a pattern that is not this cloth's and a dip further down than a band hangs are refused
   (5) the command writes a picture with both photos side by side in which each point finds its own photo
+  (6) with photos of someone in them, the picture is in the tones worn_tone.py gives for those photos, the waist and the hem where they were said to be
 Planted faults that must fail: FAULT=mirror (left and right legs exchanged), inside (a panel laid the wrong way round), slant (a slanting waist left so),
 dip (forgotten), back (the back's points in the front's photo), edge (no distance from the photo's edges), upside (the hem at the waist), told (the dip not
 read), high (the legs levelled with the waist), other (another's pattern taken), thigh (looked at only where
 it is widest), deep (any dip taken),
-clear (a cut-out laid on black).
+clear (a cut-out laid on black), tone (the worn photos not used), low (the waist and the hem not in the photo's rows),
+below (a hem under the picture).
 Run: python drape/test_trouser_texture.py <seed>"""
 import contextlib
 import io
@@ -17,6 +19,7 @@ import os
 import pathlib
 import sys
 import tempfile
+from unittest import mock
 
 import numpy as np
 from PIL import Image
@@ -28,10 +31,12 @@ import test_trouser_photo as drawing
 import trouser_edges
 import trouser_panels
 import trouser_texture as T
+import worn_tone
 
 FAULTS = {"mirror": ("left != back, 0 if", "left == back, 0 if"), "inside": ("outward = 1 if right == left else -1", "outward = 1"),
           "slant": ("        y = y + low * np", "        y = y + 0 * np"), "dip": ("0 if back else dip)", "0)"), "back": ("wide[0] * back", "0"),
           "clear": ('im.size, "white"', 'im.size, "black"'), "thigh": ("STEP = 5", "STEP = 500"), "other": ("if another(UV[q], a, b, from_):", "if False:"),
+          "tone": ('if about.get("worn"):', "if False:"), "low": ('w["bottom"] * len(im)', 'w["bottom"]'), "below": ('w["bottom"] <= 1:', 'w["bottom"]:'),
           "deep": ("if not 0 <= dip <= LOWEST * (bottom - top):", "if False:"),
           "told": ('about.get("front_dip", 0)', "0"), "high": ("trouser_edges.fork(pattern, n)", "0"),
           "edge": ("SEAM * np.sign(side - middle)", "0 * middle"), "upside": ("(y.max() - y) / tall", "(y - y.min()) / tall")}
@@ -161,6 +166,34 @@ def cut_out(d):
     assert np.abs(places["clear_"] - places[""]).max() < .006, "a cut-out is read otherwise"
 
 
+def in_their_tones(d, r):
+    top, bottom = r.uniform(.05, .2), r.uniform(.8, .95)
+    note = dict(front="a.png", back="b.png", worn=dict(back=dict(file="a.png", top=top, bottom=bottom)))
+    file, given = pathlib.Path(d, "photos.json"), []
+    file.write_text(json.dumps(note), encoding="utf-8")
+    played = mock.patch.object(worn_tone, "toned", lambda *a: given.append(a) or {s: 255 - im for s, (im, _) in a[0].items()})
+    with played, contextlib.redirect_stdout(io.StringIO()):
+        T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
+    assert len(given) == 1, "the photos worn were not used"
+    flats, shots = given[0]
+    with Image.open(d + "/j_tex.png") as im:
+        both = np.asarray(im)
+        wide = flats["front"][0].shape[1]
+        for side, part in (("front", both[:, :wide]), ("back", both[:, wide:])):
+            assert (part[:len(flats[side][0])] == 255 - flats[side][0]).all(), (side, "another picture than the toned one was written")
+    (im, rows), = shots.values()
+    assert list(shots) == ["back"] and (im == flats["front"][0]).all(), "another photo, or for the other side"
+    assert np.allclose(rows, [top * len(im), bottom * len(im)]), ("the waist and the hem at", rows)
+    note["worn"]["back"]["bottom"] = 1.3
+    file.write_text(json.dumps(note), encoding="utf-8")
+    try:
+        T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
+    except ValueError as e:
+        assert "shares" in str(e), e
+    else:
+        raise AssertionError("a hem below the picture was taken")
+
+
 def command(r):
     J, names, pattern, _ = cloth(r)
     with tempfile.TemporaryDirectory() as d:
@@ -180,6 +213,7 @@ def command(r):
                 T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
             with np.load(d + "/j_uv.npz") as z:
                 rows.append(z["uv"][:, 1])
+        in_their_tones(d, r)
         cut_out(d)
         with Image.open(d + "/j_tex.png") as im, np.load(d + "/j_uv.npz") as z:
             im = np.asarray(im)

@@ -2,7 +2,10 @@
 photo's row of the same leg, from the middle line to the side seam.
   python drape/trouser_texture.py <job.npz> <pattern as drawn.json> <photos.json>      -> <job>_tex.png, <job>_uv.npz
 photos.json: {"front": file, "back": file, "front_dip": pixels}, the files beside it. front_dip: how far the front band hangs down in the middle of the
-photo, where the lining of the back shows above it. As drawn: the photo is of the whole panel, before anything was taken in at the waist."""
+photo, where the lining of the back shows above it. It may have "worn": {"front": {"file": name, "top": share, "bottom": share}, "back": ...}, one
+or both: photos of someone in the same trousers, of cloth of one dye, on a plain ground, whose colours are taken. The waist and the hem are
+there, as shares of the photo's height from its top.
+As drawn: the photo is of the whole panel, before anything was taken in at the waist."""
 import json
 import os
 import sys
@@ -12,6 +15,7 @@ from PIL import Image
 
 import trouser_edges
 import trouser_photo
+import worn_tone
 from prep_panels_lib import panel_outline
 
 WAIST = 3      # pixels: not nearer to the waist's edge in the photo; to the hem's trouser_photo.uneven
@@ -101,16 +105,35 @@ def laid(job, names, pattern, photos, dip):
     return atlas, uv
 
 
+def opened(path):
+    with Image.open(path) as im:
+        im = im.convert("RGBA")      # a cut-out lies on white: what is under its clear parts is any colour, mostly black
+        return np.asarray(Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB"))
+
+
+def in_their_tones(photos, worn, folder):
+    """photos (front, back) as laid() takes them, in the colours of those worn"""
+    shots = {}
+    for side, w in worn.items():
+        if not 0 <= w["top"] < w["bottom"] <= 1:
+            raise ValueError(f"worn {side}: top and bottom are shares of the photo's height")
+        im = opened(os.path.join(folder, w["file"]))
+        shots[side] = im, (w["top"] * len(im), w["bottom"] * len(im))
+    flats = dict(zip(("front", "back"), photos, strict=True))
+    new = worn_tone.toned(flats, shots)
+    return [(new[side], rows) for side, (_, rows) in flats.items()]
+
+
 def main(job, pattern, about):
     stem, folder = job[:-4], os.path.dirname(about)
     with open(pattern, encoding="utf-8") as f, open(about, encoding="utf-8") as g:
         pattern, about = json.load(f), json.load(g)
     photos = []
     for side in ("front", "back"):
-        with Image.open(os.path.join(folder, about[side])) as im:
-            im = im.convert("RGBA")      # a cut-out lies on white: what is under its clear parts is any colour, mostly black
-            im = np.asarray(Image.alpha_composite(Image.new("RGBA", im.size, "white"), im).convert("RGB"))
+        im = opened(os.path.join(folder, about[side]))
         photos.append((im, trouser_photo.rows(im)))
+    if about.get("worn"):
+        photos = in_their_tones(photos, about["worn"], folder)
     with np.load(job) as J, np.load(stem + "_mesh.npz") as m:
         atlas, uv = laid(J, [str(n) for n in m["names"]], pattern, photos, about.get("front_dip", 0))
     Image.fromarray(atlas).save(stem + "_tex.png")
