@@ -1,65 +1,45 @@
 {
- "code": "cc08b045a4740edd",
+ "code": "eaf7ce7833f0f475",
  "reviewers": [
-  "a4814cc8365055d7b",
-  "a3e86f501ea2317ce"
+  "a579c5c7194888a6c",
+  "a604e34dd3a455851"
  ],
  "findings": [
   {
-   "title": "A belly rounder than the hip put the waist on the belly",
-   "proved_by": "a4814cc8365055d7b",
+   "title": "exp/run.py did not know a run that never began: charged in full, files left, no result",
+   "proved_by": "a579c5c7194888a6c",
    "fixed": true
   },
   {
-   "title": "A seam too short to pass the hip gave a place under it",
-   "proved_by": "a4814cc8365055d7b",
+   "title": "a failed delete was passed over, the queued run could compute uncharged",
+   "proved_by": "a604e34dd3a455851",
    "fixed": true
   },
   {
-   "title": "A body that widens all the way from hip to belly was refused, or worn on the belly's roundest part",
-   "proved_by": "a4814cc8365055d7b",
+   "title": "the turn coming just as the run was given up, or no answer then, was charged nothing",
+   "proved_by": "a604e34dd3a455851",
    "fixed": true
   },
   {
-   "title": "The refusal said the seam does not reach over the hip when it did",
-   "proved_by": "a4814cc8365055d7b",
+   "title": "make_garment and kaggle_run gave the wrong reason for exit 3",
+   "proved_by": "a579c5c7194888a6c",
    "fixed": true
   },
   {
-   "title": "A band without elastic was placed by another rule than it is cut by",
-   "proved_by": "a3e86f501ea2317ce",
+   "title": "answers lost while queued, and other planted faults, were not tested",
+   "proved_by": "a604e34dd3a455851",
    "fixed": true
   },
   {
-   "title": "A wrong lower limit and loose bands were not tested",
-   "proved_by": "a3e86f501ea2317ce",
+   "title": "a push whose answer was lost was taken as never started, its files deleted",
+   "proved_by": "a579c5c7194888a6c",
    "fixed": true
   },
   {
-   "title": "The plane between the legs was tested on symmetric bodies only",
-   "proved_by": "a3e86f501ea2317ce",
-   "fixed": true
-  },
-  {
-   "title": "The threshold of the 'too small' message was not tested",
-   "proved_by": "a3e86f501ea2317ce",
-   "fixed": true
-  },
-  {
-   "title": "A crotch seam read 2 cm too long or 1 cm too short went unnoticed by the test",
-   "proved_by": "a3e86f501ea2317ce",
-   "fixed": true
-  },
-  {
-   "title": "The stated origin of UNDER = 12 was not true",
-   "proved_by": "a3e86f501ea2317ce",
-   "fixed": true
-  },
-  {
-   "title": "The rule for widening bodies was not tested on seed 1",
-   "proved_by": "a3e86f501ea2317ce",
+   "title": "exp/run.py left its files on Kaggle when stopped before the run",
+   "proved_by": "a604e34dd3a455851",
    "fixed": true
   }
  ],
- "when": "2026-12-26 20:34"
+ "when": "2026-12-26 23:27"
 }

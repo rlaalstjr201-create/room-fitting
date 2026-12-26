@@ -4,7 +4,7 @@ stage 3 (looks, checks, viewer). Several garments share one GPU run, as a machin
   python drape/make_garment.py products/m<id>:<size> [products/m<id>:<size> ...] [--body runs/model176a_s] [--minutes <limit>]
 
 A garment stops where its own report says to (status not "waiting for the GPU" after stage 1); the others go on.
-When today's Kaggle share is too small (kaggle_run exit 3) nothing is computed: the jobs are ready for Modal, then Colab (HARNESS.md).
+When today's Kaggle share is too small or no machine comes free there (kaggle_run exit 3) nothing is computed: the jobs are ready for Modal, then Colab (HARNESS.md).
 Each stage is the same command one would type (product_build.py, kaggle_run.py), so its checks and gates all still run."""
 import argparse, json, os, subprocess, sys, time
 
@@ -57,7 +57,7 @@ def main(items, body, minutes):
         code, err = gpu(jobs, minutes)
         if code == 3 or err:
             for n, _ in jobs:
-                done[n] = (f"the GPU run failed ({err})" if err else "ready for Modal (today's Kaggle share is used)") + ": drape/gpu/_up/" + n + ".zip"
+                done[n] = (f"the GPU run failed ({err})" if err else "ready for Modal (not started on Kaggle, see above)") + ": drape/gpu/_up/" + n + ".zip"
             jobs = []
         for n, _ in jobs:
             got = fresh(n, start)

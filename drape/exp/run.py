@@ -12,7 +12,6 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(os.path.dirname(HERE), "gpu")]
-import gpu_budget
 import kaggle_run as K
 
 RUN = '''import glob, os, subprocess, sys, zipfile
@@ -58,7 +57,6 @@ def main(name, minutes, line, files, out_dir):
     code, out = K.kaggle("datasets", "create", "-p", K.DATA)
     assert code == 0, out[-300:]
     K.RUN = RUN.replace("{line!r}", repr(line).replace("{", "{{").replace("}", "}}"))
-    run, ended = None, False
     try:
         for _ in range(75):
             if "ready" in K.kaggle("datasets", "status", data)[1]:
@@ -66,36 +64,33 @@ def main(name, minutes, line, files, out_dir):
             time.sleep(8)
         else:
             raise SystemExit("the files were not ready after 10 minutes")
-        while True:      # two runs at once is Kaggle's limit: the files stay up while waiting for a place
-            try:
-                ref = K.push(owner, data, [], minutes)
-                break
-            except AssertionError as e:
-                if "maximum batch" not in str(e).lower():
-                    raise
-                time.sleep(60)
-        with open(os.path.join(out_dir, "started.txt"), "w") as f:      # keeps the name taken until the run is seen to end
+    except BaseException:      # stopped by hand too: nothing runs yet that needs them
+        K.drop(data)
+        raise
+    taken = os.path.join(out_dir, "started.txt")      # keeps the name taken until the run is seen to end
+
+    def started():
+        with open(taken, "w") as f:
             f.write(data)
-        run = [time.time(), time.time() + 60 * minutes, "exp " + name, data]
-        gpu_budget.record(run)
-        said, began, ended = K.wait(ref, minutes)
-        if ended:
-            run[:2] = [began or time.time(), time.time()]
-    finally:
-        if run:
-            gpu_budget.record(run)
-        if ended or not run:      # kept only while a run may still need it
-            K.kaggle("datasets", "delete", data, "-y")
-    if not ended:
+
+    ref, said, took = K.attempt(owner, data, [], minutes, "exp " + name, started)
+    if ref is None:
+        if os.path.exists(taken):
+            os.remove(taken)
+        print(f"no machine on Kaggle ({said}): run it with drape/gpu/modal_run.py")
+        return 3
+    if "still not finished" in said:
         raise SystemExit(f"{said}: not seen to end; {out_dir} is kept, look on Kaggle")
-    K.download(f"{owner}/{K.NOTEBOOK}")
-    print(f"{said} ({(run[1] - run[0]) / 60:.1f} min) -> {K.DOWN}: {sorted(os.listdir(K.DOWN))}")
+    K.download(ref)
+    print(f"{said} ({took:.1f} min) -> {K.DOWN}: {sorted(os.listdir(K.DOWN))}")
+    return 0
 
 
 if __name__ == "__main__":
     folder = claim(sys.argv[1], sys.argv[4:])
     try:
-        main(sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4:], folder)
+        code = main(sys.argv[1], float(sys.argv[2]), sys.argv[3], sys.argv[4:], folder)
     finally:
         if not os.listdir(folder):      # nothing came: the name is free again
             os.rmdir(folder)
+    sys.exit(code)

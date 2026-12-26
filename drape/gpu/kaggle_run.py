@@ -9,7 +9,7 @@ python drape/gpu/kaggle_run.py <name>:<fabric> [<name>:<fabric> ...] [minutes, e
   Send jobs together: the machine's start and the setup (about 1.5 min) are paid once.
   exit 0   each job's line ends with the path of <name>_worn.npz, for product_build.py --result
   exit 1   a run failed or its result is refused: what was said, and the log's last lines
-  exit 3   not started: today's Kaggle share does not hold them, run them with modal_run.py
+  exit 3   not started: today's Kaggle share does not hold them, or no machine came free within QUEUE minutes: run them with modal_run.py
 The token is read from ~/.config/bodyscan/keys.env (KAGGLE_API_TOKEN) and never printed.
 """
 import json
@@ -28,6 +28,7 @@ import gpu_budget
 WORK = os.path.join(HERE, "_kaggle")
 DATA, KERNEL, DOWN = (os.path.join(WORK, k) for k in ("data", "kernel", "down"))
 NOTEBOOK = "bodyscan-gpu"
+QUEUE = 10      # min a job may stand in Kaggle's queue before it goes to the next machine: 88 went by once with nobody looking (user, 2026-12-26)
 START, PER_JOB = 0.03, 0.24      # hours: a machine's start and setup, and a job (14.8 min for one in all, creased and worn again, 2026-12-22)
 RUN = '''import glob, os, shutil, subprocess, sys, time, zipfile
 jobs = {jobs!r}
@@ -87,6 +88,7 @@ def upload(owner, names):
 
 
 def push(owner, data, jobs, minutes):
+    """the run's name on Kaggle, or None when it takes no more runs of ours now"""
     shutil.rmtree(KERNEL, ignore_errors=True)
     os.makedirs(KERNEL)
     ref = f"{owner}/{NOTEBOOK}"
@@ -97,27 +99,71 @@ def push(owner, data, jobs, minutes):
     with open(os.path.join(KERNEL, "run.py"), "w", encoding="utf-8") as f:
         f.write(RUN.format(jobs=jobs))
     code, out = kaggle("kernels", "push", "-p", KERNEL, "--accelerator", "NvidiaTeslaT4", "-t", str(int(minutes * 60)))
+    if "maximum batch" in out.lower():      # two runs at once, queued ones too, is Kaggle's limit
+        return None
     assert code == 0 and "error" not in out.lower(), f"the run was not started: {out[-300:]}"
     return ref
 
 
-def wait(ref, minutes, queue_minutes=120):
+def wait(ref, minutes, queue_minutes=None):
     """(the run's last status, when it began to run or None, whether it ended). The wait for a machine is not GPU time
-    (10 of 23 minutes once, 2026-12-19): it may last queue_minutes; once running, Kaggle stops the run at its own limit.
+    (10 of 23 minutes once, 2026-12-19): it lasts queue_minutes at most; once running, Kaggle stops the run at its own limit.
     An end is taken only in Kaggle's own words and only after this version was seen queued or running, or 3 minutes on:
-    the first answer after a push may still be the last version's"""
-    push, said, began, seen, lost = time.time(), "", None, False, None
-    while time.time() < (began + 60 * (minutes + 5) if began else push + 60 * queue_minutes):
+    the first answer after a push may still be the last version's. Asked every 10 s, and once more before it is given up; said aloud every minute"""
+    push, began, seen, lost, told = time.time(), None, False, None, 0
+    queue = 60 * (QUEUE if queue_minutes is None else queue_minutes)
+    while True:
         code, said = kaggle("kernels", "status", ref)
         state = said.split("KernelWorkerStatus.")[1].split('"')[0].strip() if code == 0 and "KernelWorkerStatus." in said else ""
         seen = seen or state in ("QUEUED", "RUNNING")
-        lost = None if state == "QUEUED" else lost if lost or state or not seen else time.time()      # polls failing after it was queued:
+        lost = None if state == "QUEUED" else lost if lost or state else time.time()      # no answer, and it was not queued since:
         if began is None and state == "RUNNING":      # it may have begun then (outside review: a run unseen was charged 0)
             began = time.time()
-        if (state in ("COMPLETE", "ERROR") or state.startswith("CANCEL")) and (seen or time.time() - push > 180):
+        now = time.time()
+        if (state in ("COMPLETE", "ERROR") or state.startswith("CANCEL")) and (seen or now - push > 180):
             return said, began or lost, True
+        if now >= (began + 60 * (minutes + 5) if began else lost + 60 * (minutes + 5) if lost else push + queue):
+            return said + " (still not finished: look at it on kaggle.com)", began or lost, False
+        if now - push >= 60 * (told + 1):
+            told = int((now - push) // 60)
+            print(f"{told} min: {state or 'no answer'}", flush=True)
         time.sleep(10)
-    return said + " (still not finished: look at it on kaggle.com)", began or lost, False
+
+
+def drop(data):
+    """the uploaded files off Kaggle; whether they are gone"""
+    for _ in range(3):
+        code, out = kaggle("datasets", "delete", data, "-y")
+        if code == 0:
+            return True
+        time.sleep(10)
+    print(f"{data} is still on Kaggle, delete it there: {out[-200:]}", flush=True)
+    return False
+
+
+def attempt(owner, data, jobs, minutes, label, started=lambda: None):
+    """one run of the uploaded jobs, its hours in the log: (the run, what Kaggle said, minutes it took); the run is None when no machine came
+    free in time. A queued run is not called back but disarmed: its files are taken away, so when its turn comes it finds none and ends at once"""
+    full = [time.time(), time.time() + 60 * minutes]      # charged in full at first: if this program is killed before it learns the
+    run = full + [label, data]      # end, the share holds the run's limit and no more (a run left open blocked Kaggle for good)
+    gpu_budget.record(run)
+    ref, said, ended, idle = None, "Kaggle has as many runs of ours as it takes", False, False      # idle: Kaggle said that no machine has it
+    try:
+        ref = push(owner, data, jobs, minutes)
+        idle = ref is None
+        if ref:
+            started()
+            said, began, ended = wait(ref, minutes)
+            idle = not ended and began is None
+    finally:
+        now = time.time()
+        if ended or idle:      # what the GPU ran: from when it was seen running (10 s polls), nothing if never seen running
+            run[:2] = [began if ended and began else now, now]
+            gone = drop(data)      # not kept on Kaggle; kept while it may still run
+            if idle and not (gone and (ref is None or "KernelWorkerStatus.QUEUED" in kaggle("kernels", "status", ref)[1])):
+                run[:2] = full      # its files are still there, or its turn came just now: it may yet use its hours
+        gpu_budget.record(run)      # into the log as it is now: another run may have written to it meanwhile
+    return None if idle else ref, said, (run[1] - run[0]) / 60
 
 
 def download(ref):
@@ -153,20 +199,11 @@ def main(jobs, minutes=None):
         return 3
     owner = user()
     data = upload(owner, [n for n, _ in jobs])
-    run = [time.time(), time.time() + 60 * minutes, " ".join(n for n, _ in jobs), data]      # charged in full at first: if this program
-    # is killed before it learns the end, the share holds the run's limit and no more (a run left open blocked Kaggle for good)
-    gpu_budget.record(run)
-    ended = False
-    try:
-        ref = push(owner, data, jobs, minutes)
-        said, began, ended = wait(ref, minutes)
-        if ended:      # what the GPU ran: from when it was seen running (10 s polls), nothing if never seen running
-            run[:2] = [began, time.time()] if began else [time.time(), time.time()]
-    finally:
-        gpu_budget.record(run)      # into the log as it is now: another run may have written to it meanwhile
-        if ended:
-            kaggle("datasets", "delete", data, "-y")      # the jobs' files are not kept on Kaggle; kept while it may still run
-    print(f"Kaggle: {said} ({(run[1] - run[0]) / 60:.1f} min for {len(jobs)})")
+    ref, said, took = attempt(owner, data, jobs, minutes, " ".join(n for n, _ in jobs))
+    if ref is None:
+        print(f"no machine on Kaggle ({said}): run them with drape/gpu/modal_run.py, on Colab if that refuses too")
+        return 3
+    print(f"Kaggle: {said} ({took:.1f} min for {len(jobs)})")
     download(ref)
     worst = 0
     for name, _ in jobs:

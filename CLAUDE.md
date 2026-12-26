@@ -16,7 +16,7 @@
 | 옷본은 계산하기 전에 상품 평면 사진과 대조한다(소매폭, 소매 고무단 윗폭, 어깨 길이, 어깨 봉제선이 소매와 이루는 각). 사진에 안 보이는 것은 대조하지 않는다. 자리가 아니라 천을 따라 잰 길이로 | `pattern_outline.py` (product_build 1단계) |
 | 심사에서 심각한 지적이 두 번 나오면 원인을 숫자로 잰 다음에 계산하고 심사받는다. "해결"은 다음 심사 두 번에서 안 나와야 붙는다 | `remarks.py` (GPU 파일 만들기 전, `gates.py pack`) |
 | GPU 결과는 파일 이름이나 시간이 아니라 작업 파일의 도장으로 확인해 받는다. 실패로 끝나면 바로 GPU 화면을 본다 | `gpu/fetch_result.py` (exit 0일 때만 `--result`), `import_result.py` |
-| GPU는 Kaggle → Modal → Colab 순서. Modal에서 결제가 일어나면 안 된다: 계정 한도(사용 28달러, 청구 0달러)를 올리지 않고 볼륨을 만들지 않는다 | `gpu/modal_run.py`로만 켠다. 하루 몫을 넘으면 시작하지 않는다(exit 3) |
+| GPU는 Kaggle → Modal → Colab 순서. 줄만 서서 기다리지 않는다: Kaggle에서 10분 안에 기계가 안 나면 다음 곳으로 간다(사용자, 2026-12-26). Modal에서 결제가 일어나면 안 된다: 계정 한도(사용 28달러, 청구 0달러)를 올리지 않고 볼륨을 만들지 않는다 | `gpu/kaggle_run.py`(10분 뒤 exit 3), `gpu/test_kaggle_run.py`. Modal은 `gpu/modal_run.py`로만 켠다. 하루 몫을 넘으면 시작하지 않는다(exit 3) |
 | 소매는 봉제하기 전에 팔이 열린 솔기보다 위에 있어야 한다 | `gpu/wrap_sleeve.py` (GPU 파일 만들기 전) |
 | 같은 교정을 사용자에게 두 번 받으면 강제수단으로 바꾼다 | pstack `correct`, `trust-ledger.md` |
 
