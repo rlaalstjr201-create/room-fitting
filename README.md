@@ -4,7 +4,7 @@
 
 You usually can't tell if clothes work for you until you try them on in a store, and I'd like to be able to do that at home. This project takes a shop's product photos and size chart, builds a sewing pattern from them, and runs a cloth simulation to put the garment on a virtual body. You can turn it around in 3D. I've also got one shirt walking.
 
-I'm building it alone and writing the code with Claude. You can't shop with it yet. Of the seven garments below, only the green tee has passed my own judging. Two pairs of trousers are the newest addition and they're still failing.
+I'm building it alone and writing the code with Claude. You can't shop with it yet. Of the seven garments below, three have passed my own judging: the green tee and both pairs of trousers.
 
 <p align="center">
   <img src="docs/media/walk.gif" width="560" alt="A mannequin in a red printed T-shirt walks, seen from the front and from the side">
@@ -32,7 +32,7 @@ If you think the whole approach is a dead end, I'd like to hear that too, prefer
 
 ## Garments
 
-![Seven garments built in 3D: a printed T-shirt from the front and back, a green tee, a white tee, a burgundy knit, a plain burgundy tee, blue jeans and wide checked trousers](docs/media/garments.jpg)
+![Seven garments built in 3D: a printed T-shirt from the front and back, a green tee, a white tee, a burgundy knit, a plain burgundy tee, light blue jeans and wide checked trousers](docs/media/garments.jpg)
 
 Everything in this picture came out of the simulation, and the first two shots are the front and back of one shirt. The trademarks and prints belong to their owners, who have nothing to do with this project.
 
@@ -43,8 +43,8 @@ Everything in this picture came out of the simulation, and the first two shots a
 | Plain burgundy tee, M | 160 cm | pass | 7 and 6, 2 serious remarks. **Fail** |
 | Burgundy V-neck knit, one size | 176 cm | pass | 6 and 6, 2 serious remarks. **Fail** |
 | White tee, L | 182 cm | pass | 5 and 5. **Fail**. Later fixes have not been judged |
-| Checked wide trousers, elastic waist | 167 cm | partly checked | 6 and 5, 10 serious remarks. **Fail**. The version in the picture is newer and hasn't been scored |
-| Jeans, size 1 | 160 cm | partly checked | 6 and 6, no serious remarks. **Fail** |
+| Checked wide trousers, elastic waist | 167 cm | partly checked | 7 and 7, no serious remarks. **Pass** |
+| Blue jeans, size 1 | 160 cm | partly checked | 7 and 7, no serious remarks. **Pass** |
 
 <sub>As of 2026-12-27. A garment passes when both judges give it 7 or more and neither has a serious remark. The green tee needed a second try: the same drape got 7 and 6 on December 24, and 7 and 7 that evening after I replaced the way its shadows are drawn. Both judges said the green was too minty. I've corrected that since, so the picture shows a colour they haven't seen.</sub>
 
@@ -56,11 +56,13 @@ I also simulated two tees with character prints. Both failed the quality checks 
 
 ### Trousers
 
-![The jeans from the front and back, and the checked trousers from the front, at an angle and from the back](docs/media/trousers.jpg)
+![The blue jeans from the front and back, and the checked trousers from the front, at an angle and from the back](docs/media/trousers.jpg)
 
 I started dressing bodies in these on December 25. The shoes go on first, then the trousers come down over them, because most of what makes trousers look right happens where the hem lands on the shoe. For the waist I assume a belt or a tailor: the code takes the band in until it fits whoever is wearing it.
 
-The judges' complaints about the checked pair are the low waist, cloth bunched at the heel, and legs that hang like a smooth pipe before crumpling sharply at the ankle. The version above stands with one knee slightly bent. It beat the straight-legged one 5 to 1, and its bent leg folds more below the knee, as it does in the shop's photo.
+Both pairs passed on December 27, and the picture shows the exact versions the judges saw. The jeans had been stuck at 6s. Along the way I gave them a straighter body, leg seams pressed flat the way an iron would, and cloth whose threads grip each other. The last fixes were on the drawing side, mostly the seams and the colour where front and back meet. For the checked pair, the last step up came from a sharper check: I overlay about ten repeats of it from one photo.
+
+Both judges also gave 7 to an earlier checked pair whose body leaned backwards with one knee bent, and neither of them said a word about it. I only noticed because it looked wrong to me. Posture is measured separately now, and the pair above stands straight. What the judges still mention: the back pocket looks drawn on, the cord is flat, and there are hardly any folds between the hip and the calf.
 
 ## How it works
 
@@ -70,17 +72,17 @@ It starts with the photos. The code reads the garment's outline and landmarks, b
 
 Next, [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) sews the pieces together on a free cloud GPU, drapes them and lets them settle. Trousers take a detour: ppf sews them, [NeDO](https://github.com/zhojyu/nedo) pulls them on over the shoes. An elastic waist then settles in ppf; for the others the last small overlaps are cleared on my PC. I don't paint in any wrinkles.
 
-For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use the measured bending stiffness plus the grip between threads that makes woven cloth stiffer when it's bent only a little; how strong that grip is I took close to one published denim and then picked by blind comparison with the photo, and the checked pair borrows the values of a sweater knit until I find measurements for fleece.
+For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use the measured bending stiffness plus the grip between threads that makes woven cloth stiffer when it's bent only a little; how strong that grip is I took close to one published denim and then picked by blind comparison with the photo. The checked pair borrows the values of a sweater knit until I find measurements for fleece.
 
 Then the fabric and print from the photos go onto the mesh and the quality checks run. If they pass, an AI that knows nothing about the project sees the old and new versions side by side, in random order, and picks one. I keep the winner. Scoring only happens at the end.
 
 ## What works and what doesn't
 
-I can build T-shirts and a V-neck knit from product photos and a size chart, and two pairs of trousers with a lot more hand-holding. Front and back prints end up where they should, as long as they fit inside the body panel. I can also swap between sizes M and L on virtual bodies made from a height and weight, and all four combinations I tried pass the quality checks. And I can make a body walk in the shirt.
+I can build T-shirts and a V-neck knit from product photos and a size chart, and two pairs of trousers, though I still had to write a few settings for each pair by hand. Front and back prints end up where they should, as long as they fit inside the body panel. I can also swap between sizes M and L on virtual bodies made from a height and weight, and all four combinations I tried pass the quality checks. And I can make a body walk in the shirt.
 
-The main problem is that the clothes don't look real enough. The judges keep saying they're too smooth and stiff like a tube.
+The main problem is that most of the tops don't look real enough. The judges keep saying they're too smooth and stiff like a tube.
 
-It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. One top takes about 15 minutes; trousers take longer. Jeans build with one command; the checked pair doesn't yet. I can't do hoodies, shirts or anything with a zip.
+It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. I've only just started on trousers it hasn't seen: it can get from the shop's page to a sewing pattern by itself, and no further yet. One top takes about 15 minutes; trousers take longer. I can't do hoodies, shirts or anything with a zip.
 
 Nor can I show that the fit is right, because I haven't yet compared a result with a real person of the same build wearing the same garment. The bodies are virtual, except in the newest walking clip: that one has a shape I measured from a phone video, and I'm still checking how accurate that is.
 
@@ -145,7 +147,7 @@ python drape/make_garment.py products/m<product id>:<size>
 python -m http.server 8765 --bind 127.0.0.1 --directory viewer
 ```
 
-[drape/HARNESS.md](drape/HARNESS.md) lists the other commands, in Korean. The code that makes the jeans is here (`drape/trousers.py`). The walking code and what the checked trousers need on top (checks, elastic, cord) aren't in this repository yet.
+[drape/HARNESS.md](drape/HARNESS.md) lists the other commands, in Korean. Both pairs of trousers were simulated with `drape/trousers.py`. Two things aren't in this repository yet: the walking code, and the sharper check, which is still an experiment on my machine. With the code here the checked pair comes out the same shape but with a blurrier check.
 
 | Where | What |
 |---|---|
