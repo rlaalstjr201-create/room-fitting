@@ -26,8 +26,7 @@ import shoe
 import shoes_first as S
 from test_ground_sheet import legs
 
-FAULTS = {"laid": ("shoe.pair(shod, free=True)", "shoe.pair(shod)"),
-          "flat": ("+= (shod - flat)[low, 2]", "+= 0"), "wide": ("* (1 - w) + lifted[at, :2] * w", "* 0 + lifted[at, :2]"),
+FAULTS = {"flat": ("+= (shod - flat)[low, 2]", "+= 0"), "wide": ("* (1 - w) + lifted[at, :2] * w", "* 0 + lifted[at, :2]"),
           "level": ("STEEP = -.0316, .6", "STEEP = -.0316, 0"), "deep": (".15 * stand[m, 2])", "-1)"),
           "height": ("out[low, 2] += (shod - flat)[low, 2]", "out[low, 2] = shod[low, 2]"), "photo": ("np.maximum(was, tall)", "(was + .03)"),
           "steep": ("STEEP = -.0316, .6", "STEEP = -.0316, 3"), "anew": ('if "shod" not in J', "if True"),
@@ -66,12 +65,12 @@ def check(P, F):
     """how far the front falls"""
     shod = S.in_shoes(P)
     assert (shod[:, 2] >= P[2][:, 2] - 1e-9).all() and (shod[:, 2] > P[2][:, 2] + .01).sum() > 20, "the shoes are not on"
-    U = shoe.pair(shod, free=True)["upper"]["V"].reshape(2, 61, 41, 3)[:, 32:55, 10:31].reshape(-1, 3)      # the shoes' fronts, away from their edges
+    U = shoe.pair(shod)["upper"]["V"].reshape(2, 61, 41, 3)[:, 32:55, 10:31].reshape(-1, 3)      # the shoes' fronts, away from their edges
     at = (np.linalg.norm(shod[:, None, :2] - U[None, :, :2], axis=2) + 9 * (np.abs(P[1][:, None, 2]) > 1e-9)).argmin(0)
     off = np.quantile(np.abs(shod[at, 2] - U[:, 2]), .8)
     assert off < .008, f"the ground is {off * 100:.1f} cm off the photo's shoe"
     low = P[1][:, 2] < G.CUT - 1e-9
-    tall = np.max([G.height(P[2][low, :2], x["V"], x["F"]) for x in shoe.pair(P[2], free=True).values()], 0)
+    tall = np.max([G.height(P[2][low, :2], x["V"], x["F"]) for x in shoe.pair(P[2]).values()], 0)
     rose = (shod - P[1])[low, 2] - (1 - P[1][low, 2] / G.CUT) * tall
     assert rose.min() > -.002, f"the ground stays {-rose.min() * 100:.1f} cm under the photo's shoe"
     leg = ~low

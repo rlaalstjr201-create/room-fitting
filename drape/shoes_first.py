@@ -30,7 +30,7 @@ def in_shoes(P):
     share = 1 - flat[low, 2] / CUT
     was = (shod[low, 2] - flat[low, 2]) / np.maximum(share, 1e-6)
     tall = np.zeros(low.sum())
-    for part in shoe.pair(shod, free=True).values():
+    for part in shoe.pair(shod).values():
         tall = np.maximum(tall, height(shod[low, :2], part["V"], part["F"]))
     shod[low, 2] = flat[low, 2] + share * np.maximum(was, tall)
     return shod

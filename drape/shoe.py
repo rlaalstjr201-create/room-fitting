@@ -1,8 +1,7 @@
-"""The photo's low lace-up shoe, for the picture: upper, sole and laces laid over the solid shoe the cloth met (and, by shoes_first.py, for the cloth to meet).
+"""The photo's low lace-up shoe: upper, sole and laces over the solid foot, for the cloth to meet (shoes_first.py) and for the picture.
 Sizes read off the studio photos (shoes_photo.png): 10.7 cm across, the sole 2.7 cm in front and about 4 at the heel, the hem lying on it 12 cm up. The length,
 27 cm, is a guess"""
 import numpy as np
-from scipy.spatial import cKDTree
 
 LONG, S = .27, np.linspace(0, 1, 61)
 HALF = np.interp(S, [0, .12, .35, .55, .7, .82, 1], [.036, .037, .036, .044, .0525, .052, .046])      # half the width, heel to toe
@@ -28,7 +27,7 @@ class Foot:
     """where a shoe lies, from the points of the solid shoe on its side (metres): its length runs from the heel to the toe, which points to -y"""
 
     def __init__(self, solid):
-        self.low = low = solid[(solid[:, 2] > .004) & (solid[:, 2] < .17)]
+        low = solid[(solid[:, 2] > .004) & (solid[:, 2] < .17)]
         m = low[:, :2].mean(0)
         a = np.linalg.svd(low[:, :2] - m, full_matrices=False)[2][0]
         self.a = a = a if a[1] < 0 else -a
@@ -40,16 +39,12 @@ class Foot:
         return self.heel + np.multiply.outer(s * LONG, self.a) + np.multiply.outer(v, self.b)
 
 
-def upper(foot, w, u, free):
+def upper(foot, w, u):
     """grid of points (along, across, 3)"""
-    tree, G = cKDTree(foot.low[:, :2]), np.zeros((len(S), len(u), 3))
+    G = np.zeros((len(S), len(u), 3))
     for k, s in enumerate(S):
         xy = foot.at(np.full(len(u), s), u * w[k])
         z = SOLE[k] + (TOP[k] - SOLE[k]) * rounded(s, .07, .16) * (1 - np.abs(u) ** 2.8) ** (1 / 2.2)
-        d, i = tree.query(xy, k=4)
-        under = foot.low[i][:, :, 2].min(1) - .003      # where the cloth lies on the solid shoe this one stays below it
-        if not free:      # free: the shoe the cloth is to meet, not one laid under cloth that met another
-            z = np.where((s < .55) & (d[:, 0] < .012), np.clip(z, None, np.maximum(under, SOLE[k])), z)
         G[k] = np.c_[xy, z]
     return G
 
@@ -63,6 +58,14 @@ def sole(foot, w, n=72):
     top, mid = np.interp(s, S, SOLE), foot.heel + foot.a * LONG / 2
     rows = [(-.9, top), (.03, top), (.045, top - .004), (.045, np.full(n + 1, .006)), (.02, np.full(n + 1, .001)), (-.9, np.full(n + 1, .001))]
     return np.stack([np.c_[mid + (foot.at(s, v) - mid) * (1 + g), z] for g, z in rows])
+
+
+def over_laces(u):
+    """(along, across): how much higher the upper would be if it held its laces: cloth lifted off that lies over them. Off the cords themselves it was
+    pushed to and fro between their round sides, by 25 mm"""
+    def hill(x, first, last, slope):
+        return np.clip(np.minimum(x - first, last - x) / slope + 1, 0, 1)
+    return .0046 * np.outer(hill(S, .49, .69, .05), hill(u, -.44, .44, .15))
 
 
 def laces(foot, w, u, G):
@@ -80,18 +83,22 @@ def laces(foot, w, u, G):
     return np.concatenate(V), np.concatenate(F)
 
 
-def one(solid, free=False):
+def one(solid, whole):
     """solid: the points of the solid shoe on this side (metres). -> dict name -> (V, F)"""
     foot, w = Foot(solid), HALF * rounded(S)
     u = np.linspace(-1, 1, 41)
     u = np.sign(u) * (1 - (1 - np.abs(u)) ** 1.6)
-    G = upper(foot, w, u, free)
-    return {"upper": sheet(G), "sole": sheet(sole(foot, w)), "laces": laces(foot, w, u, G)}
+    G = upper(foot, w, u)
+    parts = {"upper": sheet(G), "sole": sheet(sole(foot, w)), "laces": laces(foot, w, u, G)}
+    if whole:
+        G[..., 2] += over_laces(u)
+        parts = {"upper": sheet(G), "sole": parts["sole"]}
+    return parts
 
 
-def pair(B, free=False):
-    """B: the solid legs and ground in shoes -> name -> dict(V, F), both feet, faces turned outward"""
-    two = [one(B[np.sign(B[:, 0]) == s], free) for s in (-1, 1)]
+def pair(B, whole=False):
+    """B: the solid legs and ground in shoes -> name -> dict(V, F), both feet, faces turned outward; whole: for cloth to lie on, the laces one with the upper"""
+    two = [one(B[np.sign(B[:, 0]) == s], whole) for s in (-1, 1)]
     res = {}
     for k in two[0]:
         (v, f), (p, q) = two[0][k], two[1][k]

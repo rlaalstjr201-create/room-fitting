@@ -1,40 +1,45 @@
 {
- "code": "274ce01f0347ce2c",
+ "code": "46b8595c272a223e",
  "reviewers": [
-  "opus reviewer A (fresh, behaviour on the real photos)",
+  "opus reviewer A (fresh, behaviour on 12 real results)",
   "opus reviewer B (fresh, tests and health)"
  ],
  "findings": [
   {
-   "title": "pale checks at the seam were cut off as shade, a zigzag",
-   "proved_by": "checks painted on the real photos: wobble 0.7 -> 9.0 px; now at most 1.0",
+   "title": "cloth that is nowhere (NaN) and another body's cloth were taken",
+   "proved_by": "b4-wear with one NaN, and poses[2] moved 3 and 10 cm: written; now refused, 12 real results still taken",
    "fixed": true
   },
   {
-   "title": "the shade came back at waist and hem",
-   "proved_by": "blue flat_front: 23 rows read the shade, flat_back 10; now 0 (mode reflect), fault 'ends'",
+   "title": "the page's smoothing put cloth back through the sole",
+   "proved_by": "b4 drawn: 6 pairs with the sole; now 0 (.5 mm of air)",
    "fixed": true
   },
   {
-   "title": "the test's shade was fainter than the real one",
-   "proved_by": "a threshold of .3 passed 60 of 60; now fault 'dim' is caught",
+   "title": "elastic: null was sent to the GPU's settling",
+   "proved_by": "trousers.plan on such a pattern; now .get",
    "fixed": true
   },
   {
-   "title": "an edge one pixel off went unseen",
-   "proved_by": "first + 1 passed 60 of 60; limit 1.3 px, fault 'beyond'",
+   "title": "the test could not see which shoe is cleared from",
+   "proved_by": "three wrong versions passed; faults soleless, lifted, plain now fail",
    "fixed": true
   },
   {
-   "title": "own.any(1) did nothing",
-   "proved_by": "200,000 random rows the same without it; removed",
+   "title": "the instep's height was loosely tested",
+   "proved_by": "5 mm lower passed; now within 3 mm",
    "fixed": true
   },
   {
-   "title": "a branch in shaded() never taken",
-   "proved_by": "removed",
+   "title": "README, STATUS and LOG said what was no longer so",
+   "proved_by": "read against the code; mended",
+   "fixed": true
+  },
+  {
+   "title": "test_trousers.check had grown to 60 lines",
+   "proved_by": "counted; the product folder's writing moved out",
    "fixed": true
   }
  ],
- "when": "2026-12-27 08:24"
+ "when": "2026-12-27 09:35"
 }

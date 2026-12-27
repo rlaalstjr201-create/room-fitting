@@ -5,10 +5,10 @@
       first of them runs, so that after a failure nobody goes on with it
   (4) a body, a file or a hem that cannot be, and a later step for another body than the job's, are refused, and nothing made earlier is lost
 Planted faults that must fail: FAULT=on (goes on after a failure), old (an earlier result taken for this one's), later (only the first step's thrown
-away), order (settled before it is worn), lost (nothing refused), early (the old job keeps its name), blind (the pictures not
+away), order (cleared before it is worn), lost (nothing refused), early (the old job keeps its name), blind (the pictures not
 looked for), unworn (nor those of someone in them), whose (another body's job taken), first
 (always from the beginning), bare (the page shows the body as it wears them), folded (the photo laid on
-the folded pattern). Run: python drape/test_trousers.py <seed>"""
+the folded pattern), belt (an elastic waist not settled), slow (one with a belt settled). Run: python drape/test_trousers.py <seed>"""
 import contextlib
 import io
 import json
@@ -32,7 +32,8 @@ FAULTS = {"on": ("if code or not made.exists():", "if False:"), "old": ("       
           "unworn": ("shots.get(\"worn\", {}).values()", "[]"), "lost": ("    if why:", "    if False:"),
           "whose": ("made == [str(product), body]", "True"),
           "later": ("for _, _, made in steps:", "for _, _, made in steps[:1]:"),
-          "order": ("sew, wear, settle,\n", "sew, settle, wear,\n"),
+          "order": ("sew, *hung, clear,\n", "sew, clear, *hung,\n"),
+          "belt": ('.get("elastic"):', '.get("belt"):'), "slow": ('.get("elastic"):', '.get("elastic", True):'),
           "folder": ("            shutil.rmtree(made.parent, ignore_errors=True)", "            pass"),
           "first": ("steps[names.index(first):]", "steps"), "bare": ("{body}_down", "{body}"),
           "folded": ('about.get("photo_pattern", about["pattern"])', 'about["pattern"]')}
@@ -40,15 +41,15 @@ if FAULT:
     text = pathlib.Path(T.__file__).read_text(encoding="utf-8")
     assert text.count(FAULTS[FAULT][0]) == 1, "the fault has no place in the code any more"
     exec(compile(text.replace(*FAULTS[FAULT]), T.__file__, "exec"), T.__dict__)
-STEPS = ["job", "texture", "sew", "wear", "settle", "page"]
 
 
-def check(seed, r, root):
-    here = root / "drape"
-    product = root / "products" / f"p{seed[1]}"
+def shop(product, r):
+    """a product's folder, and what its trousers.json says -> (that, its steps in order)"""
     product.mkdir(parents=True)
-    for f in ("pattern.json", "photos.json", "cloth.json", "flat.json"):
-        (product / f).write_text(json.dumps(drawn.trousers(r)[0]) if f == "pattern.json" else "{}")
+    for f in ("photos.json", "cloth.json", "flat.json"):
+        (product / f).write_text("{}")
+    held = dict(elastic=dict(round_cm=60, deep_cm=4)) if r.random() < .5 else [{}, dict(elastic=None)][r.integers(2)]
+    (product / "pattern.json").write_text(json.dumps(drawn.trousers(r)[0] | held))
     (product / "photos.json").write_text(json.dumps(dict(front="cloth.json", back="flat.json")))      # any files: no step reads them here
     (product / "typo.json").write_text(json.dumps(dict(front="cloth.json", back="none.png")))
     (product / "gone.json").write_text(json.dumps(dict(front="cloth.json", back="flat.json", worn=dict(back=dict(file="none.jpg", top=.1, bottom=.9)))))
@@ -56,16 +57,24 @@ def check(seed, r, root):
     if r.random() < .5:
         about["photo_pattern"] = "flat.json"
     (product / "trousers.json").write_text(json.dumps(about), encoding="utf-8")
+    return about, ["job", "texture", "sew", "wear", *["settle"] * bool(held.get("elastic")), "clear", "page"]
+
+
+def check(seed, r, root):
+    here = root / "drape"
+    product = root / "products" / f"p{seed[1]}"
+    about, steps = shop(product, r)
     for b in ("b", "b_straight", "b_down"):
         (root / "runs" / b).mkdir(parents=True, exist_ok=True)
         (root / "runs" / b / "fitted.npz").write_text("")
     (root / "viewer").mkdir(exist_ok=True)
-    first, bad, how = str(r.choice(STEPS)), str(r.choice([*STEPS, "none"])), str(r.choice(["fails", "leaves nothing"]))
+    first, bad, how = str(r.choice(steps)), str(r.choice([*steps, "none"])), str(r.choice(["fails", "leaves nothing"]))
     name = f"n{seed[1]}"
     with mock.patch.multiple(T, HERE=here, ROOT=root):
         plan = T.plan(product, "b", name)
     made = {step: path for step, _, path in plan}
-    for step in STEPS:      # an earlier build's
+    assert list(made) == steps, (seed, "the steps", list(made))
+    for step in steps:      # an earlier build's
         made[step].parent.mkdir(parents=True, exist_ok=True)
         made[step].write_text("old")
     (here / "out_trousers" / name / "of.json").write_text(json.dumps([str(product), "b"]))
@@ -73,7 +82,7 @@ def check(seed, r, root):
     ran = []
 
     def play(line, cwd):
-        step = STEPS[[[str(a) for a in x[1]] for x in plan].index([str(a) for a in line[3:]])]
+        step = steps[[[str(a) for a in x[1]] for x in plan].index([str(a) for a in line[3:]])]
         ran.append(step)
         assert not made[step].exists(), (seed, step, "an earlier result is still there")
         assert "gpu" not in str(line[3]) or not made[step].parent.exists(), (seed, step, "the sender would refuse this folder")
@@ -90,10 +99,10 @@ def check(seed, r, root):
             T.main(product, "b", name, first)
         except SystemExit as e:
             said = str(e)
-    want = STEPS[STEPS.index(first):]
+    want = steps[steps.index(first):]
     if bad in want:
         want = want[:want.index(bad) + 1]
-    left = [s for s in STEPS[STEPS.index(first):] if made[s].exists() and made[s].read_text() == "old"]
+    left = [s for s in steps[steps.index(first):] if made[s].exists() and made[s].read_text() == "old"]
     assert not left, (seed, "an earlier build's are left", left)
     assert ran == want, (seed, "ran", ran, "wanted", want)
     assert (said is None) == (bad not in want) and (said is None or f"stopped at {bad}" in said), (seed, bad, how, said)
@@ -110,7 +119,7 @@ def not_begun(seed, product, name, made, about, root):
     for what, given, first, change in (("no such body", "bb", "job", {}), ("a hem of 0", "b", "job", {"hem_cm": 0}),
                                        ("no fabric", "b", "job", {"fabric": "none.json"}), ("no picture", "b", "texture", {"photos": "typo.json"}),
                                        ("no picture worn", "b", "texture", {"photos": "gone.json"}),
-                                       ("another body", "c", "page", {}), ("another body", "c", "settle", {})):
+                                       ("another body", "c", "page", {}), ("another body", "c", "clear", {})):
         note.write_text(json.dumps(about | change), encoding="utf-8")
         fails = mock.patch.object(T.subprocess, "run", lambda *a, **k: types.SimpleNamespace(returncode=1))
         with mock.patch.multiple(T, HERE=root / "drape", ROOT=root), fails:
@@ -142,12 +151,14 @@ def not_begun(seed, product, name, made, about, root):
 def wired(seed, plan, made, root):
     """which file each step reads of the others'"""
     given = {step: [str(a) for a in line] for step, line, _ in plan}
-    for step, needs in {"texture": ["job"], "sew": ["job"], "wear": ["job", "sew"], "settle": ["job", "wear"], "page": ["job", "settle"]}.items():
+    settle = ["settle"] if "settle" in made else []
+    needed = {"texture": ["job"], "sew": ["job"], "wear": ["job", "sew"], "clear": ["job", *(settle or ["wear"])], "page": ["job", "clear"]}
+    for step, needs in (needed | {s: ["job", "wear"] for s in settle}).items():
         assert all(str(made[n]) in given[step] for n in needs), (seed, step, "does not read", needs)
     assert given["job"][2:5] == [str(root / "runs" / "b"), str(root / "runs" / "b_straight"), "2.5"], (seed, "the bodies or the hem", given["job"])
     assert str(root / "runs" / "b_down") in given["page"], (seed, "the picture's body")
     assert given["texture"][3] == str(root / "products" / f"p{seed[1]}" / "photos.json"), (seed, "the photos")
-    assert all(given[s][4].endswith("cloth.json") for s in ("sew", "wear", "settle")), (seed, "the fabric")
+    assert all(given[s][4].endswith("cloth.json") for s in ("sew", "wear", *settle)), (seed, "the fabric")
     assert len({str(p) for p in made.values()}) == len(made), (seed, "two steps leave one file")
 
 

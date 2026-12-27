@@ -4,8 +4,10 @@ The product's trousers.json: {"pattern": file, "photos": file (trouser_texture.p
 and "photo_pattern" where the pattern as it lies in the photo is another file: before anything was folded in at the waist.
 The body is three folders in runs/: <body> as it wears them, <body>_straight with straight legs, <body>_down with its arms down for the picture.
 The name is small letters, digits and -. Everything made is in drape/out_trousers/<name>/; the page is viewer/<name>.html. A step that fails ends it;
-begin again at that step by its name: job, texture, sew, wear, settle, page. What can be seen at once to be wrong is refused before anything made earlier
-is thrown away; begun at a later step it must be the same product and body as the job's (of.json)."""
+begin again at that step by its name: job, texture, sew, wear, settle, clear, page. Only a waist with an elastic is settled: it slides to its place there. One
+that a belt holds would move less than two runs of the same trousers differ by, in 13 minutes, and its pressed seams would open (LOG.md 2026-12-27).
+What can be seen at once to be wrong is refused before anything made earlier is thrown away; begun at a later step it must be the same product and body
+as the job's (of.json)."""
 import json
 import re
 import shutil
@@ -32,11 +34,14 @@ def plan(product, body, name):
         return step, [send, step, f"{name}-{step}", job, fabric, *given], sent / f"{name}-{step}" / f"{'worn' if step == 'wear' else step}.npz"
     sew = gpu("sew")
     wear = gpu("wear", sew[2])
-    settle = gpu("settle", wear[2])
+    hung = [wear]
+    if json.loads(pattern.read_text(encoding="utf-8")).get("elastic"):
+        hung.append(gpu("settle", wear[2]))
+    clear = "clear", [HERE / "worn_clear.py", job, hung[-1][2], out / "clear.npz"], out / "clear.npz"
     page = ROOT / "viewer" / f"{name}.html"
     return [("job", [HERE / "trouser_job.py", pattern, runs / body, runs / f"{body}_straight", about["hem_cm"], job], job),
-            ("texture", [HERE / "trouser_texture.py", job, flat, photos], out / "job_uv.npz"), sew, wear, settle,
-            ("page", [HERE / "trouser_page.py", job, settle[2], runs / f"{body}_down", page], page)]
+            ("texture", [HERE / "trouser_texture.py", job, flat, photos], out / "job_uv.npz"), sew, *hung, clear,
+            ("page", [HERE / "trouser_page.py", job, clear[2], runs / f"{body}_down", page], page)]
 
 
 def refused(product, body, out, first):

@@ -68,9 +68,9 @@ The judges' complaints about the checked pair are the low waist, cloth bunched a
 
 It starts with the photos. The code reads the garment's outline and landmarks, builds a pattern from the size chart, and stands the pieces up around the body. Charts often leave out things like sleeve width, so I measure those on the flat-lay photo. If a measurement is off, the run stops there, before it uses any GPU time.
 
-Next, [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) sews the pieces together on a free cloud GPU, drapes them and lets them settle. Trousers take a detour: ppf sews them, [NeDO](https://github.com/zhojyu/nedo) pulls them on over the shoes, and ppf finishes the job. I don't paint in any wrinkles.
+Next, [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) sews the pieces together on a free cloud GPU, drapes them and lets them settle. Trousers take a detour: ppf sews them, [NeDO](https://github.com/zhojyu/nedo) pulls them on over the shoes. An elastic waist then settles in ppf; for the others the last small overlaps are cleared on my PC. I don't paint in any wrinkles.
 
-For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use about 8 times the measured bending stiffness everywhere except near the ankles, because that's what looked most like the photo, and the checked pair borrows the values of a sweater knit until I find measurements for fleece.
+For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use about 4 times the measured bending stiffness all over, because that's what looked most like the photo, and the checked pair borrows the values of a sweater knit until I find measurements for fleece.
 
 Then the fabric and print from the photos go onto the mesh and the quality checks run. If they pass, an AI that knows nothing about the project sees the old and new versions side by side, in random order, and picks one. I keep the winner. Scoring only happens at the end.
 
@@ -80,7 +80,7 @@ I can build T-shirts and a V-neck knit from product photos and a size chart, and
 
 The main problem is that the clothes don't look real enough. The judges keep saying they're too smooth and stiff like a tube.
 
-It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. One top takes about 15 minutes; trousers take longer, and their code still lives in my experiments folder, so a new pair won't build by itself. I can't do hoodies, shirts or anything with a zip.
+It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. One top takes about 15 minutes; trousers take longer. Jeans build with one command; the checked pair doesn't yet. I can't do hoodies, shirts or anything with a zip.
 
 Nor can I show that the fit is right, because I haven't yet compared a result with a real person of the same build wearing the same garment. Every body you see here is virtual. I'm still checking how accurately a phone video can measure a real one.
 
