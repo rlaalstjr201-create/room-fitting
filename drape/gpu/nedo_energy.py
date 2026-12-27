@@ -2,6 +2,9 @@
 slope, so the energy can be changed without training it again.
   membrane, per area:  K/2 ((|Fu|-1)^2 + (|Fv|-1)^2) + G/2 (Fu.Fv)^2      put into NeDO's source by swap()
   bending, per hinge:  1/2 (B/0.75) |e|^2/(A1+A2) (angle - rest)^2        NeDO's own form, our weight, and a rest angle for pressed seams
+  where the threads grip each other (fabric's "grip"), per hinge besides:  weight r g^2 log cosh((angle - rest) / g)
+      woven cloth bent a little is stiffer than bent far: until they slide its threads hold each other. It is 1 + r times as stiff at first, and no more
+      than a moment of `grip` (N m per m of fold) stiffer than B when bent far: the KES bending test's HB
 Not carried over: bending that differs between the threads; their mean goes in."""
 import os
 
@@ -37,14 +40,21 @@ TURNED = f'''        angle = wp.atan2(sine, cosine)
             over = {SHUT} * wp.sign(rest)
             angle = wp.atan2(wp.sin(angle - over), wp.cos(angle - over)) + over - rest
 '''
-# (NeDO's own words, ours, how often they stand there): bending_weight has two columns, the weight and the angle the hinge rests at
+VALUE = """            past = wp.abs(angle) / grip
+            value = weight * (0.5 * angle * angle + firmer * grip * grip * (past + wp.log(1.0 + wp.exp(-2.0 * past)) - 0.6931472))
+"""
+SLOPE = "            scale = weight * (angle + firmer * grip * wp.tanh(angle / grip)) / (cosine * cosine + sine * sine)\n"
+# (NeDO's own words, ours, how often they stand there): bending_weight has four columns: the weight, the angle the hinge rests at, the angle its threads grip
+# to, and how many times firmer that makes it
 RESTS = [("def bending(x0: wp.vec3, x1: wp.vec3, x2: wp.vec3, x3: wp.vec3, weight: float,\n",
-          "def bending(x0: wp.vec3, x1: wp.vec3, x2: wp.vec3, x3: wp.vec3, weight: float, rest: float,\n", 1),
+          "def bending(x0: wp.vec3, x1: wp.vec3, x2: wp.vec3, x3: wp.vec3, weight: float, rest: float, grip: float, firmer: float,\n", 1),
+         ("            value = 0.5 * weight * angle * angle\n", VALUE, 1),
+         ("            scale = weight * angle / (cosine * cosine + sine * sine)\n", SLOPE, 1),
          ("        angle = wp.atan2(sine, cosine)\n", TURNED, 1),
-         ("weight: wp.array[float],\n", "weight: wp.array2d[float],\n", 2), ("weight[h],", "weight[h, 0], weight[h, 1],", 1),
+         ("weight: wp.array[float],\n", "weight: wp.array2d[float],\n", 2), ("weight[h],", "weight[h, 0], weight[h, 1], weight[h, 2], weight[h, 3],", 1),
          ("    bending_weight: wp.array[float]\n", "    bending_weight: wp.array2d[float]\n", 1),
-         ("bending_weight[idx],", "bending_weight[idx, 0], bending_weight[idx, 1],", 1),
-         ("t.bending_weight[index],", "t.bending_weight[index, 0], t.bending_weight[index, 1],", 2)]
+         ("bending_weight[idx],", ", ".join(f"bending_weight[idx, {k}]" for k in range(4)) + ",", 1),
+         ("t.bending_weight[index],", ", ".join(f"t.bending_weight[index, {k}]" for k in range(4)) + ",", 2)]
 
 
 def swap(nedo):
@@ -99,6 +109,18 @@ def hinges(uv, F, pairs, shared, area, B, stiff=None):
         L += .5 * np.linalg.norm(uv[pairs[:, side]][row, i] - uv[pairs[:, side]][row, j], axis=1)
     weight = B / HINGE * L ** 2 / area[pairs].sum(1)
     return weight if stiff is None else weight * np.asarray(stiff)[shared].mean(1)
+
+
+def grips(uv, F, pairs, shared, area, f):
+    """(hinges, 2): the angle to which each hinge's threads grip, and how many times firmer they make it. f: the fabric's "grip", N m per m of fold, and
+    "firmer". A hinge that turns by an angle stands for cloth bent by angle / span; in a sheet bent evenly the hinges' share comes out right on the whole"""
+    if not f.get("grip"):
+        return np.tile([1., 0.], (len(pairs), 1))
+    if not (f["grip"] > 0 and (f.get("firmer") or 0) > 0):
+        raise ValueError(f"the fabric's grip and firmer are above 0, not {f['grip']} and {f.get('firmer')}")
+    B = fabric(f)[2]
+    span = 3 ** -.5 * area[pairs].sum(1) / np.sqrt(hinges(uv, F, pairs, shared, area, HINGE) * area[pairs].sum(1))
+    return np.c_[f["grip"] / (f["firmer"] * B) * span, np.full(len(pairs), float(f["firmer"]))]
 
 
 def rests(F, pairs, shared, pressed=None):

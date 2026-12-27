@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 10:18",
+ "when": "2026-12-27 11:06",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -1710,7 +1710,7 @@
   },
   "gpu/test_nedo_energy.py 0": {
    "ok": true,
-   "code": "7b2efc7695510485",
+   "code": "c6fcfcce93017d2a",
    "opened": [
     "drape/gpu/nedo_energy.py",
     "drape/gpu/test_nedo_energy.py",
@@ -1720,7 +1720,7 @@
   },
   "gpu/test_nedo_energy.py 1": {
    "ok": true,
-   "code": "7b2efc7695510485",
+   "code": "c6fcfcce93017d2a",
    "opened": [
     "drape/gpu/nedo_energy.py",
     "drape/gpu/test_nedo_energy.py",
@@ -1730,7 +1730,7 @@
   },
   "gpu/test_nedo_wear.py 0": {
    "ok": true,
-   "code": "c5fe792d73bb8823",
+   "code": "a4da21fbf8dd5346",
    "opened": [
     "drape/gpu/garment_steps.py",
     "drape/gpu/hem_layers.py",
@@ -1740,11 +1740,11 @@
     "drape/hem_roll.py",
     "drape/quality_gate.py"
    ],
-   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmp7w4okl3s/out.npz bad: torn\nworn 6.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp3ydnmn8s/out.npz bad: torn\nworn -14.6 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp7k2w3m0q/out.npz bad: torn\nworn 1.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpx_7x_0jg/out.npz bad: torn\nok 20 pairs of panels"
+   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpjxbv6fts/out.npz bad: torn\nworn 6.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmp2f0lnzuv/out.npz bad: torn\nworn -14.6 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpe0d8lv5o/out.npz bad: torn\nworn 1.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpgrsvd3_f/out.npz bad: torn\nok 20 pairs of panels"
   },
   "gpu/test_nedo_wear.py 1": {
    "ok": true,
-   "code": "c5fe792d73bb8823",
+   "code": "a4da21fbf8dd5346",
    "opened": [
     "drape/gpu/garment_steps.py",
     "drape/gpu/hem_layers.py",
@@ -1754,11 +1754,11 @@
     "drape/hem_roll.py",
     "drape/quality_gate.py"
    ],
-   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpdbpl1q0k/out.npz bad: torn\nworn 7.0 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpwuqp89v_/out.npz bad: torn\nworn -12.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpwhkd1wyb/out.npz bad: torn\nworn 7.3 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpg8q1xx9a/out.npz bad: torn\nok 20 pairs of panels"
+   "tail": "\\Users\\rlaal\\AppData\\Local\\Temp\\tmpryfxvnpi/out.npz bad: torn\nworn 7.0 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpfm_5xdki/out.npz bad: torn\nworn -12.7 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpogbmi9u2/out.npz bad: torn\nworn 7.3 cm higher than it was sewn\ndone C:\\Users\\rlaal\\AppData\\Local\\Temp\\tmpp1lesftj/out.npz bad: torn\nok 20 pairs of panels"
   },
   "gpu/test_nedo_cloth.py 0": {
    "ok": true,
-   "code": "bd594e5be1e9941d",
+   "code": "f4d41971495d75ab",
    "opened": [
     "drape/gpu/nedo_cloth.py",
     "drape/gpu/nedo_energy.py",
@@ -1777,16 +1777,16 @@
   },
   "gpu/test_nedo_job.py": {
    "ok": true,
-   "code": "66ab3cb6edc33a59",
+   "code": "3e3d913fb1f6735a",
    "opened": [
     "drape/gpu/nedo_job.sh",
     "drape/gpu/test_nedo_job.py"
    ],
-   "tail": "ok 12 jobs"
+   "tail": "ok 14 jobs"
   },
   "gpu/test_send_trousers.py": {
    "ok": true,
-   "code": "e1106ab02707ab69",
+   "code": "8d7e5fec05e3afc6",
    "opened": [
     "drape/gpu/anywhere.py",
     "drape/gpu/build_solver.py",
@@ -1841,7 +1841,7 @@
   },
   "gpu/test_host_trousers.py": {
    "ok": true,
-   "code": "444183902954e251",
+   "code": "023c41ad2b1a9092",
    "opened": [
     "drape/gpu/host.sh",
     "drape/gpu/test_host_trousers.py",

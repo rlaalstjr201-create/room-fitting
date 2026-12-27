@@ -7,12 +7,14 @@
   (5) K, G and B are ppf_cloth.py's
   (6) a seam pressed by some angle holds no energy when it is folded outward by just that, whichever way its edge is counted; no other hinge rests folded.
       From wherever it stands, up to 14 degrees short of folded shut inward, it is driven outward to that angle, never through shut
+  (7) threads that grip: a sheet round a cylinder holds what the law says for that curve, 1 to 4/3 times as (1); bent little it is 1 + firmer times as
+      stiff, bent far the pull is weight times (angle + firmer times grip); the slope is the energy's; a fabric without "grip" bends as before
 Planted faults that must fail: FAULT=hinge (without the .75), edge (one side's length only), thin (layers not weighed), gap (moves run together), twice
-(swapped at every start), shear (G is K), seddi (SEDDI's numbers not turned into B), floor (a bias pull
-as stiff as the threads makes G endless), late (no batch ends half a second before the end),
-away (the caps' middles at the origin), inward (pressed seams folded into the cloth), wide (the cloth beside a seam pressed with it), other (another
-NeDO taken for ours), short (a seam bent inward goes the shorter way, through shut), half (a source
-cut short taken for a whole one). The energy itself runs on the GPU and is held against the textbook there. python drape/gpu/test_nedo_energy.py <seed>"""
+(swapped at every start), shear (G is K), seddi (SEDDI's numbers not turned into B), floor (a bias pull as stiff as the threads makes G endless), late (no
+batch ends half a second before the end), away (the caps' middles at the origin), inward (pressed seams folded into the cloth), wide (the cloth beside a seam
+pressed with it), other (another NeDO taken for ours), slack (the grip not told to NeDO), slope (the pull not the energy's), reach (a grip that does not know
+the triangles' size), short (a seam bent inward goes the shorter way, through shut), half (a source cut short taken for a whole one).
+The energy itself runs on the GPU and is held against the textbook there. python drape/gpu/test_nedo_energy.py <seed>"""
 import os
 import pathlib
 import re
@@ -37,7 +39,8 @@ if FAULT:
             "shear": ("return K, G, B", "return K, K, B"), "inward": ("np.where(along, 1, -1)", "-1"),
             "wide": ("(ends > 0).all(1)", "(ends > 0).any(1)"),
             "half": ("if not 0 <= a < b:", "if False:"), "other": ("source.count(theirs) != times", "False"),
-            "short": ("over = {SHUT} * wp.sign(rest)", "over = rest")}[FAULT]
+            "slack": ("float(f[\"firmer\"]))]", "0.)]"), "slope": ("firmer * grip * wp.tanh", "firmer * wp.tanh"),
+            "reach": ("* span, np.full", "* (0 * span + .002), np.full"), "short": ("over = {SHUT} * wp.sign(rest)", "over = rest")}[FAULT]
     text = pathlib.Path(E.__file__).read_text(encoding="utf-8")
     assert text.count(a) == 1, "the fault has no place in the code any more"
     exec(compile(text.replace(a, b), E.__file__, "exec"), E.__dict__)
@@ -148,6 +151,43 @@ def opens(seed, r):
     assert off(at - 6, 0) == np.arctan2(np.sin(at - 6), np.cos(at - 6)), (seed, "a hinge that was not pressed")
 
 
+def gripped(seed, r):
+    B, radius, size = 10 ** r.uniform(-5, -4), 10 ** r.uniform(-2, -.8), r.uniform(.003, .009)
+    uneven = r.uniform(.6, 1.4)
+    f = dict(Ew=1, Ef=1, Eb=1, Bw=B * uneven, Bf=B * (2 - uneven), rho=1, grip=r.uniform(.001, .006), firmer=r.uniform(1, 5))
+    radius = max(radius, 2 * size)
+    X, F, pairs, shared = sheet(r, .15, .12, size)
+    uv = X[F]
+    _, area, _ = E.rest(uv, F)
+    round_ = np.c_[radius * np.sin(X[:, 0] / radius), X[:, 1], radius * np.cos(X[:, 0] / radius)]
+    wp = types.SimpleNamespace(abs=np.abs, log=np.log, exp=np.exp, tanh=np.tanh)
+    names = dict(wp=wp, weight=1., angle=angles(round_, F, pairs), sine=0., cosine=1.)
+    names["grip"], names["firmer"] = E.grips(uv, F, pairs, shared, area, f).T
+    exec(compile(textwrap.dedent(E.VALUE), "VALUE", "exec"), names)
+    held = (E.hinges(uv, F, pairs, shared, area, B) * names["value"]).sum() / area.sum()
+    bend, slides = 1 / radius, f["grip"] / f["firmer"] / B      # 1/m: the curve at which its threads begin to slide
+    want = B / 2 * bend ** 2 + f["grip"] * slides * (np.logaddexp(bend / slides, -bend / slides) - np.log(2))
+    assert 1 < held / want < (1.24 if bend > 2 * slides else 1.34), (seed, "round", radius, "it holds", held / want, "times the law's")
+
+    def at(angle, what, name):
+        names.update(angle=np.array(angle), grip=.1, firmer=3., weight=2. * 1.25, sine=.5, cosine=1.)
+        exec(compile(textwrap.dedent(what), name, "exec"), names)
+        return names[{"VALUE": "value", "SLOPE": "scale"}[name]]
+    for a in r.uniform(-3, 3, 5):
+        slope = (at(a + 1e-5, E.VALUE, "VALUE") - at(a - 1e-5, E.VALUE, "VALUE")) / 2e-5 / 1.25      # the sine and the cosine are not of length 1
+        assert abs(slope - at(a, E.SLOPE, "SLOPE")) < 1e-5, (seed, "at", a, "it pulls otherwise than its energy falls")
+    assert abs(at(1e-4, E.SLOPE, "SLOPE") / 1e-4 - 8) < 1e-3 and abs(at(2., E.SLOPE, "SLOPE") - 2 * 2.3) < 1e-6, (seed, "how firm it is")
+    names.update(angle=1.2, weight=2., sine=0., **dict(zip(("grip", "firmer"), E.grips(uv, F, pairs, shared, area, dict(f, grip=0))[0])))
+    exec(compile(textwrap.dedent(E.VALUE), "VALUE", "exec"), names)
+    assert abs(names["value"] - 1.44) < 1e-9, (seed, "cloth without a grip", names["value"])
+    for wrong in (dict(f, firmer=0), dict(f, firmer=None), dict(f, grip=-.001), {k: f[k] for k in f if k != "firmer"}):
+        try:
+            E.grips(uv, F, pairs, shared, area, wrong)
+        except ValueError:
+            continue
+        raise AssertionError((seed, "taken", wrong))
+
+
 def body(seed, r):
     F = np.array([[0, 1, 5], [0, 5, 4], [1, 2, 6], [1, 6, 5], [2, 3, 7], [2, 7, 6], [3, 0, 4], [3, 4, 7]])      # a square tube, open at both ends
     X = r.normal(size=(8, 3))
@@ -172,8 +212,9 @@ def source():
         E.swap(d)
         once = path.read_text(encoding="utf-8")
         assert once == head + E.STRETCHING + tail + ours, "NeDO's source came out otherwise"
-        for ours in (rest[1] for rest in E.RESTS if "0]" in rest[1]):      # everywhere the weight first, then the angle it rests at
-            assert re.findall(r"\[\w+, (\d)\]", ours) == ["0", "1"], (ours, "the columns are exchanged")
+        for ours in (rest[1] for rest in E.RESTS if "0]" in rest[1]):      # everywhere the weight, the rest, the grip, how many times firmer
+            assert re.findall(r"\[\w+, (\d)\]", ours) == ["0", "1", "2", "3"], (ours, "the columns are exchanged")
+        assert re.search(r"weight: float, rest: float, grip: float, firmer: float,\n", once), "bending() takes them in another order"
         os.utime(path, (1, 1))
         E.swap(d)
         assert path.read_text(encoding="utf-8") == once and path.stat().st_mtime == 1, "written again"
@@ -216,6 +257,6 @@ if __name__ == "__main__":
     seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
     source()
     for k in range(12):
-        for part in (bent, weighed, pressed, opens, body, measured, parts):
+        for part in (bent, gripped, weighed, pressed, opens, body, measured, parts):
             part((seed, k), np.random.default_rng((seed, k)))
     print("ok 12 sheets and bodies")

@@ -1,8 +1,9 @@
 """NeDO with our cloth, on the GPU, against physics neither of them made: how far a hanging strip stretches (rho g L^2 / 2E, along the thread and at
-45 degrees, within 15 %), how far a held strip droops (Peirce's cantilever, within 6 degrees), and at what angle a strip stands that was pressed over a
-line across it (as pressed, less what its own weight opens it by, within 6 degrees). The first two limits are ppf_tests.py's.
+45 degrees, within 15 %), how far a held strip droops (Peirce's cantilever, within 6 degrees), how far one whose threads grip each other and slide (its
+own balance of moments, within 2.5 degrees), and at what angle a strip stands that was pressed over a line across it (as pressed, less what its own weight
+opens it by, within 6 degrees). The first two limits are ppf_tests.py's.
 Planted faults that must fail: FAULT=bend (4 times too stiff to bend), FAULT=stretch (1.5 times too stiff to stretch), FAULT=rest (the pressed line
-rests open).
+rests open), FAULT=slack (no thread grips), FAULT=stuck (none ever slides).
 python nedo_tests.py [seed]"""
 import os
 import sys
@@ -62,15 +63,26 @@ def droop(long, c):
     return np.degrees(a[np.argmin(np.abs(np.tan(a) / np.cos(a / 2) - long ** 3 / (8 * c ** 3)))])
 
 
-def drooping(r, c, rho):
+def gripped(long, B, rho, grip, firmer):
+    """degrees below the level of a held strip whose moment is B k + grip tanh(k firmer B / grip) at a curve k: at each place it carries what hangs beyond"""
+    s, curves = np.linspace(0, long, 400), np.linspace(0, 40 / long, 20000)
+    moments, step, down = B * curves + grip * np.tanh(curves * firmer * B / grip), s[1], np.zeros(400)
+    for _ in range(400):
+        carried = rho * G * np.cumsum(((long - s) * np.cos(down))[::-1])[::-1] * step
+        down = .8 * down + .2 * np.cumsum(np.interp(carried, moments, curves)) * step
+    return np.degrees(np.arctan2(np.sin(down).sum(), np.cos(down).sum()))
+
+
+def drooping(r, c, rho, grip=0, firmer=0):
     """held level at one end"""
     long = c * r.uniform(1.4, 2.3)
     h, B = long / 14, rho * G * c ** 3
     X, F = strip(long + 6 * h, .04, h)
-    fab = dict(Ew=150, Ef=150, Eb=110, rho=rho, Bw=B, Bf=B)
+    fab = dict(Ew=150, Ef=150, Eb=110, rho=rho, Bw=B, Bf=B, grip=grip, firmer=firmer)
     end = nedo_cloth.solve("drooping", np.c_[X, 0 * X[:, 0]], F, X[F], SECONDS, fab, pin=X[:, 0] < 6 * h + 1e-9, damping=4.0)["X"]
     tip = end[X[:, 0] > X[:, 0].max() - 1e-9].mean(0)
-    return say(f"B {B:.1e} N m: droop, degrees", np.degrees(np.arctan2(-tip[2], tip[0] - 6 * h)), droop(long, c), 6)
+    want = gripped(long, B, rho, grip, firmer) if grip else droop(long, c)      # a mesh holds about 3/4 of its grip: at seed 0 15.2, not 13.0
+    return say(f"B {B:.1e} N m, grip {grip:.4f} N: droop, degrees", np.degrees(np.arctan2(-tip[2], tip[0] - 6 * h)), want, 2.5 if grip else 6)
 
 
 def folded(r):
@@ -92,10 +104,16 @@ def main(seed):
     r = np.random.default_rng(seed)
     if FAULT == "rest":
         energy.rests = lambda F, pairs, *a: np.zeros(len(pairs))
+    elif FAULT == "slack":
+        energy.grips = lambda uv, F, pairs, *a: np.tile([1., 0.], (len(pairs), 1))
+    elif FAULT == "stuck":
+        real = energy.grips
+        energy.grips = lambda *a: real(*a) * [1000, 1]
     elif FAULT:
         real, (stretch, bend) = energy.fabric, {"bend": (1, 4), "stretch": (1.5, 1)}[FAULT]
         energy.fabric = lambda f: tuple(np.array(real(f)) * [stretch, stretch, bend, 1])
-    good = [hanging(r), hanging(r), drooping(r, .0137, .174), drooping(r, r.uniform(.012, .03), r.uniform(.14, .3)), folded(r)]
+    good = [hanging(r), hanging(r), drooping(r, .0137, .174), drooping(r, r.uniform(.012, .03), r.uniform(.14, .3)), folded(r),
+            drooping(r, r.uniform(.022, .03), r.uniform(.25, .45), r.uniform(.0008, .0014), r.uniform(2, 4))]
     print("TEXTBOOK", "PASS" if all(good) else "FAIL")
     return 0 if all(good) else WRONG
 

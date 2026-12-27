@@ -1,35 +1,40 @@
 {
- "code": "ff3c54684e95c952",
+ "code": "a24f6614b00cc0bf",
  "reviewers": [
-  "a0e011b8ef2523be9",
-  "a486e2ee78c638082"
+  "ac75b16f20f0ceb4b",
+  "a35452cbb674567ab"
  ],
  "findings": [
   {
-   "title": "a curved waist or hem moved its points up to 9.4 cm on the picture",
-   "proved_by": "curve.py: the elastic pattern with curvature .005 to -.05",
+   "title": "the GPU test's gripped strip never slides, so a law without sliding passes",
+   "proved_by": "beam solution: grip x10 off by less than the limit",
    "fixed": true
   },
   {
-   "title": "the side belt loop bent with the photo's rounded corner",
-   "proved_by": "real jobs: .74 cm of wander over the top 2 cm, .06 after",
+   "title": "model() is tested nowhere on the PC: five wrong ways of calling grips() passed",
+   "proved_by": "wrong versions run against the tests",
    "fixed": true
   },
   {
-   "title": "laid() could be undone and every test passed",
-   "proved_by": "mut.py: four wrong versions passed on seeds 0-2; bitten() catches all",
+   "title": "the band of the round test lets a factor of 0.5 to 0.8 through",
+   "proved_by": "12 seeds with wrong factors",
    "fixed": true
   },
   {
-   "title": "the corner rule could be dropped on the photo's left half",
-   "proved_by": "mut2.py: passed on seeds 0,1; left.py: the added case catches 100 of 100",
+   "title": "exchanged grip and firmer in bending() and a missing divisor pass",
+   "proved_by": "altered source run against the tests",
    "fixed": true
   },
   {
-   "title": "LOG.md said nothing moves below the crotch",
-   "proved_by": "real.py: 3.0-3.5 px there",
+   "title": "a grip without a firmer above 0 divides by nothing",
+   "proved_by": "grips() run with firmer 0",
+   "fixed": true
+  },
+  {
+   "title": "texts: which fabric beat which, the jeans' marks, t12 not in the log",
+   "proved_by": "compared with LOG.md",
    "fixed": true
   }
  ],
- "when": "2026-12-27 10:17"
+ "when": "2026-12-27 11:05"
 }

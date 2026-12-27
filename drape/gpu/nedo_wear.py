@@ -3,7 +3,8 @@ python nedo_wear.py <job.npz> <sew_film.npz> <fabric.json> <out.npz> [iterations
 The fabric's file may say, beside the measured values: shake [x, y, z] m, how far they are shaken once they are down; soft [m above the hem, times],
 the cloth over the ankle that many times as stiff, where worn trousers have their creases; friction, against the skin; pressed, by how many degrees
 the side seams and inseams were pressed flat below the crotch. A leg is sewn flat and pressed: open at rest, its seams make a round pipe of it, 4 cm
-narrower at the knee than the worn one (LOG.md 2026-12-27)."""
+narrower at the knee than the worn one (LOG.md 2026-12-27). grip and firmer: how far its threads hold each other against bending, N m per m of fold, and how
+many times stiffer they make it before they slide (nedo_energy.py)."""
 import json
 import sys
 

@@ -62,7 +62,8 @@ def model(x, f, uv, fab, cfg, pin, stiff, layers, pressed):
     assert (np.sort(order, 1) == np.sort(shared, 1)).all(), "the hinges are in another order"
     m.dm_inverse, m.face_area = tensor(inverse), tensor(thick)
     m.vertex_mass = tensor(energy.masses(F, thick, rho, len(x)))
-    m.bending_weight = tensor(np.c_[energy.hinges(uv, F, pairs, shared, area, B, stiff), energy.rests(F, pairs, shared, pressed)])
+    m.bending_weight = tensor(np.c_[energy.hinges(uv, F, pairs, shared, area, B, stiff), energy.rests(F, pairs, shared, pressed),
+                                     energy.grips(uv, F, pairs, shared, area, fab)])
     return m
 
 

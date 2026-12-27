@@ -44,9 +44,9 @@ Everything in this picture came out of the simulation, and the first two shots a
 | Burgundy V-neck knit, one size | 176 cm | pass | 6 and 6, 2 serious remarks. **Fail** |
 | White tee, L | 182 cm | pass | 5 and 5. **Fail**. Later fixes have not been judged |
 | Checked wide trousers, elastic waist | 167 cm | partly checked | 6 and 5, 10 serious remarks. **Fail**. The version in the picture is newer and hasn't been scored |
-| Jeans, size 1 | 160 cm | partly checked | Not scored yet |
+| Jeans, size 1 | 160 cm | partly checked | 6 and 6, no serious remarks. **Fail** |
 
-<sub>As of 2026-12-26. A garment passes when both judges give it 7 or more and neither has a serious remark. The green tee needed a second try: the same drape got 7 and 6 on December 24, and 7 and 7 that evening after I replaced the way its shadows are drawn. Both judges said the green was too minty. I've corrected that since, so the picture shows a colour they haven't seen.</sub>
+<sub>As of 2026-12-27. A garment passes when both judges give it 7 or more and neither has a serious remark. The green tee needed a second try: the same drape got 7 and 6 on December 24, and 7 and 7 that evening after I replaced the way its shadows are drawn. Both judges said the green was too minty. I've corrected that since, so the picture shows a colour they haven't seen.</sub>
 
 The quality checks are plain measurements: whether cloth passes through itself or into the body, how far the garment is from the size chart, and how much the fabric stretches. The five tops have zero intersections, no cloth inside the body, and sizes within 0.3 cm of the chart. Trousers have no cloth passing through itself or the body either, but the size check only understands tops for now.
 
@@ -70,7 +70,7 @@ It starts with the photos. The code reads the garment's outline and landmarks, b
 
 Next, [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) sews the pieces together on a free cloud GPU, drapes them and lets them settle. Trousers take a detour: ppf sews them, [NeDO](https://github.com/zhojyu/nedo) pulls them on over the shoes. An elastic waist then settles in ppf; for the others the last small overlaps are cleared on my PC. I don't paint in any wrinkles.
 
-For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use about 4 times the measured bending stiffness all over, because that's what looked most like the photo, and the checked pair borrows the values of a sweater knit until I find measurements for fleece.
+For the tops, the fabric values are published measurements of similar fabrics, since nobody has measured these particular garments. Trousers aren't there yet. The jeans use the measured bending stiffness plus the grip between threads that makes woven cloth stiffer when it's bent only a little; how strong that grip is I took close to one published denim and then picked by blind comparison with the photo, and the checked pair borrows the values of a sweater knit until I find measurements for fleece.
 
 Then the fabric and print from the photos go onto the mesh and the quality checks run. If they pass, an AI that knows nothing about the project sees the old and new versions side by side, in random order, and picks one. I keep the winner. Scoring only happens at the end.
 
