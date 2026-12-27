@@ -7,8 +7,10 @@ import tempfile
 from pathlib import Path
 
 import numpy as np
+from PIL import Image
 
 import shoe
+import trouser_trim
 from shod_body import SOLE
 from smooth_body import loop_closed
 
@@ -42,14 +44,25 @@ def parts(job, worn, folder, to):
     stem = job[:-4]
     with np.load(job) as J, np.load(stem + "_mesh.npz") as m, np.load(worn) as w, np.load(stem + "_uv.npz") as t:
         np.savez(to / "cloth.npz", V=w["V"].astype(float), F=J["F"], UV=J["UV"], pid=J["pid"], names=m["names"], sew=J["sew"])
-        np.savez(to / "uv.npz", **dict(t, uv=t["uv"] * [1, -1] + [0, 1]))      # a page counts a picture's rows from below
+        places, tex, tapes = dict(t, uv=t["uv"] * [1, -1] + [0, 1]), stem + "_tex.png", None      # a page counts a picture's rows from below
+        if "layout" in t:
+            V, tex = w["V"].astype(float), to / "tex.png"
+            with Image.open(stem + "_tex.png") as im:
+                picture, bumps, places["thick"], tapes = trouser_trim.dressed(J, V, t, np.asarray(im.convert("RGB")).astype(float))
+            Image.fromarray(picture).save(tex)
+            Image.fromarray(bumps).save(to / "tex_n.png", compress_level=1)
+        np.savez(to / "uv.npz", **places)
         shoes = shoe.pair(J["poses"][2].astype(float))
     np.savez(to / "body.npz", **body(folder))
     for k, x in shoes.items():
         np.savez(to / f"{k}.npz", **x)
-    files = {k: to / f"{k}.npz" for k in ("body", "cloth", "uv", *shoes)} | {"tex": stem + "_tex.png"}
+    files = {k: to / f"{k}.npz" for k in ("body", "cloth", "uv", *shoes)} | {"tex": tex, "tapes": to / "tapes.npz"}
     at = {k: os.path.relpath(p, ROOT).replace("\\", "/") for k, p in files.items()}
-    return [at["body"], f"{at['cloth']}:trousers:tex={at['tex']};{at['uv']}", *(f"{at[k]}:{LOOKS[k]}" for k in shoes)]
+    more = []
+    if tapes:
+        np.savez(to / "tapes.npz", V=tapes[0], F=tapes[1])
+        more = [f"{at['tapes']}:tapes:" + ",".join(f"{c:.4f}" for c in tapes[2] ** 2.2)]
+    return [at["body"], f"{at['cloth']}:trousers:tex={at['tex']};{at['uv']}", *(f"{at[k]}:{LOOKS[k]}" for k in shoes), *more]
 
 
 def main(job, worn, folder, page):

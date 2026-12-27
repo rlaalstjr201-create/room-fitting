@@ -48,6 +48,8 @@ FAULTS = {
     "grip": (T, ", friction=SLIP", ""),
     "bare": (T, 'J["poses"][2]', 'J["poses"][0]'),
     "once": (T, "if moving >= ATREST", "if False"),
+    "hasty": (T, "MORE = 6", "MORE = 5"),
+    "endless": (T, "MORE = 6", "MORE = 7"),
     "key": (T, 'cloth=r["film"]', 'film=r["film"]'),
     "lost": (T, "        if not runs:\n            raise\n", "        raise\n"),
     "film": (T, "    np.savez_compressed(out, **got)", "    if not wrong:\n        np.savez_compressed(out, **got)"),
@@ -206,11 +208,12 @@ def settling(seed, r, d, fate):
     worn = J["V"] + [0, .3, 0]
     np.savez(d + "/job.npz", **J)
     np.savez(d + "/worn.npz", V=worn)
+    calm = 9 if fate == "restless" else int(r.integers(3, 8))      # the rest in which it stands still: the seventh is the last
 
     def ends(V, pairs, frames):
         turn = len(Played.runs)
         film = pictures(V, V, frames, frames // 2 if fate == "short" and turn == 2 else frames)
-        if turn < 3 or fate == "restless":
+        if turn < calm:
             film = {k: P + [0, 0, .001 * (max(film) - k)] for k, P in film.items()}      # to V in the end
         if fate == "nan" and turn == 2:
             film[frames] = V * np.nan
@@ -219,7 +222,7 @@ def settling(seed, r, d, fate):
         ended = run(["settle", d + "/job.npz", d + "/fab.json", d + "/settle.npz", d + "/worn.npz"])
     assert (ended is None) == (fate not in ("short", "nan", "nothing", "restless")), (seed, "settled:", fate, ended)
     went = len(Played.runs)
-    assert went == (2 if fate in ("short", "nan", "nothing") else 3), (seed, fate, "went on", went, "times")
+    assert went == (2 if fate in ("short", "nan", "nothing") else min(calm, 7)), (seed, fate, "went on", went, "times")
     with np.load(d + "/settle.npz") as z:
         assert fate == "nan" or np.allclose(z["V"], worn, atol=1e-6), (seed, "it ends elsewhere")
         assert np.allclose(z["film"][-1], app_end(z, J), atol=1e-6, equal_nan=True) and np.allclose(z["body"], J["poses"][2]), (seed, "the film or the body")

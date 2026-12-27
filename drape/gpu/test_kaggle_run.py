@@ -41,7 +41,16 @@ FAULTS = [("QUEUE = 10 ", "QUEUE = 120 "),
           ('    if "maximum batch" in out.lower() or', "    if"),
           (' or "quota" in out.lower():', ":"),
           ("        never = ref is None\n", ""),
-          ("            started()\n", "")]
+          ("            started()\n", ""),
+          ("if gone and queued and new:", "if new:"),
+          ("if gone and queued and new:", "if gone and queued:"),
+          ("if gone and queued and new:", "if False:"),
+          ("if gone and queued and new:", "if never and new:"),
+          ("NOTEBOOK != SHARED and ", ""),
+          ("forget(ref)\n", "forget(data)\n"),
+          ('ref, "-y")', "ref)"),
+          ("is deleted\" if code == 0", "is deleted\" if True"),
+          ("Kernel version 1 successfully", "version 1")]
 
 
 def module(clock, fault=None):
@@ -63,13 +72,16 @@ def play(rng, fault=None):
     m = module(clock, fault)
     queue, runs, stale = rng.choice([20, 40, 300, 570, 660, 5000]), rng.uniform(30, 1500), rng.random() < .5
     deaf = rng.random() < .3
-    minutes, log, deleted = 25, {}, []
+    minutes, log, deleted, forgotten = 25, {}, [], []
 
     def kaggle(*a):
         clock[0] += 1
         t = clock[0] - start
         if a[:2] == ("datasets", "delete"):
             deleted.append(t)
+            return 0, ""
+        if a[:2] == ("kernels", "delete"):
+            forgotten.append(t)
             return 0, ""
         if stale and t < 15:
             return 0, 'has status "KernelWorkerStatus.COMPLETE"'
@@ -78,7 +90,7 @@ def play(rng, fault=None):
         word = "QUEUED" if t < queue else "RUNNING" if t < queue + runs else "COMPLETE"
         return 0, f'has status "KernelWorkerStatus.{word}"'
 
-    m.kaggle, m.user, m.upload, m.push = kaggle, lambda: "me", lambda o, n: "me/data", lambda *a: "me/run"
+    m.kaggle, m.user, m.upload, m.push = kaggle, lambda: "me", lambda o, n: "me/data", lambda *a: ("me/run", True)
     m.gpu_budget = types.SimpleNamespace(record=lambda r: log.__setitem__(r[3], list(r)),
                                          load=lambda: dict(runs=[], week_hours=30, reset=[5, 0]), where=lambda *a: "kaggle")
     m.download, m.result = lambda ref: None, lambda n: (0, "ok")
@@ -87,11 +99,13 @@ def play(rng, fault=None):
     took, (a, b, *_) = clock[0] - start, log["me/data"]
     if queue > 600:      # no machine: on to the next one, soon, nothing charged, no files left for the queued run
         assert code == 3 and took < 660 and b - a < 1 and deleted, ("stood in the queue", code, took, b - a, deleted)
+        assert len(forgotten) == 1 and forgotten[0] > deleted[0], ("it stays in the queue, or went before its files", forgotten)
         assert said.getvalue().count("min: QUEUED") >= 8, "it waits without a word"
     else:
         assert code == 0 and -1 < took - queue - runs < (40 if took > 200 else 200), ("not the run's own end", code, took, queue, runs)
         assert -45 < b - a - runs < (45 if took > 200 else 200), ("charged", b - a, "ran", runs)
         assert deleted and deleted[0] >= queue + runs, "the files went while it ran"
+        assert not forgotten, "a run that has results is deleted"
 
 
 def slow(fault=None):
@@ -99,24 +113,27 @@ def slow(fault=None):
     clock = [1e6]
     m, log, deleted = module(clock, fault), {}, []
     m.kaggle = lambda *a: (deleted.append(1) if a[0] == "datasets" else clock.__setitem__(0, clock[0] + 1), (0, '"KernelWorkerStatus.RUNNING"'))[1]
-    m.push = lambda *a: "me/run"
+    m.push = lambda *a: ("me/run", True)
     m.gpu_budget = types.SimpleNamespace(record=lambda r: log.__setitem__(r[3], list(r)))
     with contextlib.redirect_stdout(io.StringIO()):
         ref, _, took = m.attempt("me", "me/data", [], 25, "x")
     assert ref and took >= 25 and not deleted and clock[0] - 1e6 > 29 * 60, ("a run still going", ref, took, deleted)
 
 
-def calls(fault, says, delete=0, push=(0, "ok"), **kw):
+def calls(fault, says, delete=0, push=(0, "ok"), name="bodyscan-gpu", forget=0, **kw):
     """attempt with what Kaggle says at each second: (its answer or what it raised, the log after each writing, seconds, deletes, started)"""
     clock, log, deleted, began = [1e6], [], [], []
     m = module(clock, fault)
-    m.KERNEL, m.gpu_budget = tempfile.mkdtemp(), types.SimpleNamespace(record=lambda r: log.append(r[1] - r[0]))
+    m.NOTEBOOK, m.KERNEL, m.gpu_budget = name, tempfile.mkdtemp(), types.SimpleNamespace(record=lambda r: log.append(r[1] - r[0]))
 
     def kaggle(*a):
         clock[0] += 1
         if a[:2] == ("datasets", "delete"):
             deleted.append(clock[0])
             return delete, "500"
+        if a[:2] == ("kernels", "delete"):
+            assert a[2:] == (f"me/{name}", "-y"), ("another thing is deleted, or it asks first and waits", a)
+            return forget, "404"
         if a[:2] == ("kernels", "push"):
             if isinstance(push, BaseException):
                 raise push
@@ -167,6 +184,24 @@ def corners(fault=None):
     assert 180 <= took < 200, ("the caller's own limit", took)
 
 
+def given_up(fault=None):
+    """a notebook goes only if this push made it, and only when it is sure that it does not run"""
+    ours, queued = "Kernel version 1 successfully pushed.", lambda t, d: "QUEUED"
+    late = lambda runs: lambda t, d: "QUEUED" if not d else "RUNNING" if t < d[0] - 1e6 + runs else "ERROR"      # its turn comes as its files go
+    for words, delete, says, goes in ((ours, 0, queued, True),
+                                      (ours, 1, queued, False),      # its files are still there
+                                      (ours, 0, late(700), False), (ours, 0, late(0), False),      # it ran: its log says why it failed
+                                      ("Kernel version 2 successfully pushed.", 0, queued, False),
+                                      ("Kernel version 14 successfully pushed.", 0, queued, False),
+                                      ("get version 1.8.2. Kernel version 7 successfully pushed.", 0, queued, False)):
+        got, *_, said = calls(fault, says, delete=delete, push=(0, words), name="bodyscan-exp-x")
+        assert ("given up and is deleted" in said) == goes, ("the notebook", words, delete, said)
+    said = calls(fault, queued, push=(0, ours))[-1]
+    assert "is deleted" not in said, "the notebook that all garments share"
+    said = calls(fault, queued, push=(0, ours), name="bodyscan-exp-x", forget=1)[-1]
+    assert "bodyscan-exp-x is still on Kaggle" in said and "is deleted" not in said, "Kaggle did not delete it, and nobody is told"
+
+
 def experiment():
     """exp/run.py: its name is free again and it ends in 3 when no machine came; its results come down when one did"""
     sys.path[:0] = [os.path.join(os.path.dirname(HERE), "exp")]
@@ -213,6 +248,7 @@ def experiment():
 def all_of_it(seed, fault=None):
     slow(fault)
     corners(fault)
+    given_up(fault)
     rng = np.random.default_rng(seed)
     for _ in range(150):
         play(rng, fault)

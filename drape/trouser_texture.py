@@ -5,6 +5,8 @@ photos.json: {"front": file, "back": file, "front_dip": pixels}, the files besid
 photo, where the lining of the back shows above it. It may have "worn": {"front": {"file": name, "top": share, "bottom": share}, "back": ...}, one
 or both: photos of someone in the same trousers, of cloth of one dye, on a plain ground, whose colours are taken. The waist and the hem are
 there, as shares of the photo's height from its top.
+A check is not laid row by row but along the grain (check_cloth.py, check_laid.py). The back may then be the front's own file: only the front was
+photographed, and what is sewn on it is not on the back. "back_ahead": {"l": cm, "r": cm}: how much nearer the side seam the back's stripes lie.
 As drawn: the photo is of the whole panel, before anything was taken in at the waist."""
 import json
 import os
@@ -13,6 +15,8 @@ import sys
 import numpy as np
 from PIL import Image
 
+import check_cloth
+import check_laid
 import seam_tone
 import trouser_edges
 import trouser_photo
@@ -144,6 +148,18 @@ def in_their_tones(photos, worn, folder):
     return seam_tone.met([(new[side], rows) for side, (_, rows) in flats.items()])
 
 
+def drawn(job, names, pattern, photos, about):
+    """(picture, places, {what stands out of it: check_laid.laid()}) of the panels: laid row by row from the photos, or
+    along the grain if the cloth has a check"""
+    im, rows = photos[0]
+    check = check_cloth.read(im, rows, (rows[1] - rows[0]) / np.ptp(job["UV"][:, 1] * 100))
+    if check is None:
+        return *laid(job, names, pattern, photos, about.get("front_dip", 0)), {}
+    print("a check of", " x ".join(f"{n / check_cloth.FINE:.1f}" for n in check.shape[:2]), "cm (down, across)")
+    atlas, uv = laid(job, names, pattern, [(check_laid.on_cloth(a), of) for a, of in photos], about.get("front_dip", 0))
+    return check_laid.laid(job, names, pattern, photos, check, atlas, uv, about)
+
+
 def main(job, pattern, about):
     stem, folder = job[:-4], os.path.dirname(about)
     with open(pattern, encoding="utf-8") as f, open(about, encoding="utf-8") as g:
@@ -155,9 +171,9 @@ def main(job, pattern, about):
     if about.get("worn"):
         photos = in_their_tones(photos, about["worn"], folder)
     with np.load(job) as J, np.load(stem + "_mesh.npz") as m:
-        atlas, uv = laid(J, [str(n) for n in m["names"]], pattern, photos, about.get("front_dip", 0))
+        atlas, uv, on_top = drawn(J, [str(n) for n in m["names"]], pattern, photos, about)
     Image.fromarray(atlas).save(stem + "_tex.png")
-    np.savez(stem + "_uv.npz", uv=uv)
+    np.savez(stem + "_uv.npz", uv=uv, **on_top)
     print("picture", atlas.shape[:2], "places", uv.min(0).round(3), uv.max(0).round(3))
 
 

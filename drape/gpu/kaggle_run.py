@@ -27,7 +27,7 @@ import gpu_budget
 
 WORK = os.path.join(HERE, "_kaggle")
 DATA, KERNEL, DOWN = (os.path.join(WORK, k) for k in ("data", "kernel", "down"))
-NOTEBOOK = "bodyscan-gpu"
+NOTEBOOK = SHARED = "bodyscan-gpu"
 QUEUE = 10      # min a job may stand in Kaggle's queue before it goes to the next machine: 88 went by once with nobody looking (user, 2026-12-26)
 START, PER_JOB = 0.03, 0.24      # hours: a machine's start and setup, and a job (14.8 min for one in all, creased and worn again, 2026-12-22)
 RUN = '''import glob, os, shutil, subprocess, sys, time, zipfile
@@ -88,7 +88,7 @@ def upload(owner, names):
 
 
 def push(owner, data, jobs, minutes):
-    """the run's name on Kaggle, or None when it takes no more runs of ours now"""
+    """(the run's name on Kaggle, whether its notebook was made by this very push, and for it alone), or (None, False) when it takes no more runs of ours now"""
     shutil.rmtree(KERNEL, ignore_errors=True)
     os.makedirs(KERNEL)
     ref = f"{owner}/{NOTEBOOK}"
@@ -100,16 +100,17 @@ def push(owner, data, jobs, minutes):
         f.write(RUN.format(jobs=jobs))
     code, out = kaggle("kernels", "push", "-p", KERNEL, "--accelerator", "NvidiaTeslaT4", "-t", str(int(minutes * 60)))
     if "maximum batch" in out.lower() or "quota" in out.lower():      # two runs at once, queued ones too, or the week's hours: Kaggle's limits
-        return None
+        return None, False
     assert code == 0 and "error" not in out.lower(), f"the run was not started: {out[-300:]}"
-    return ref
+    return ref, NOTEBOOK != SHARED and "Kernel version 1 successfully" in out      # another program may push the shared one while ours waits
 
 
 def wait(ref, minutes, queue_minutes=None, seen=False):
     """(the run's last status, when it began to run or None, whether it ended). The wait for a machine is not GPU time
     (10 of 23 minutes once, 2026-12-19): it lasts queue_minutes at most; once running, Kaggle stops the run at its own limit.
     An end is taken only in Kaggle's own words and only after this version was seen queued or running, or 3 minutes on:
-    the first answer after a push may still be the last version's (seen: it was already). Asked every 10 s, and once more before it is given up; said aloud every minute"""
+    the first answer after a push may still be the last version's (seen: it was already). Asked every 10 s, and once
+    more before it is given up; said aloud every minute"""
     push, began, lost, told = time.time(), None, None, 0
     queue = 60 * (QUEUE if queue_minutes is None else queue_minutes)
     while True:
@@ -154,6 +155,13 @@ def still_queued(ref):
     return False
 
 
+def forget(ref):
+    """a notebook that was given up in the queue, off Kaggle: left there it holds one of our two places for hours (user, 2026-12-27). Only one made
+    for this run, and that never ran: a name used before keeps its earlier runs' results, one that failed keeps its log"""
+    code, out = kaggle("kernels", "delete", ref, "-y")
+    print(f"{ref} was given up and is deleted" if code == 0 else f"{ref} is still on Kaggle, delete it there: {out[-200:]}", flush=True)
+
+
 def attempt(owner, data, jobs, minutes, label, started=lambda: None):
     """one run of the uploaded jobs, its hours in the log: (the run, what Kaggle said, minutes it took); the run is None when no machine came
     free in time. A queued run is not called back but disarmed: its files are taken away. If its turn comes in that very moment, or the files cannot be
@@ -164,7 +172,7 @@ def attempt(owner, data, jobs, minutes, label, started=lambda: None):
     ref, said, began = None, "Kaggle takes no more runs of ours now", None
     ended = never = gone = empty = False      # never: sure that it did not and will not run
     try:
-        ref = push(owner, data, jobs, minutes)
+        ref, new = push(owner, data, jobs, minutes)
         never = ref is None
         if ref:
             started()
@@ -177,6 +185,8 @@ def attempt(owner, data, jobs, minutes, label, started=lambda: None):
                     said, began, ended = wait(ref, minutes, 0, seen=True)
                     empty = ended and "COMPLETE" not in said and time.time() - (began or came) < EMPTY
                 never = gone and (queued or empty)
+                if gone and queued and new:
+                    forget(ref)
     finally:
         now = time.time()
         if ended or never:      # what the GPU ran: from when it was seen running (10 s polls), nothing if never seen running

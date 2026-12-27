@@ -17,6 +17,7 @@ from hem_layers import bending
 SLIP = .05      # friction while it is sewn, as the tees' (ppf_garment.py)
 OPEN = .008      # a seam that far apart did not close
 ATREST = 5e-4      # m in half a second, on average: more is not at rest (import_result.py)
+MORE = 6      # times 2 s it may rest on, 18 s of the GPU each: trousers in knit went 1.28, .71, .60 mm in half a second (LOG.md 2026-12-27)
 
 
 def sewn(name, J, par):
@@ -49,7 +50,7 @@ def settled(name, J, par, fab, worn):
 
     wrong = None
     try:
-        _, moving = rest_on(rest, *rest(untangle(f.weld(worn.astype(float)), f.Fw, body, BF), 3.0), at_rest=ATREST)
+        _, moving = rest_on(rest, *rest(untangle(f.weld(worn.astype(float)), f.Fw, body, BF), 3.0), at_rest=ATREST, more=MORE)
         if moving >= ATREST:
             wrong = "the cloth still moves"
     except SystemExit as e:      # no use going on; what there is so far is kept
