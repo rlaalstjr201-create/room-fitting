@@ -1,0 +1,3 @@
+#!/bin/sh
+# a merge without a conflict does not ask pre-commit: the same gate, or code gets in unreviewed
+exec python gates.py commit

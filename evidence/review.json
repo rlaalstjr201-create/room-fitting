@@ -1,138 +1,35 @@
 {
  "reviewers": [
-  "a83d0d0cfa67eadc1",
-  "aff1a69835756a876"
+  "ac845acb4063513b4",
+  "ae3b66974208b74de"
  ],
  "findings": [
   {
-   "title": "Leaning one-way stripes are taken for a check",
-   "proved_by": "look_c/c.py, d.py",
+   "title": "The list's last line without a line end is lost",
+   "proved_by": "look_m/A/drape/zodd.py, look_m/B/try2.py",
    "fixed": true
   },
   {
-   "title": "Dark stripes of the check are kept as cords",
-   "proved_by": "look_c/e2e.py, n2.py",
+   "title": "An emptied list passes a push",
+   "proved_by": "look_m/A/drape/zodd.py, look_m/B/try3.py",
    "fixed": true
   },
   {
-   "title": "A photographed back is laid as the front's",
-   "proved_by": "look_c/e2e.py plaid7x5 otherback",
+   "title": "A blank line in the list stops the gate without a word",
+   "proved_by": "look_m/B/try.py",
    "fixed": true
   },
   {
-   "title": "A leg that shows no check is laid all the same",
-   "proved_by": "look_c/e2e.py",
+   "title": "A clean merge asks no gate",
+   "proved_by": "look_m/B/try2.py",
    "fixed": true
   },
   {
-   "title": "A check much fainter one way is refused without a word",
-   "proved_by": "look_c/n1.py",
+   "title": "pre-commit is not stored as executable",
+   "proved_by": "git ls-files -s .githooks",
    "fixed": true
-  },
-  {
-   "title": "A darker photo makes dark stripes into tapes",
-   "proved_by": "look_c/n5.py",
-   "fixed": true
-  },
-  {
-   "title": "A second push of the shared notebook is deleted with the first",
-   "proved_by": "look_c/k.py",
-   "fixed": true
-  },
-  {
-   "title": "A run that ran and failed at once is deleted with its log",
-   "proved_by": "look_c/k.py",
-   "fixed": true
-  },
-  {
-   "title": "'version 1.8.2' counts as version 1",
-   "proved_by": "look_c/k.py",
-   "fixed": true
-  },
-  {
-   "title": "Limits that lose the check on the real photo pass the test",
-   "proved_by": "look_e/mut.py",
-   "fixed": true
-  },
-  {
-   "title": "Nothing that check_laid hands on is tested",
-   "proved_by": "look_e/mend.py",
-   "fixed": true
-  },
-  {
-   "title": "trouser_trim.dressed is never called by a test",
-   "proved_by": "look_e/mend.py",
-   "fixed": true
-  },
-  {
-   "title": "SEEN and the low side of DARKER are not tested",
-   "proved_by": "look_e/mut.py",
-   "fixed": true
-  },
-  {
-   "title": "The delete call itself is not checked",
-   "proved_by": "look_g/kmend.py",
-   "fixed": true
-  },
-  {
-   "title": "The high side of DARKER is not tested",
-   "proved_by": "look_g/mut.py",
-   "fixed": true
-  },
-  {
-   "title": "relief() need not use the worn width",
-   "proved_by": "look_g/mut.py",
-   "fixed": true
-  },
-  {
-   "title": "The hem cord goes into the shoe",
-   "proved_by": "trims.py loop(), look_c",
-   "fixed": false,
-   "limit": "밑단 끈의 고리가 신발 속으로 파고든다. 다음 모양 작업에서 고친다."
-  },
-  {
-   "title": "The gathers are drawn flatter than meant",
-   "proved_by": "trouser_trim.py dressed(), look_c",
-   "fixed": false,
-   "limit": "허리 주름이 뜻한 것보다 얕게 그려진다. 기울기를 입은 폭과 자른 폭의 비로 나누지 않아서다. 다음 모양 작업에서 고친다."
-  },
-  {
-   "title": "Thin cord in a coarse photo",
-   "proved_by": "look_c",
-   "fixed": false,
-   "limit": "사진이 흐리면 가는 끈을 놓치고 체크의 줄로 읽을 수 있다."
-  },
-  {
-   "title": "Pocket bindings read shorter at some brightness",
-   "proved_by": "look_c",
-   "fixed": false,
-   "limit": "사진의 밝기에 따라 주머니 테두리가 짧게 읽힌다. 왼쪽은 허리 아래 22.4 cm까지인데 밝기 0.6~0.8배와 1.2배에서 17~19 cm까지로 읽었다."
-  },
-  {
-   "title": "The page is twice as large",
-   "proved_by": "trouser_page.py, look_c",
-   "fixed": false,
-   "limit": "체크 바지 화면 파일이 전보다 두 배로 크다(약 310~330 MB, 만드는 데 약 6분)."
-  },
-  {
-   "title": "The panels are taken to come in pairs",
-   "proved_by": "trouser_trim.py pid // 2, look_c",
-   "fixed": false,
-   "limit": "바지 판이 다리마다 앞뒤 두 장씩 짝으로 온다고 가정한다."
-  },
-  {
-   "title": "A run that begins as it is given up is deleted",
-   "proved_by": "look_c/k.py",
-   "fixed": false,
-   "limit": "Kaggle에서 마지막으로 본 때와 지우는 때 사이에 시작된 작업은 함께 지워진다. 계산은 다음 곳에서 다시 돈다."
-  },
-  {
-   "title": "Small looks and a few numbers are not tested",
-   "proved_by": "look_e/mut.py, look_g/mut.py",
-   "fixed": false,
-   "limit": "바늘땀 같은 작은 겉모습, 빛 고르게 하기, check_cloth.py의 숫자 몇 개(ALIKE, OVER, LEAST의 느슨한 끝)는 일부러 망가뜨려도 시험이 잡지 못한다."
   }
  ],
- "code": "357110e66e2ffef8",
- "when": "2026-12-27 18:07"
+ "code": "a192dfdac070e8ab",
+ "when": "2026-12-27 18:26"
 }

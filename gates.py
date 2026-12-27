@@ -2,8 +2,8 @@
 product_build, so that nothing here depends on anyone remembering it (user, 2026-12-12: "put it in the system so it is
 not forgotten"). Evidence is tied to a hash of what it was made for: change the code or the garment and it is void.
 
-  python gates.py tests                     run the tests in TESTS that the changed code reaches (drape/related.py), write evidence/tests.json
-  python gates.py tests all                 run every test in TESTS: needed once before a push
+  python gates.py tests                     run the tests in drape/tests.txt that the changed code reaches (drape/related.py), write evidence/tests.json
+  python gates.py tests all                 run every test in drape/tests.txt, whatever changed (no gate asks for it)
   python gates.py gpu <output.txt>          file the cloth solver's tests, run on the GPU host (drape/HARNESS.md): the EVIDENCE lines
                                             of ppf_tests.py. Needed: test 0 and test 1 PASS, and test 0 FAIL with each planted fault
   python gates.py review                    print the hash of the code as it is, to give to the reviewers
@@ -21,15 +21,16 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
   python gates.py verdict <name> <record>   file that judge's answer from its own conversation record (.jsonl), which must
                                             start with its brief, hold none of the notes and show one model (JUDGING.md)
   python gates.py release <name>            the garment's inventory status: "ok" only with every gate met
-  python gates.py commit                    (pre-commit hook) refuse staged pipeline code without tests and review
-  python gates.py push                      (pre-push hook) refuse code on which not every test has run"""
+  python gates.py commit                    (pre-commit and pre-merge-commit hooks) refuse staged pipeline code without tests and review
+  python gates.py push                      (pre-push hook) refuse code that is not committed as tested, or that a related test has not passed"""
 import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, zlib, base64
 
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
 ROOT = pathlib.Path(__file__).resolve().parent; EV = ROOT / "evidence"
 HOME = pathlib.Path.home(); BLIND = HOME / "bodyscan_judge"      # where the notes live; the packs, outside the repository
 CODE = ["garment_fit.py", "measure.py", "drape/gpu/build_solver.py", "drape/gpu/ppf_cloth.py", "drape/gpu/ppf_garment.py", "drape/gpu/garment_steps.py", "drape/gpu/ppf_tests.py", "drape/gpu/pack_job.py", "drape/gpu/wrap_sleeve.py", "drape/gpu/import_result.py", "drape/gpu/fetch_result.py", "drape/gpu/gate_stamp.py", "drape/quality_gate.py", "gates.py", "drape/make_tee.py", "drape/prep_tee_box.py", "drape/export_viewer.py", "drape/fit.sh", "drape/flat_texture.py", "drape/sleeve_shape.py", "drape/remarks.py", "drape/pattern_outline.py", "drape/armhole_seam.py", "drape/rib_shape.py", "drape/product_build.py", "drape/prep_panels_lib.py", "drape/fabrics.json", "drape/related_trace/sitecustomize.py"]
-TESTS = ["test_shoe.py 0", "test_shoe.py 1", "test_body_cross.py 0", "test_body_cross.py 1", "test_ground_sheet.py 0", "test_ground_sheet.py 1", "test_shoes_first.py 0", "test_shoes_first.py 1", "test_leg_width.py 0", "test_leg_width.py 1", "test_trouser_edges.py 0", "test_shod_body.py 0", "test_shod_body.py 1", "test_trouser_job.py 0", "test_trouser_job.py 1", "test_trouser_photo.py 0", "test_trouser_photo.py 1", "test_trouser_texture.py 0", "test_trouser_texture.py 1", "test_seam_tone.py 0", "test_check_cloth.py 0", "test_check_laid.py 0", "test_trouser_trim.py 0", "test_trouser_trim.py 1", "test_trouser_dressed.py 0", "test_worn_tone.py 0", "test_worn_tone.py 1", "test_trouser_page.py 0", "test_trousers.py 0", "test_worn_clear.py 0", "test_worn_clear.py 1", "test_trouser_panels.py 0", "test_trouser_panels.py 1", "test_side_seam.py 0", "test_side_seam.py 1", "test_back_waist.py 0", "test_back_waist.py 1", "test_waist_fit.py 0", "test_waist_fit.py 1", "test_waist_place.py 0", "test_waist_place.py 1", "test_waist_place.py 0 fitted", "test_waist_place.py 1 fitted", "test_hem_roll.py 0", "test_hem_roll.py 1", "test_pose_legs.py 0", "test_pose_legs.py 1", "test_related.py 0", "test_related.py 1", "test_larger_print.py 0", "test_larger_print.py 1", "test_lamp_shade.py 0", "test_lamp_shade.py 1", "test_straight_rays.py 0", "test_finer.py 0", "test_worn_colour.py 0", "test_worn_colour.py 1", "test_soft_armpit.py 0", "test_soft_armpit.py 1", "test_short_sleeve.py 0", "test_short_sleeve.py 1", "test_cut_tee.py 0", "test_cut_tee.py 1", "gpu/test_creased.py 0", "gpu/test_ppf_crumple.py 0", "gpu/test_ppf_crumple.py 1", "test_model_body.py 0", "test_model_body.py 1", "test_pose_set.py 0", "test_pose_set.py 1", "gpu/test_garment_steps.py 0", "gpu/test_garment_steps.py 1", "gpu/test_wrap_sleeve.py 0", "gpu/test_wrap_sleeve.py 1", "gpu/test_import_result.py 0", "gpu/test_import_result.py 1", "gpu/test_fetch_result.py", "gpu/test_gate_stamp.py", "gpu/test_gpu_budget.py 0", "gpu/test_trouser_motion.py 0", "gpu/test_trouser_motion.py 1", "gpu/test_nedo_energy.py 0", "gpu/test_nedo_energy.py 1", "gpu/test_nedo_wear.py 0", "gpu/test_nedo_wear.py 1", "gpu/test_nedo_cloth.py 0", "gpu/test_anywhere.py 0", "gpu/test_send_trousers.py", "gpu/test_ppf_trousers.py 0", "gpu/test_ppf_trousers.py 1", "gpu/test_host_trousers.py", "gpu/test_nedo_job.py", "gpu/test_kaggle_run.py 0", "gpu/test_kaggle_run.py 1", "gpu/test_gpu_budget.py 1", "gpu/test_host.py", "gpu/test_modal_budget.py 0", "gpu/test_modal_budget.py 1", "gpu/test_modal_run.py 0", "gpu/test_modal_run.py 1", "gpu/test_rest_on.py 0", "gpu/test_rest_on.py 1", "test_gates.py", "test_remarks.py", "test_remarks.py 1", "test_pattern_outline.py", "test_pattern_outline.py 1", "test_armhole_seam.py", "test_armhole_seam.py 1", "test_rib_shape.py", "test_quality_gate.py", "test_quality_gate.py 1", "test_gate_program.py", "test_gate_program.py 1", "test_garment_box.py", "test_garment_box.py 1", "test_flat_photos.py", "test_cutout.py", "test_cutout.py 1", "test_claude_read.py", "test_claude_read.py 1", "test_rib_detect.py", "test_rib_detect.py 1", "test_photo_sizes.py", "test_landmarks.py", "test_tee_length.py", "test_back_place.py 0", "test_back_place.py 7", "test_back_neck.py 0", "test_back_neck.py 1", "test_make_garment.py 0", "test_make_garment.py 1", "test_print_check.py 0", "test_print_check.py 1", "test_judge_record.py", "test_judge_record.py 1","test_prints.py", "test_prints.py 1", "test_flat_texture.py", "test_flat_texture.py 1", "test_cloth_pieces.py", "test_cloth_pieces.py 1", "test_make_tee.py", "test_make_tee.py 1", "test_sleeve_shape.py", "test_sleeve_shape.py 1", "test_size_chain.py", "test_weld.py", "test_loop_subdivide.py", "test_seam_relax.py 0", "test_seam_relax.py 1", "test_open_sky.py", "test_viewer_light.py", "test_viewer_light.py 1", "test_exposure.py 0", "test_exposure.py 1", "test_viewer_frame.py", "test_viewer_frame.py 1", "test_viewer_body.py", "test_viewer_body.py 1", "test_bounce.py", "test_bounce.py 1", "test_turned_edge.py", "test_stand_out.py", "test_stand_out.py 1", "test_show_through.py", "test_show_through.py 1", "test_stages.py 0", "test_stages.py 1", "test_smooth_body.py", "test_smooth_body.py 1", "test_pose_body.py", "test_pose_body.py 1", "test_sample_edge.py", "test_rib_edge.py", "test_inside_triangles.py", "test_product_build.py", "test_truth_points.py"]
+LIST = "drape/tests.txt"      # one test a line, with its seed; out of this file, since a line more made every test that uses gates.py run again (user, 2026-12-27)
+TESTS = [t.strip() for t in (ROOT / LIST).read_text(encoding="utf-8").splitlines() if t.strip()]
 NOT_RUN = {}      # a test file that cannot be run, and why
 # The cloth solver itself is checked on the GPU host against textbook formulas and published fabrics, not against our
 # garments. (files whose content the evidence is for; runs that must be there: mode, seed, planted fault, outcome)
@@ -66,7 +67,12 @@ def called(root=None):
 
 def code_files():
     """all the commit gate reacts to: drape/ whole. (Only what product_build reaches, until the outside review of 2026-12-13: the body's smooth_body.py could be broken on old evidence)"""
-    return sorted({ROOT / c for c in set(CODE) | called()} | {p for d in ("drape", "drape/gpu") for e in ("*.py", "*.sh") for p in (ROOT / d).glob(e)})
+    return sorted({ROOT / c for c in {LIST, *CODE} | called()} | {p for d in ("drape", "drape/gpu") for e in ("*.py", "*.sh") for p in (ROOT / d).glob(e)})
+
+
+def tested():
+    """a hash of each file whose change makes tests run again: the list of them is reviewed with the code, but no test's outcome hangs on it"""
+    return related().digests(ROOT, [f for f in code_files() if f != ROOT / LIST])
 
 
 def garment_files(name):
@@ -166,28 +172,24 @@ def unlisted():
     """test files that lie there and nothing runs (seven of them did: code review, 2026-12-13)"""
     lay = {p.name for p in (ROOT / "drape").glob("test_*.py")} | {"gpu/" + p.name for p in (ROOT / "drape/gpu").glob("test_*.py")}
     lay -= {t.split()[0] for t in TESTS} | set(NOT_RUN)
-    return "not in TESTS, nor in NOT_RUN with the reason: " + ", ".join(sorted(lay)) if lay else ""
+    return "not in drape/tests.txt, nor in NOT_RUN with the reason: " + ", ".join(sorted(lay)) if lay else ""
 
 
 def tests(every=False):
-    """runs the tests that the code changed since their last result reaches (every: all of them, as before a push); each result is kept as it comes"""
+    """runs the tests that the code changed since their last result reaches (every: all of them); each result is kept as it comes"""
     if told := unlisted():
         print(told)
         return False
-    whole, now, old = sha(code_files()), related().digests(ROOT, code_files()), load(EV / "tests.json")
-    filed = {t: v for t, v in old.get("tests", {}).items() if t in TESTS}
+    now = tested()
+    filed = {t: v for t, v in load(EV / "tests.json").get("tests", {}).items() if t in TESTS}
     before = unmet(now, filed)      # once: asked for each test it took 150 s (code review, 2026-12-24)
     todo = [t for t in TESTS if every or t in before or not filed[t]["ok"]]
-    full = None if every else old.get("full")      # the set's last pass does not outlive a failure
     print(f"{len(todo)} of {len(TESTS)} tests: " + ("all" if every else "those the changed code reaches, and those that failed"), flush=True)
     for t, r in related().run(ROOT, now, todo):
         filed[t] = r
-        put(EV / "tests.json", {"full": full, "when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
+        put(EV / "tests.json", {"when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
         print("ok  " if r["ok"] else "FAIL", t, "" if r["ok"] else r["tail"], flush=True)
-    good = all(filed[t]["ok"] for t in TESTS) and not unmet(now, filed)
-    if every and good:
-        put(EV / "tests.json", {"full": whole, "when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
-    return good
+    return all(filed[t]["ok"] for t in TESTS) and not unmet(now, filed)
 
 
 def related():
@@ -202,17 +204,20 @@ def unmet(now, filed):
 
 
 def push():
-    """before a push every test has run once on the code as it is, and that code is the committed one: a use that drape/related.py does not see comes out here"""
+    """before a push the code is the committed one and every test that it reaches has passed on it, as at a commit (the whole set until 2026-12-27; user: only what the change reaches)"""
     ours = {p.relative_to(ROOT).as_posix() for p in code_files()}
     changed = subprocess.run(["git", "status", "--porcelain", "-uall", "--no-renames", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").split("\0")
     if open_ := [x[3:] for x in changed if x and (x[3:] in ours or x[3:].startswith("drape/") and x[3:].endswith((".py", ".sh")))]:
         print("push refused: the tests ran on the files on disk, and these are not committed as they are there: " + ", ".join(open_))
         return False
-    t = load(EV / "tests.json")
-    if t.get("full") == sha(code_files()) and not unmet(related().digests(ROOT, code_files()), t["tests"]) and all(t["tests"][k]["ok"] for k in TESTS):
-        return True
-    print("push refused: not every test has passed on this code (a commit runs only the related ones): python gates.py tests all")
-    return False
+    if told := unlisted():      # an emptied list asks for nothing
+        print("push refused: " + told)
+        return False
+    filed = load(EV / "tests.json").get("tests", {})
+    if unmet(tested(), filed) or not all(filed[k]["ok"] for k in TESTS):
+        print("push refused: a test that this code reaches has not passed on it: python gates.py tests")
+        return False
+    return True
 
 
 def gpu_sha():
@@ -232,7 +237,7 @@ def code_gate():
     filed = t.get("tests", {})
     if told := unlisted():
         miss.append(told)
-    if old := unmet(related().digests(ROOT, code_files()), filed):
+    if old := unmet(tested(), filed):
         miss.append(f"{len(old)} tests that this change reaches have not run on it ({', '.join(old[:4])}{' ...' if old[4:] else ''}): python gates.py tests  (new behaviour first gets a property test: skill /property-check, mutant included)")
     elif failing := [k for k in TESTS if not filed[k]["ok"]]:
         miss.append("tests failing: " + ", ".join(failing))
@@ -430,7 +435,7 @@ def release(name):
 
 def commit():
     names = lambda *a: [n for n in subprocess.run(["git", *a, "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").split("\0") if n]      # -z: names as they are. Quoted, a Korean name in drape/ was nobody's file and passed (2026-12-14)
-    staged = names("diff", "--cached", "--name-only", "--no-renames"); pipe = {s for s in staged if s in CODE or s in called() or s.startswith("drape/gpu/") or (s.startswith("drape/") and s.endswith((".py", ".sh")))}
+    staged = names("diff", "--cached", "--name-only", "--no-renames"); pipe = {s for s in staged if s == LIST or s in CODE or s in called() or s.startswith("drape/gpu/") or (s.startswith("drape/") and s.endswith((".py", ".sh")))}
     if not pipe:
         return True
     miss = code_gate(); ours = {p.relative_to(ROOT).as_posix() for p in code_files()}

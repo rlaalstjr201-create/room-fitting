@@ -74,7 +74,7 @@
 | 천 계산 (Colab T4, Kaggle과 Modal이 모두 모자랄 때) | 1단계가 찍은 파일과 줄. 손으로 할 때는 아래 "Colab에서 천 계산" | 티·니트 한 벌 15분쯤(구김까지) |
 | GPU 결과로 이어서 만들기 | `python drape/product_build.py products/m<id> "<size>" --result ~/Downloads/m<id>_worn.npz` | 한 벌 55초, 두 벌 함께 2분(단계마다 초가 찍힌다) |
 | **고친 것이 나아졌나 (점수보다 먼저)** | 옷을 고쳤으면 3단계가 부른다: `python drape/pair.py compare <이름>` → 브리프를 **opus**에게 → `pair.py answer <이름> <답.json>`. 이긴 뷰가 진 뷰보다 많을 때만 새 옷이 남는다. 파일을 옮기지 않는 실험은 `pair.py make <이름> <옛 view_1..6.png 폴더> <새 뷰어 이름>`. 묻지 않고 간직하려면 `pair.py keep <이름>`(품질 검사를 통과한 옷만). 새 옷을 포기하고 옛 옷으로 돌아가려면 `pair.py back <이름>`. sonnet은 자리(왼쪽)만 보고 답해서 안 쓴다. 빛·색을 조금 바꾼 것은 opus도 못 가른다(6장 모두 같음) | 그림 40초 |
-| 속성 테스트 | `python gates.py tests`(바뀐 코드가 닿는 것만), push 전에 한 번 `python gates.py tests all`. 무엇을 돌리는지는 `gates.py`의 TESTS, 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |
+| 속성 테스트 | `python gates.py tests`(바뀐 코드가 닿는 것만), 커밋과 push 모두 이것으로 본다. 전부 돌리려면 `python gates.py tests all`. 무엇을 돌리는지는 `drape/tests.txt`(한 줄에 시험 하나), 시험마다 무엇을 보는지는 그 파일 첫머리에 있다 | 각 1분 안 |
 
 새 결함이 보이면 quality_gate에 항목을 먼저 넣고, 겹침은 "모서리와 삼각형이 그래프에서 몇 칸 떨어져 있나"부터 센다(1~2칸이면 접힘, 멀면 층 통과, 시작과 같은 모서리면 시작 엉킴).
 
