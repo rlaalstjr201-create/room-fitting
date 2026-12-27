@@ -1,12 +1,32 @@
 {
  "findings": [
   {
-   "title": "the page test does not see what was set outside, nor the edge's thickness",
-   "proved_by": "three altered callers pass the test",
+   "title": "a bare strip along the side seam is not noticed by the test",
+   "proved_by": "6 px left untoned, the test passes",
+   "fixed": true
+  },
+  {
+   "title": "marks on the seam painted over, or given another colour, are not noticed",
+   "proved_by": "rivet wiped, the test passes",
+   "fixed": true
+  },
+  {
+   "title": "where the tone is read and its evening are not held",
+   "proved_by": "SEEN and ALONG altered, the test passes",
+   "fixed": true
+  },
+  {
+   "title": "the photos' rows can be exchanged on the way into met",
+   "proved_by": "exchanged, the test passes",
+   "fixed": true
+  },
+  {
+   "title": "REACH is compared with itself; the ends at waist and hem are not looked at",
+   "proved_by": "altered, the test passes",
    "fixed": true
   }
  ],
- "code": "263489ad2104d477",
+ "code": "2c87c12eda6f9f32",
  "reviewers": [
   "a1a71b69d338751ee",
   "adb1aef22673239f9"

@@ -4,7 +4,7 @@
   (3) the waist is at the photo's waist and the hem at its hem; what was cut slanting at the waist lies level; the front's middle is as much lower as it is told
   (4) a pattern that is not this cloth's, one whose waist or hem is curved and a dip further down than a band hangs are refused
   (5) the command writes a picture with both photos side by side in which each point finds its own photo
-  (6) with photos of someone in them, the picture is in the tones worn_tone.py gives for those photos, the waist and the hem where they were said to be
+  (6) with photos of someone in them, the picture is in the tones of worn_tone.py, joined by seam_tone.py; the waist and the hem where they were said to be
   (7) over a dart the photo is not cut away: each point has its share of the cloth that is left at its height, the two sides of the dart the same place
 Planted faults that must fail: FAULT=mirror (left and right legs exchanged), inside (a panel laid the wrong way round), slant (a slanting waist left so),
 dip (forgotten), back (the back's points in the front's photo), edge (no distance from the photo's edges), upside (the hem at the waist), told (the dip not
@@ -227,18 +227,19 @@ def cut_out(d):
 def in_their_tones(d, r):
     top, bottom = r.uniform(.05, .2), r.uniform(.8, .95)
     note = dict(front="a.png", back="b.png", worn=dict(back=dict(file="a.png", top=top, bottom=bottom)))
-    file, given = pathlib.Path(d, "photos.json"), []
+    file, given, sent = pathlib.Path(d, "photos.json"), [], []
     file.write_text(json.dumps(note), encoding="utf-8")
-    played = mock.patch.object(worn_tone, "toned", lambda *a: given.append(a) or {s: 255 - im for s, (im, _) in a[0].items()})
-    with played, contextlib.redirect_stdout(io.StringIO()):
+    played = mock.patch.object(worn_tone, "toned", lambda *a: given.append(a) or {s: im // 2 for s, (im, _) in a[0].items()})
+    joined = mock.patch.object(T.seam_tone, "met", lambda photos: sent.extend(rows for _, rows in photos) or [(255 - im, rows) for im, rows in photos])
+    with played, joined, contextlib.redirect_stdout(io.StringIO()):
         T.main(d + "/j.npz", d + "/p.json", d + "/photos.json")
     assert len(given) == 1, "the photos worn were not used"
     flats, shots = given[0]
+    assert sent[0] is flats["front"][1] and sent[1] is flats["back"][1], "one photo's rows were taken for the other's"
     with Image.open(d + "/j_tex.png") as im:
         both = np.asarray(im)
-        wide = flats["front"][0].shape[1]
-        for side, part in (("front", both[:, :wide]), ("back", both[:, wide:])):
-            assert (part[:len(flats[side][0])] == 255 - flats[side][0]).all(), (side, "another picture than the toned one was written")
+        for side, part in zip(("front", "back"), np.hsplit(both, [flats["front"][0].shape[1]])):
+            assert (part[:len(flats[side][0])] == 255 - flats[side][0] // 2).all(), (side, "another picture than the toned one was written")
     (im, rows), = shots.values()
     assert list(shots) == ["back"] and (im == flats["front"][0]).all(), "another photo, or for the other side"
     assert np.allclose(rows, [top * len(im), bottom * len(im)]), ("the waist and the hem at", rows)

@@ -13,6 +13,7 @@ import sys
 import numpy as np
 from PIL import Image
 
+import seam_tone
 import trouser_edges
 import trouser_photo
 import worn_tone
@@ -131,7 +132,7 @@ def opened(path):
 
 
 def in_their_tones(photos, worn, folder):
-    """photos (front, back) as laid() takes them, in the colours of those worn"""
+    """photos (front, back) as laid() takes them, in the colours of those worn, the two meeting at the side seams"""
     shots = {}
     for side, w in worn.items():
         if not 0 <= w["top"] < w["bottom"] <= 1:
@@ -140,7 +141,7 @@ def in_their_tones(photos, worn, folder):
         shots[side] = im, (w["top"] * len(im), w["bottom"] * len(im))
     flats = dict(zip(("front", "back"), photos, strict=True))
     new = worn_tone.toned(flats, shots)
-    return [(new[side], rows) for side, (_, rows) in flats.items()]
+    return seam_tone.met([(new[side], rows) for side, (_, rows) in flats.items()])
 
 
 def main(job, pattern, about):
