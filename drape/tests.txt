@@ -13,6 +13,10 @@ test_shod_body.py 0
 test_shod_body.py 1
 test_trouser_job.py 0
 test_trouser_job.py 1
+test_trouser_intake.py 0
+test_trouser_intake.py 1
+test_trouser_read.py 0
+test_trouser_read.py 1
 test_trouser_photo.py 0
 test_trouser_photo.py 1
 test_trouser_texture.py 0

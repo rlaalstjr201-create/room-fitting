@@ -1,5 +1,5 @@
 {
- "when": "2026-12-27 18:36",
+ "when": "2026-12-27 19:54",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -103,7 +103,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "954652a05f08dacb",
+   "code": "0f295869a6fd4fc4",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -115,7 +115,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "954652a05f08dacb",
+   "code": "0f295869a6fd4fc4",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -127,10 +127,13 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "b49b48078664eab9",
+   "code": "07af0376f97729e9",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cutout.py",
     "drape/exposure.py",
@@ -138,23 +141,37 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
     "drape/gpu/host.sh",
     "drape/gpu/test_creased.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/lamp_shade.py",
     "drape/landmarks.py",
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": "PASS"
@@ -420,7 +437,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "64870c732b2c7dfe",
+   "code": "e13bac877af35176",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -598,7 +615,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "da78665ae9aa0568",
+   "code": "e1465edce1270bce",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -612,7 +629,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "da78665ae9aa0568",
+   "code": "e1465edce1270bce",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -936,10 +953,13 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "e183b8e37d680157",
+   "code": "6e3220ba7b4fa5f5",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cutout.py",
     "drape/export_viewer.py",
@@ -948,32 +968,49 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/lamp_shade.py",
     "drape/landmarks.py",
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
     "drape/test_exposure.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": " page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "e183b8e37d680157",
+   "code": "6e3220ba7b4fa5f5",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cutout.py",
     "drape/export_viewer.py",
@@ -982,22 +1019,36 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/lamp_shade.py",
     "drape/landmarks.py",
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
     "drape/test_exposure.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": " page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one\nthis page is too old for the lamps' light worked out once: it keeps its striped shadow maps, and is not in the same light as a new one"
@@ -1110,10 +1161,13 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "ab83cd760dace775",
+   "code": "d89baee300455c5e",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cutout.py",
     "drape/exposure.py",
@@ -1121,7 +1175,9 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/judge_record.py",
     "drape/lamp_shade.py",
@@ -1129,26 +1185,41 @@
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/related.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
     "drape/test_stages.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": "PASS"
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "ab83cd760dace775",
+   "code": "d89baee300455c5e",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cutout.py",
     "drape/exposure.py",
@@ -1156,7 +1227,9 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/judge_record.py",
     "drape/lamp_shade.py",
@@ -1164,16 +1237,28 @@
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/related.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
     "drape/test_stages.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": "PASS"
@@ -1230,10 +1315,13 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "e2678ab93d7d5213",
+   "code": "71676ca4ccc4a3d7",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
     "drape/cloth_mask.py",
     "drape/cloth_pieces.py",
     "drape/cutout.py",
@@ -1242,22 +1330,36 @@
     "drape/flat_auto.py",
     "drape/flat_photos.py",
     "drape/gpu/creased.py",
+    "drape/gpu/garment_steps.py",
     "drape/gpu/gate_stamp.py",
+    "drape/ground_sheet.py",
     "drape/hem_roll.py",
     "drape/lamp_shade.py",
     "drape/landmarks.py",
     "drape/pair.py",
     "drape/pattern_outline.py",
     "drape/photo_sizes.py",
+    "drape/prep_panels_lib.py",
     "drape/product_build.py",
     "drape/quality_gate.py",
     "drape/remarks.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
     "drape/short_sleeve.py",
+    "drape/side_seam.py",
     "drape/sleeve_shape.py",
     "drape/straight_rays.py",
     "drape/test_product_build.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
     "drape/viewer_light.py",
     "drape/vision.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
     "gates.py"
    ],
    "tail": "PASS"
@@ -1328,7 +1430,7 @@
   },
   "test_back_waist.py 0": {
    "ok": true,
-   "code": "7c95b6389221a7c5",
+   "code": "906ade4da6fbf1b2",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1339,7 +1441,7 @@
   },
   "test_back_waist.py 1": {
    "ok": true,
-   "code": "7c95b6389221a7c5",
+   "code": "906ade4da6fbf1b2",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1350,7 +1452,7 @@
   },
   "test_waist_fit.py 0": {
    "ok": true,
-   "code": "477f399dd08d25cc",
+   "code": "227748ac4a1b19bd",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1363,7 +1465,7 @@
   },
   "test_waist_fit.py 1": {
    "ok": true,
-   "code": "477f399dd08d25cc",
+   "code": "227748ac4a1b19bd",
    "opened": [
     "drape/back_waist.py",
     "drape/side_seam.py",
@@ -1422,7 +1524,7 @@
   },
   "test_trouser_panels.py 1": {
    "ok": true,
-   "code": "09eb0dc9636eed22",
+   "code": "b2a98c28eb57cb42",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1438,7 +1540,7 @@
   },
   "test_trouser_panels.py 0": {
    "ok": true,
-   "code": "09eb0dc9636eed22",
+   "code": "b2a98c28eb57cb42",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1593,7 +1695,7 @@
   },
   "test_waist_place.py 0": {
    "ok": true,
-   "code": "341c99cbd2327188",
+   "code": "523b399e3b154e59",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1610,7 +1712,7 @@
   },
   "test_waist_place.py 1": {
    "ok": true,
-   "code": "341c99cbd2327188",
+   "code": "523b399e3b154e59",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1657,7 +1759,7 @@
   },
   "test_waist_place.py 0 fitted": {
    "ok": true,
-   "code": "341c99cbd2327188",
+   "code": "523b399e3b154e59",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1674,7 +1776,7 @@
   },
   "test_waist_place.py 1 fitted": {
    "ok": true,
-   "code": "341c99cbd2327188",
+   "code": "523b399e3b154e59",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1868,7 +1970,7 @@
   },
   "test_trouser_texture.py 0": {
    "ok": true,
-   "code": "b93b512b1617981c",
+   "code": "87cdd4d50c28c79c",
    "opened": [
     "drape/back_waist.py",
     "drape/check_cloth.py",
@@ -1892,7 +1994,7 @@
   },
   "test_trouser_job.py 0": {
    "ok": true,
-   "code": "2c4396fe6d35c396",
+   "code": "46c64cd9a9c58490",
    "opened": [
     "drape/back_waist.py",
     "drape/body_cross.py",
@@ -1919,7 +2021,7 @@
   },
   "test_trouser_job.py 1": {
    "ok": true,
-   "code": "2c4396fe6d35c396",
+   "code": "46c64cd9a9c58490",
    "opened": [
     "drape/back_waist.py",
     "drape/body_cross.py",
@@ -1946,7 +2048,7 @@
   },
   "test_trousers.py 0": {
    "ok": true,
-   "code": "fc84c472164ef998",
+   "code": "aacf586cc654fbb3",
    "opened": [
     "drape/back_waist.py",
     "drape/body_cross.py",
@@ -1992,7 +2094,7 @@
   },
   "test_trouser_texture.py 1": {
    "ok": true,
-   "code": "b93b512b1617981c",
+   "code": "87cdd4d50c28c79c",
    "opened": [
     "drape/back_waist.py",
     "drape/check_cloth.py",
@@ -2170,6 +2272,86 @@
     "drape/worn_tone.py"
    ],
    "tail": "ok 3 checks laid on their panels"
+  },
+  "test_trouser_read.py 0": {
+   "ok": true,
+   "code": "0009ad09d57afbf2",
+   "opened": [
+    "drape/claude_read.py",
+    "drape/test_trouser_read.py",
+    "drape/trouser_read.py"
+   ],
+   "tail": "ok"
+  },
+  "test_trouser_read.py 1": {
+   "ok": true,
+   "code": "0009ad09d57afbf2",
+   "opened": [
+    "drape/claude_read.py",
+    "drape/test_trouser_read.py",
+    "drape/trouser_read.py"
+   ],
+   "tail": "ok"
+  },
+  "test_trouser_intake.py 0": {
+   "ok": true,
+   "code": "e60f0987372bc984",
+   "opened": [
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
+    "drape/gpu/garment_steps.py",
+    "drape/ground_sheet.py",
+    "drape/hem_roll.py",
+    "drape/make_pants.py",
+    "drape/prep_panels_lib.py",
+    "drape/quality_gate.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
+    "drape/side_seam.py",
+    "drape/test_trouser_intake.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
+    "garment_fit.py",
+    "measure.py"
+   ],
+   "tail": "ok"
+  },
+  "test_trouser_intake.py 1": {
+   "ok": true,
+   "code": "e60f0987372bc984",
+   "opened": [
+    "drape/back_waist.py",
+    "drape/body_cross.py",
+    "drape/claude_read.py",
+    "drape/gpu/garment_steps.py",
+    "drape/ground_sheet.py",
+    "drape/hem_roll.py",
+    "drape/make_pants.py",
+    "drape/prep_panels_lib.py",
+    "drape/quality_gate.py",
+    "drape/shod_body.py",
+    "drape/shoe.py",
+    "drape/shoes_first.py",
+    "drape/side_seam.py",
+    "drape/test_trouser_intake.py",
+    "drape/trouser_edges.py",
+    "drape/trouser_intake.py",
+    "drape/trouser_job.py",
+    "drape/trouser_panels.py",
+    "drape/trouser_read.py",
+    "drape/waist_fit.py",
+    "drape/waist_place.py",
+    "garment_fit.py",
+    "measure.py"
+   ],
+   "tail": "ok"
   }
  }
 }

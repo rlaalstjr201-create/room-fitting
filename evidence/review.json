@@ -1,35 +1,100 @@
 {
  "reviewers": [
-  "ac845acb4063513b4",
-  "ae3b66974208b74de"
+  "ac700460d2ffa9caa",
+  "abcbae7fabedfd856"
  ],
  "findings": [
   {
-   "title": "The list's last line without a line end is lost",
-   "proved_by": "look_m/A/drape/zodd.py, look_m/B/try2.py",
+   "title": "the waist was told from words of the title",
+   "proved_by": "look_n_A title cases; look_n_B main.py nowaist",
    "fixed": true
   },
   {
-   "title": "An emptied list passes a push",
-   "proved_by": "look_m/A/drape/zodd.py, look_m/B/try3.py",
+   "title": "missing measures were filled in silently",
+   "proved_by": "look_n_B main.py",
    "fixed": true
   },
   {
-   "title": "A blank line in the list stops the gate without a word",
-   "proved_by": "look_m/B/try.py",
+   "title": "hip, rise and thigh were not compared",
+   "proved_by": "look_n_A spoilt make_pants copies",
    "fixed": true
   },
   {
-   "title": "A clean merge asks no gate",
-   "proved_by": "look_m/B/try2.py",
+   "title": "a low rise stopped the drawing, shorts were warned of",
+   "proved_by": "look_n_A old.py; look_n_B main.py",
    "fixed": true
   },
   {
-   "title": "pre-commit is not stored as executable",
-   "proved_by": "git ls-files -s .githooks",
+   "title": "an earlier pattern survived an early stop",
+   "proved_by": "look_n_A stale.py",
+   "fixed": true
+  },
+  {
+   "title": "dungarees were drawn as trousers",
+   "proved_by": "look_n_A old.py",
+   "fixed": true
+  },
+  {
+   "title": "trousers without a hip went the tops' way",
+   "proved_by": "look_n_A old.py through product_build.main",
+   "fixed": true
+  },
+  {
+   "title": "a back side 0.03 cm short was refused",
+   "proved_by": "look_n_B n4.py",
+   "fixed": true
+  },
+  {
+   "title": "three empty files counted as made",
+   "proved_by": "look_n_B main.py",
+   "fixed": true
+  },
+  {
+   "title": "the test did not see an open seam or a wrong hip",
+   "proved_by": "look_n_B faults; look_n_A mutate.py",
+   "fixed": true
+  },
+  {
+   "title": "without photos the reader had only the title",
+   "proved_by": "look_n_B n1.py",
+   "fixed": true
+  },
+  {
+   "title": "an unread waist was never asked again",
+   "proved_by": "look_n_B n1.py, n3b.py",
+   "fixed": true
+  },
+  {
+   "title": "WAIST_CUT_CM did nothing",
+   "proved_by": "look_n_B n7.py",
+   "fixed": true
+  },
+  {
+   "title": "a jump suit under other names was taken for trousers",
+   "proved_by": "look_n_B n7.py",
+   "fixed": true
+  },
+  {
+   "title": "widths given all round doubled the trousers; an elastic of 0 cm passed",
+   "proved_by": "look_n_A again.py b, zero.py",
+   "fixed": true
+  },
+  {
+   "title": "a very tall picture could not be cut",
+   "proved_by": "look_n_A reader.py",
+   "fixed": true
+  },
+  {
+   "title": "a clear ground turned black",
+   "proved_by": "look_n_A reader.py",
+   "fixed": true
+  },
+  {
+   "title": "a waist all round over a flat hip passed",
+   "proved_by": "look_n_A last.py, last3.py",
    "fixed": true
   }
  ],
- "code": "a192dfdac070e8ab",
- "when": "2026-12-27 18:26"
+ "code": "909d8736d4143659",
+ "when": "2026-12-27 19:49"
 }

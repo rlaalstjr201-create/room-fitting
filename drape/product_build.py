@@ -31,6 +31,7 @@ from flat_photos import flat_candidates, garment_mask
 from landmarks import AGREE_CM, CORNER_PTS, FRONT, agreed_points, hybrid_points, outline_points
 import photo_sizes
 from photo_sizes import measure
+import trouser_intake
 import vision, armhole_seam, short_sleeve, back_neck, pair, pattern_outline, remarks
 import quality_gate as qg
 sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "gpu"))
@@ -335,6 +336,8 @@ def main():
         return rep.save()
     C = sizes[A.size]
     rep.entry = {"title": page["title"], "url": page["url"], "size": A.size, "body": A.body}
+    if trouser_intake.is_trousers(C):
+        return trouser_intake.build(rep, d, page["title"], A.size, C, download(page, d))
     if not all([rep.check(f"chart has {k}", k in C, str(C.get(k))) for k in ("총장", "어깨너비", "가슴단면", "소매길이")]):
         return rep.save()
     kind = "knit" if re.search(r"니트|knit|스웨터|sweater|가디건", page["title"], re.I) else "tee"

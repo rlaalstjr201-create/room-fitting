@@ -43,13 +43,12 @@ hips = 2 * C["엉덩이단면"]
 # its cut. The user's own oversized sweatpants (photos, drawstring untied and tied): the band hugs the waist and the
 # cloth below it stands out wider than the waist at once and falls straight. Dressed with the top cut 92 / 104 / 114,
 # 114 looked like that; 79 (1.2 x the elastic) clung to the hips. So the top is cut as wide as 2 x 엉덩이단면 again.
-WAIST_CUT = float(os.environ.get("WAIST_CUT_CM") or 2 * C.get("허리재단단면", C["엉덩이단면"]))
-LEG_TARGET = 2 * C.get("허벅지단면_실측", C["엉덩이단면"] / 2)      # leg girth just below the crotch (cm); 허벅지단면_실측: the flat photo's leg line, drawn on up to the crotch
+LEG_TARGET = 2 * C.get("허벅지단면_실측", C.get("허벅지단면", C["엉덩이단면"] / 2))      # leg girth just below the crotch (cm); 허벅지단면_실측: the flat photo's leg line, drawn on up to the crotch
 if STD and FIXED:
     # Jeans (2026-12-10, OHESHIO denim): the waist is cut to the chart's waist (2 x 허리단면), the hip to 2 x 엉덩이단면.
     # The leg below the crotch is left at GarmentCode's least (half the hip + the crotch extension) unless the chart
     # gives 허벅지단면. The front rise (밑위: from the top of the waistband down to the crotch point on the front panel)
-    # is matched through the design's rise.
+    # is drawn in through hips_line (below).
     # 엉덩이단면_실측: the hip read off the product's own flat-lay photo when the chart's number does not match it
     # (OHESHIO denim: chart 52, flat lay 45-46; a 104 hip hung 15 cm too wide and the whole front stood out).
     hips = 2 * C.get("엉덩이단면_실측", C["엉덩이단면"]); waist = 2 * C["허리단면"]
@@ -59,7 +58,7 @@ if STD and FIXED:
          "waist_back_width": waist * mf["waist_back_width"] / mf["waist"]}
     waist_body = float(mf["waist"])
 elif STD:
-    hips = WAIST_CUT / 0.98
+    hips = 2 * C["허리재단단면"] / 0.98 if "허리재단단면" in C else 2 * C["엉덩이단면"]      # the hip as the chart says; the waist is cut 2 % less
     # GarmentCode's leg below the crotch = leg_circ + 5 cm ease at width 1 (min_ext = leg_circ - hips/2 + 5): so the
     # leg is set through leg_circ, and width stays 1. (Searching on width instead moved the hem and never settled.)
     # a leg cannot be narrower than half the hip plus the front crotch extension: widen it then
@@ -77,6 +76,10 @@ else:
          "hips_line": cm(B["waist_z"] - B["hip_z"]), "crotch_hip_diff": cm(B["hip_z"] - B["crotch_z"]),
          "leg_circ": cm(B["thigh"]), "head_l": mf["head_l"] * H / mf["height"]}
     P["waist_line"] = H - P["head_l"] - cm(B["waist_z"])
+if STD and "밑위" in C:
+    # the front rise is drawn as deep as the chart says, from the start. Lowering the waistband on the mean woman instead (until 2026-12-27) ended at
+    # her 30.5 cm, and left the lowered waist up to 1.6 cm wider than the chart's
+    P["hips_line"] = C["밑위"] - mf["crotch_hip_diff"]
 for k, v in P.items():
     body.params[k] = v
 body.eval_dependencies()
@@ -123,22 +126,23 @@ def bottom_len(p):
     # bottom edge = the one with both ends at the lowest y
     lows = [edge_len(s) for s in sp if np.allclose(s[:, 1], s[:, 1].min(), atol=0.5) and abs(s[0, 1] - min(x[:, 1].min() for x in sp)) < 0.5]
     return max(lows) if lows else np.nan
+def crotch(p):
+    """the crotch point: of the two corners a line joins to the hem, the lower. Until 2026-12-27 it was looked for between half and .8 of the panel's
+    height: not found on a low rise, and taken elsewhere on shorts"""
+    V = np.array(p["vertices"], float); hem = set(np.nonzero(V[:, 1] < V[:, 1].min() + 0.5)[0])
+    return V[min((k for e in p["edges"] if len(hem & set(e["endpoints"])) == 1 for k in set(e["endpoints"]) - hem), key=lambda k: V[k, 1])]
+
+
 def front_rise(p):
     """top of the front panel down to its crotch point (cm)."""
-    V = np.array(p["vertices"], float)
-    band = np.nonzero((V[:, 1] > 0.5 * V[:, 1].max()) & (V[:, 1] < 0.8 * V[:, 1].max()))[0]
-    k = band[np.argmax(np.abs(V[band, 0] - V[0, 0]))]
-    return float(np.concatenate(panel_poly(p))[:, 1].max() - V[k, 1])
+    return float(np.concatenate(panel_poly(p))[:, 1].max() - crotch(p)[1])
 
 
 def leg_girth(pf, pb):
     """leg girth at the crotch line: front + back panel width across the crotch point (GarmentCode: hips/2 + extension)."""
     g = 0.0
     for p in (pf, pb):
-        V = np.array(p["vertices"], float)
-        band = np.nonzero((V[:, 1] > 0.5 * V[:, 1].max()) & (V[:, 1] < 0.8 * V[:, 1].max()))[0]
-        k = band[np.argmax(np.abs(V[band, 0] - V[0, 0]))]          # crotch point: farthest from the hem's side corner
-        cy = V[k, 1]; O = np.concatenate(panel_poly(p))
+        cy = crotch(p)[1]; O = np.concatenate(panel_poly(p))
         A_, B_ = O, np.roll(O, -1, 0); c = (A_[:, 1] - cy + 0.01) * (B_[:, 1] - cy + 0.01) <= 0
         t = (cy - 0.01 - A_[c, 1]) / np.where(np.abs(B_[c, 1] - A_[c, 1]) < 1e-9, 1, B_[c, 1] - A_[c, 1])
         xs = A_[c, 0] + t * (B_[c, 0] - A_[c, 0])
@@ -149,22 +153,17 @@ def leg_girth(pf, pb):
 if STD:
     # 총장 = the side seam from the waist down (the panel's height); 밑단단면 = half the hem of one leg (front + back
     # bottom edges). GarmentCode's build is quick here, so just iterate.
-    f_prev = hm_prev = None; w_prev = lg_prev = None; r_prev = fr_prev = None
+    f_prev = hm_prev = None; w_prev = lg_prev = None
     for it in range(12):
         pf, pb = pat["panels"]["pant_f_r"], pat["panels"]["pant_b_r"]
         ht = np.ptp(np.concatenate(panel_poly(pf))[:, 1]); hm = bottom_len(pf) + bottom_len(pb)
         lg = leg_girth(pf, pb)
         ok_h = abs(ht - C["총장"]) < 0.3; ok_m = "밑단단면" not in C or abs(hm - 2 * C["밑단단면"]) < 0.3
         ok_w = True       # leg set through leg_circ (above); printed to check
-        fr = front_rise(pf); ok_r = not (FIXED and "밑위" in C) or abs(fr - C["밑위"]) < 0.3
+        fr = front_rise(pf); ok_r = "밑위" not in C or abs(fr - C["밑위"]) < 0.3
         print(f"fit {it}: length {ht:.1f} (chart {C['총장']}), hem of a leg {hm:.1f} (chart {2 * C.get('밑단단면', 0)}), leg below crotch {lg:.1f} (target {LEG_TARGET}), front rise {fr:.1f} (chart {C.get('밑위', '-')}) rise v {des['pants']['rise']['v']:.3f}, length v {des['pants']['length']['v']:.3f} flare v {des['pants']['flare']['v']:.3f} width v {des['pants']['width']['v']:.3f}")
         if ok_h and ok_m and ok_w and ok_r:
             break
-        if not ok_r:      # secant on the front rise
-            r0 = des["pants"]["rise"]["v"]
-            sr = (fr - fr_prev) / (r0 - r_prev) if it and r_prev is not None and abs(r0 - r_prev) > 1e-4 else 30.0
-            r_prev, fr_prev = r0, fr
-            des["pants"]["rise"]["v"] = float(np.clip(r0 + (C["밑위"] - fr) / sr, 0.5, 1.0))
         if not ok_w:      # secant on the leg girth below the crotch
             w0 = des["pants"]["width"]["v"]
             sl = (lg - lg_prev) / (w0 - w_prev) if it and w_prev is not None and abs(w0 - w_prev) > 1e-4 else 20.0
@@ -177,10 +176,10 @@ if STD:
             des["pants"]["flare"]["v"] = f0 + (2 * C["밑단단면"] - hm) / slope
         pat = Pants(body, des).assembly().pattern
     pf, pb = pat["panels"]["pant_f_r"], pat["panels"]["pant_b_r"]
-    if "허벅지단면_실측" in C and abs(lg - LEG_TARGET) > 1:
+    if ("허벅지단면_실측" in C or "허벅지단면" in C) and abs(lg - LEG_TARGET) > 1:
         print(f"WARNING: the leg below the crotch is {lg:.1f} cm round, not {LEG_TARGET:.1f}: the hip (or 허리재단단면) holds it wider")
     if not (ok_h and ok_m and ok_r):
-        print(f"WARNING: the pattern does not match the chart (length ok {ok_h}, hem ok {ok_m}, front rise ok {ok_r}: {fr:.1f} vs {C.get('밑위')}); rise is held in [0.5, 1]")
+        print(f"WARNING: the pattern does not match the chart (length ok {ok_h}, hem ok {ok_m}, front rise ok {ok_r}: {fr:.1f} vs {C.get('밑위')})")
 # leg_shape = "straight" (chart top level; jeans, from the flat lay): the leg runs at about the hem's width up to the thigh and widens into
 # the crotch only near the top, as a straight-leg jean does. GarmentCode draws the inseam and outseam as near-straight
 # lines from the crotch to the hem, a cone 10-12 cm too wide at the knee (58 vs 46 round). Each seam from a hem corner

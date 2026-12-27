@@ -15,7 +15,8 @@ import numpy as np
 import side_seam
 
 SAME = .02      # cm: two sides of a seam as long as each other
-DEEP = 25       # cm: a dart's tip lies within this of the waist
+EASE = .1      # cm: a back's side that much shorter is sewn to the front's all the same: a thread's width over the hip
+DEEP = 35       # cm: a dart's tip lies within this of the waist (a front rise of 37 cm has darts 25 deep)
 LEAST = 2       # cm: of the waist, left between two darts or a dart and a seam
 
 
@@ -110,7 +111,7 @@ def let_down(pattern):
     for name, (side, front, fside) in backs(pattern).items():
         q, f = pattern["panels"][name], pattern["panels"][front]
         want = length(f, f["edges"][fside])
-        if length(q, q["edges"][side]) < want - SAME:
+        if length(q, q["edges"][side]) < want - EASE:
             raise SystemExit(f"back_waist: {name}'s side seam is shorter than the front's: {length(q, q['edges'][side]):.2f} against {want:.2f} cm")
         line, darts = waist(q, side)
         at, mid = line[0], line[-1]
@@ -123,7 +124,7 @@ def let_down(pattern):
             cm = (lo + hi) / 2
             q["vertices"] = [[x, y - cm * share.get(i, 0)] for i, (x, y) in enumerate(V.tolist())]
             lo, hi = (cm, hi) if length(q, q["edges"][side]) > want else (lo, cm)
-        if abs(length(q, q["edges"][side]) - want) > SAME:
+        if length(q, q["edges"][side]) - want > SAME:
             raise SystemExit(f"back_waist: {name}'s side seam is more than 8 cm too long")
         out[name] = cm
     return out
