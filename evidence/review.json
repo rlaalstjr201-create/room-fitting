@@ -1,40 +1,15 @@
 {
- "code": "a24f6614b00cc0bf",
- "reviewers": [
-  "ac75b16f20f0ceb4b",
-  "a35452cbb674567ab"
- ],
  "findings": [
   {
-   "title": "the GPU test's gripped strip never slides, so a law without sliding passes",
-   "proved_by": "beam solution: grip x10 off by less than the limit",
-   "fixed": true
-  },
-  {
-   "title": "model() is tested nowhere on the PC: five wrong ways of calling grips() passed",
-   "proved_by": "wrong versions run against the tests",
-   "fixed": true
-  },
-  {
-   "title": "the band of the round test lets a factor of 0.5 to 0.8 through",
-   "proved_by": "12 seeds with wrong factors",
-   "fixed": true
-  },
-  {
-   "title": "exchanged grip and firmer in bending() and a missing divisor pass",
-   "proved_by": "altered source run against the tests",
-   "fixed": true
-  },
-  {
-   "title": "a grip without a firmer above 0 divides by nothing",
-   "proved_by": "grips() run with firmer 0",
-   "fixed": true
-  },
-  {
-   "title": "texts: which fabric beat which, the jeans' marks, t12 not in the log",
-   "proved_by": "compared with LOG.md",
+   "title": "the page test does not see what was set outside, nor the edge's thickness",
+   "proved_by": "three altered callers pass the test",
    "fixed": true
   }
  ],
- "when": "2026-12-27 11:05"
+ "code": "263489ad2104d477",
+ "reviewers": [
+  "a1a71b69d338751ee",
+  "adb1aef22673239f9"
+ ],
+ "when": "2026-12-27 11:49"
 }

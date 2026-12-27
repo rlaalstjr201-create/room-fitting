@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 11:06",
+ "when": "2026-12-27 11:49",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -1969,7 +1969,7 @@
   },
   "test_trouser_page.py 0": {
    "ok": true,
-   "code": "8093e49015309fa8",
+   "code": "28e92abaa82d09de",
    "opened": [
     "drape/body_cross.py",
     "drape/shod_body.py",

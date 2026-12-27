@@ -55,7 +55,7 @@ def parts(job, worn, folder, to):
 def main(job, worn, folder, page):
     with tempfile.TemporaryDirectory(dir=os.path.dirname(job)) as d:      # not elsewhere: export_viewer.py takes the colon of a drive for its own
         given = parts(job, worn, folder, Path(d))
-        env = dict(os.environ, SMOOTH="1", EDGE_MM=str(EDGE_MM))
+        env = dict(os.environ, SMOOTH="1", SEAM_RELAX="0", EDGE_MM=str(EDGE_MM))      # the solver bent its seams: smoothed again, a pressed one is wavy
         done = subprocess.run([sys.executable, "drape/export_viewer.py", page, *given], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8")
     if done.returncode:
         raise SystemExit("trouser_page: no page was made\n" + (done.stdout + done.stderr)[-1500:])
