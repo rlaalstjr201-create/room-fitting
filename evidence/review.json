@@ -1,45 +1,35 @@
 {
- "code": "46b8595c272a223e",
+ "code": "ff3c54684e95c952",
  "reviewers": [
-  "opus reviewer A (fresh, behaviour on 12 real results)",
-  "opus reviewer B (fresh, tests and health)"
+  "a0e011b8ef2523be9",
+  "a486e2ee78c638082"
  ],
  "findings": [
   {
-   "title": "cloth that is nowhere (NaN) and another body's cloth were taken",
-   "proved_by": "b4-wear with one NaN, and poses[2] moved 3 and 10 cm: written; now refused, 12 real results still taken",
+   "title": "a curved waist or hem moved its points up to 9.4 cm on the picture",
+   "proved_by": "curve.py: the elastic pattern with curvature .005 to -.05",
    "fixed": true
   },
   {
-   "title": "the page's smoothing put cloth back through the sole",
-   "proved_by": "b4 drawn: 6 pairs with the sole; now 0 (.5 mm of air)",
+   "title": "the side belt loop bent with the photo's rounded corner",
+   "proved_by": "real jobs: .74 cm of wander over the top 2 cm, .06 after",
    "fixed": true
   },
   {
-   "title": "elastic: null was sent to the GPU's settling",
-   "proved_by": "trousers.plan on such a pattern; now .get",
+   "title": "laid() could be undone and every test passed",
+   "proved_by": "mut.py: four wrong versions passed on seeds 0-2; bitten() catches all",
    "fixed": true
   },
   {
-   "title": "the test could not see which shoe is cleared from",
-   "proved_by": "three wrong versions passed; faults soleless, lifted, plain now fail",
+   "title": "the corner rule could be dropped on the photo's left half",
+   "proved_by": "mut2.py: passed on seeds 0,1; left.py: the added case catches 100 of 100",
    "fixed": true
   },
   {
-   "title": "the instep's height was loosely tested",
-   "proved_by": "5 mm lower passed; now within 3 mm",
-   "fixed": true
-  },
-  {
-   "title": "README, STATUS and LOG said what was no longer so",
-   "proved_by": "read against the code; mended",
-   "fixed": true
-  },
-  {
-   "title": "test_trousers.check had grown to 60 lines",
-   "proved_by": "counted; the product folder's writing moved out",
+   "title": "LOG.md said nothing moves below the crotch",
+   "proved_by": "real.py: 3.0-3.5 px there",
    "fixed": true
   }
  ],
- "when": "2026-12-27 09:35"
+ "when": "2026-12-27 10:17"
 }

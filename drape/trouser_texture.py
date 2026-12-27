@@ -21,6 +21,7 @@ from prep_panels_lib import panel_outline
 WAIST = 3      # pixels: not nearer to the waist's edge in the photo; to the hem's trouser_photo.uneven
 SEAM = 3      # nor to an edge at the side; twice that on the inside of a leg
 OVER_CROTCH = 12      # rows
+CORNER = 12      # rows from the waist down in which the photo's side is rounded: only what lies on the rounding gives way to it, not a belt loop beside it
 DIP = 30, .28      # cm from the waist down in which the dip fades; the share of the width, from the side seam, that has none
 
 LOWEST = .25      # of the trousers' height in the photo: no band hangs down further
@@ -46,10 +47,22 @@ def widths(a, b, y):
     return low, high
 
 
+def rim(P, F):
+    """the edges of flat triangles that only one of them has: (where each begins, where it ends)"""
+    E = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]), axis=1)
+    E, times = np.unique(E, axis=0, return_counts=True)
+    return P[E[times == 1, 0]], P[E[times == 1, 1]]
+
+
 def across(a, b, x, y, outward):
-    """0 on the middle's side of the panel, 1 at the side seam"""
-    low, high = widths(a, b, y)
-    t = np.clip((x - low) / np.maximum(high - low, .1), 0, 1)
+    """0 on the middle's side of the cloth, 1 at the side seam, by the cloth that is there: what a dart or a seam took away behind is missing evenly all along,
+    as a belt gathers it. With the photo cut away in one place a loop over a dart was bent, and half of the one in the middle was gone (2026-12-27).
+    a, b: the cloth's rim"""
+    t, top, bottom = np.empty(len(y)), max(a[:, 1].max(), b[:, 1].max()), min(a[:, 1].min(), b[:, 1].min())
+    for j, at in enumerate(np.clip(y, bottom + .02, top - .02)):
+        m = (a[:, 1] <= at) != (b[:, 1] <= at)
+        ends = np.sort(a[m, 0] + (at - a[m, 1]) / (b[m, 1] - a[m, 1]) * (b[m, 0] - a[m, 0])).reshape(-1, 2)
+        t[j] = np.clip(x[j] - ends[:, 0], 0, ends[:, 1] - ends[:, 0]).sum() / max(np.ptp(ends, axis=1).sum(), .1)
     return t if outward > 0 else 1 - t
 
 
@@ -72,9 +85,10 @@ def placed(t, y, photo, image_right, dip):
     row = np.clip((y.max() - y) / tall, 0, 1) * (bottom - top - WAIST - trouser_photo.uneven(bottom - top)) + WAIST
     r = row.round().astype(int)
     inner, outer = (trouser_photo.INNER_RIGHT, trouser_photo.RIGHT) if image_right else (trouser_photo.INNER_LEFT, trouser_photo.LEFT)
-    middle, side = sides[r, inner], sides[r, outer]
-    off = SEAM * np.sign(side - middle)
-    column = (middle + 3 * off * (r > crotch - top - OVER_CROTCH)) * (1 - t) + (side - off) * t
+    middle, side, square = sides[r, inner], sides[r, outer], sides[np.maximum(r, CORNER), outer]
+    way = np.sign(side - middle)
+    column = (middle + 3 * SEAM * way * (r > crotch - top - OVER_CROTCH)) * (1 - t) + (square - SEAM * way) * t
+    column = way * np.minimum(way * column, way * side - SEAM)
     row = row + dip * np.clip((1 - t) / (1 - DIP[1]), 0, 1) * np.clip(1 - (y.max() - y) / DIP[0], 0, 1)
     return column, row + top
 
@@ -95,12 +109,17 @@ def laid(job, names, pattern, photos, dip):
         x, y = UV[q].T
         right = job["V"][q[x.argmax()], 0] > job["V"][q[x.argmin()], 0]      # the panel's x runs to the wearer's left, which is where V's x grows
         outward = 1 if right == left else -1
+        if any("curvature" in pattern["panels"][n]["edges"][i] for i in trouser_edges.waist(pattern, n) + trouser_edges.hem(pattern, n)):
+            raise ValueError(f"{n}: its waist or its hem is curved: across() takes them straight")
         a, b = outline(pattern["panels"][n])
         low, from_ = job["low"][q] * 100, trouser_edges.fork(pattern, n)
         if another(UV[q], a, b, from_):
             raise ValueError(f"the pattern of the photo is not this cloth's: {n}")
         y = y + low * np.clip((y - from_) / (y.max() - low - from_), 0, 1)      # a waist cut slanting lies level in the photo
-        column, row = placed(across(a, b, x, y, outward), y, photos[back][1], left != back, 0 if back else dip)
+        whole = np.c_[UV[:, 0], np.zeros(len(UV))]
+        whole[q, 1] = y
+        t = across(*rim(whole, job["F"][(job["pid"][job["F"]] == k).all(1)]), x, y, outward)
+        column, row = placed(t, y, photos[back][1], left != back, 0 if back else dip)
         uv[q] = np.c_[(column + wide[0] * back) / sum(wide), row / len(atlas)]
     return atlas, uv
 

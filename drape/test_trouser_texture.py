@@ -2,15 +2,17 @@
   (1) the side seams lie on the photo's outer edge and the middle on its inner one, just inside
   (2) the wearer's left leg is on the right of the front photo and on the left of the back one, however a panel was drawn
   (3) the waist is at the photo's waist and the hem at its hem; what was cut slanting at the waist lies level; the front's middle is as much lower as it is told
-  (4) a pattern that is not this cloth's and a dip further down than a band hangs are refused
+  (4) a pattern that is not this cloth's, one whose waist or hem is curved and a dip further down than a band hangs are refused
   (5) the command writes a picture with both photos side by side in which each point finds its own photo
   (6) with photos of someone in them, the picture is in the tones worn_tone.py gives for those photos, the waist and the hem where they were said to be
+  (7) over a dart the photo is not cut away: each point has its share of the cloth that is left at its height, the two sides of the dart the same place
 Planted faults that must fail: FAULT=mirror (left and right legs exchanged), inside (a panel laid the wrong way round), slant (a slanting waist left so),
 dip (forgotten), back (the back's points in the front's photo), edge (no distance from the photo's edges), upside (the hem at the waist), told (the dip not
 read), high (the legs levelled with the waist), other (another's pattern taken), thigh (looked at only where
 it is widest), deep (any dip taken),
 clear (a cut-out laid on black), tone (the worn photos not used), low (the waist and the hem not in the photo's rows),
-below (a hem under the picture).
+below (a hem under the picture), gone (what a dart took away cut out of the photo), round (a loop
+bent with the photo's corner), sag (a curved waist taken), level (the cut waist looked for where it is not).
 Run: python drape/test_trouser_texture.py <seed>"""
 import contextlib
 import io
@@ -33,13 +35,17 @@ import trouser_panels
 import trouser_texture as T
 import worn_tone
 
-FAULTS = {"mirror": ("left != back, 0 if", "left == back, 0 if"), "inside": ("outward = 1 if right == left else -1", "outward = 1"),
+FAULTS = {"level": ("whole[q, 1] = y", "whole[q, 1] = UV[q, 1]"),
+          "gone": (".reshape(-1, 2)\n", "[None, [0, -1]]\n"),
+          "mirror": ("left != back, 0 if", "left == back, 0 if"), "inside": ("outward = 1 if right == left else -1", "outward = 1"),
           "slant": ("        y = y + low * np", "        y = y + 0 * np"), "dip": ("0 if back else dip)", "0)"), "back": ("wide[0] * back", "0"),
           "clear": ('im.size, "white"', 'im.size, "black"'), "thigh": ("STEP = 5", "STEP = 500"), "other": ("if another(UV[q], a, b, from_):", "if False:"),
           "tone": ('if about.get("worn"):', "if False:"), "low": ('w["bottom"] * len(im)', 'w["bottom"]'), "below": ('w["bottom"] <= 1:', 'w["bottom"]:'),
           "deep": ("if not 0 <= dip <= LOWEST * (bottom - top):", "if False:"),
           "told": ('about.get("front_dip", 0)', "0"), "high": ("trouser_edges.fork(pattern, n)", "0"),
-          "edge": ("SEAM * np.sign(side - middle)", "0 * middle"), "upside": ("(y.max() - y) / tall", "(y - y.min()) / tall")}
+          "edge": ("way * side - SEAM", "way * side"),
+          "round": ("np.maximum(r, CORNER)", "r"), "sag": ("if any(\"curvature\"", "if False and any(\"curvature\""),
+          "upside": ("(y.max() - y) / tall", "(y - y.min()) / tall")}
 if FAULT:
     text = pathlib.Path(T.__file__).read_text(encoding="utf-8")
     assert text.count(FAULTS[FAULT][0]) == 1, "the fault has no place in the code any more"
@@ -112,7 +118,11 @@ def refused(seed, r):
     by = r.choice([-1, 1]) * r.uniform(1.5, 5)
     slim = dict(pattern, panels=pattern["panels"] | {n: dict(pattern["panels"][n], vertices=[
         [x + by * np.sign(x - middle) * (y < foot), y] for x, y in pattern["panels"][n]["vertices"]])})
-    bad = {"another hem": (slim, 5), "wider": (moved(lambda x, y: [x * wide, y]), 5), "elsewhere": (moved(lambda x, y: [x + far, y]), 5),
+    bent = json.loads(json.dumps(pattern))
+    level = trouser_edges.waist(pattern, n) + trouser_edges.hem(pattern, n)
+    bent["panels"][n]["edges"][int(r.choice(level))]["curvature"] = dict(type="quadratic", params=[[.5, .02]])
+    bad = {"a curved edge": (bent, 5),
+           "another hem": (slim, 5), "wider": (moved(lambda x, y: [x * wide, y]), 5), "elsewhere": (moved(lambda x, y: [x + far, y]), 5),
            "higher": (moved(lambda x, y: [x, y + far]), 5), "a dip of 5000": (pattern, 5000), "a dip upwards": (pattern, -5), "no number": (pattern, np.nan)}
     for what, (p, dip) in bad.items():
         try:
@@ -120,6 +130,54 @@ def refused(seed, r):
         except ValueError:
             continue
         raise AssertionError((seed, what, "not refused"))
+
+
+def gathered(r):
+    """a sheet with a wedge cut out from its upper edge down"""
+    wide, tall, deep, mouth, n, m = r.uniform(20, 30), r.uniform(20, 40), r.uniform(5, 15), r.uniform(1, 4), 12, 25
+    left, y = r.uniform(5, wide - 5 - mouth), np.linspace(0, tall, m)
+    gap = mouth * np.clip((y - tall + deep) / deep, 0, 1)
+    P = np.concatenate([np.stack([np.linspace(a, b, n), np.broadcast_to(y, (n, m))], 2) for a, b in ((0 * y, left - gap / 2), (left + gap / 2, 0 * y + wide))])
+    i, F = np.arange(2 * n * m).reshape(2 * n, m), []
+    for q in (i[:n], i[n:]):
+        a, b, c, d = (x.ravel() for x in (q[:-1, :-1], q[1:, :-1], q[1:, 1:], q[:-1, 1:]))
+        F += [np.c_[a, b, c], np.c_[a, c, d]]
+    F = np.concatenate(F)
+    F = np.where((F >= n * m) & (F < n * m + m) & (gap[F % m] == 0), F - m, F)      # below the wedge it is one sheet
+    want = ((P[:, :, 0] - gap * (np.arange(2 * n) >= n)[:, None]) / (wide - gap)).ravel()
+    P = P.reshape(-1, 2)
+    t = T.across(*T.rim(P, F), *P.T, 1)
+    assert np.abs(t - want).max() < .003, (wide, tall, deep, mouth, "over a dart", np.abs(t - want).max())
+    assert np.allclose(T.across(*T.rim(P, F), *P.T, -1), 1 - t), "counted from the other side"
+
+
+def bitten(r):
+    """a triangle taken out of the back's waist: the points there share the photo's width by the cloth that is left"""
+    J, names, pattern, number = cloth(r)
+    n = "pant_b_l"
+    on = (J["pid"] == names.index(n)) & (beside(J["UV"] * 100, *made.E.corners(pattern, n, number[n]["waist"])) < .02)
+    f = r.choice(np.nonzero(on[J["F"]].sum(1) == 2)[0])
+    _, uv = T.laid(J | {"F": np.delete(J["F"], f, 0)}, names, pattern, [straight(r), straight(r)], 9)
+    q = np.nonzero(on)[0][np.argsort(J["UV"][on, 0])]
+    step = np.diff(J["UV"][q, 0]) * ~np.isin([q[:-1], q[1:]], J["F"][f]).all(0)
+    got = np.abs(uv[q, 0] - uv[q[0], 0])
+    assert np.abs(got / got[-1] - np.r_[0, np.cumsum(step)] / step.sum()).max() < .01, "the waist's share of the photo"
+
+
+def cornered(r):
+    """the photo's waist ends in a rounding: what lies beside it goes straight up, and nothing lies outside the cloth"""
+    top, bottom, crotch, sides = straight(r)[1]
+    deep, by = int(r.integers(4, 12)), r.uniform(4, 15)
+    sides[:, 3] = 500
+    sides[:, 3] -= by * np.clip(1 - np.arange(len(sides)) / deep, 0, 1) ** 2
+    y = np.linspace(0, 100, 2000)
+    for t, right in ((r.uniform(0, .9), True), (1., True), (r.uniform(0, .9), False), (1., False)):
+        column, row = T.placed(np.full(2000, t), y, (top, bottom, crotch, sides if right else 600 - sides[:, ::-1]), right, 0)
+        column = column if right else 600 - column
+        rows = row.round().astype(int) - top
+        near = rows < 50
+        assert t == 1 or np.ptp(column[near]) < 1e-6, (by, deep, "a line beside the corner is bent by", np.ptp(column[near]))
+        assert (column[near] <= sides[rows[near], 3] - T.SEAM + 1e-6).all(), (by, deep, "outside the cloth")
 
 
 def forked(r):
@@ -231,7 +289,11 @@ if __name__ == "__main__":
         check((start, n), np.random.default_rng((start, n)))
     for n in range(20):
         forked(np.random.default_rng((start, n)))
+    for n in range(20):
+        gathered(np.random.default_rng((start, n)))
+        cornered(np.random.default_rng((start, n)))
     for n in range(6):
+        bitten(np.random.default_rng((start, n)))
         refused((start, n), np.random.default_rng((start, 40 + n)))
     command(np.random.default_rng(start))
     print("ok 12 pairs of trousers laid on their photos")

@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 09:45",
+ "when": "2026-12-27 10:18",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -1869,7 +1869,7 @@
   },
   "test_trouser_texture.py 0": {
    "ok": true,
-   "code": "08d4777e4046cdb5",
+   "code": "3e64c03a86289441",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1983,7 +1983,7 @@
   },
   "test_trouser_texture.py 1": {
    "ok": true,
-   "code": "08d4777e4046cdb5",
+   "code": "3e64c03a86289441",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
