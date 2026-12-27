@@ -1,10 +1,9 @@
 {
- "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 11:58",
+ "when": "2026-12-27 16:06",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
-   "code": "75a4c0bb55326f8b",
+   "code": "c31fe9f4766b86e4",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -19,7 +18,7 @@
   },
   "test_lamp_shade.py 1": {
    "ok": true,
-   "code": "75a4c0bb55326f8b",
+   "code": "c31fe9f4766b86e4",
    "opened": [
     "drape/export_viewer.py",
     "drape/exposure.py",
@@ -104,7 +103,7 @@
   },
   "test_cut_tee.py 0": {
    "ok": true,
-   "code": "d401e4929bf09c5c",
+   "code": "9a30243fdce48771",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -116,7 +115,7 @@
   },
   "test_cut_tee.py 1": {
    "ok": true,
-   "code": "d401e4929bf09c5c",
+   "code": "9a30243fdce48771",
    "opened": [
     "drape/make_tee.py",
     "drape/prep_panels_lib.py",
@@ -128,7 +127,7 @@
   },
   "gpu/test_creased.py 0": {
    "ok": true,
-   "code": "89d32d703bee1d2f",
+   "code": "6b787f70203d1739",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -421,7 +420,7 @@
   },
   "test_gates.py": {
    "ok": true,
-   "code": "9b71169e6d72798c",
+   "code": "4ba1a6db1e4ed235",
    "opened": [
     "drape/judge_record.py",
     "drape/print_check.py",
@@ -528,7 +527,7 @@
   },
   "test_gate_program.py": {
    "ok": true,
-   "code": "cde1672fefbefc70",
+   "code": "a651c25ec4e21c45",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -540,7 +539,7 @@
   },
   "test_gate_program.py 1": {
    "ok": true,
-   "code": "cde1672fefbefc70",
+   "code": "a651c25ec4e21c45",
    "opened": [
     "drape/fabrics.json",
     "drape/gpu/garment_steps.py",
@@ -599,7 +598,7 @@
   },
   "test_claude_read.py": {
    "ok": true,
-   "code": "5d72eee6803c3e7a",
+   "code": "c5bec5b27fabe14c",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -613,7 +612,7 @@
   },
   "test_claude_read.py 1": {
    "ok": true,
-   "code": "5d72eee6803c3e7a",
+   "code": "c5bec5b27fabe14c",
    "opened": [
     "drape/claude_read.py",
     "drape/cloth_mask.py",
@@ -893,7 +892,7 @@
   },
   "test_weld.py": {
    "ok": true,
-   "code": "dfaf62c12144bf21",
+   "code": "c35f362737501b57",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_weld.py"
@@ -902,7 +901,7 @@
   },
   "test_loop_subdivide.py": {
    "ok": true,
-   "code": "ca37db85c7f6f411",
+   "code": "af26c54c4f14d5b7",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_loop_subdivide.py"
@@ -917,7 +916,7 @@
   },
   "test_viewer_light.py": {
    "ok": true,
-   "code": "48618babe1a5e94c",
+   "code": "30364500509df68c",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -927,7 +926,7 @@
   },
   "test_viewer_light.py 1": {
    "ok": true,
-   "code": "48618babe1a5e94c",
+   "code": "30364500509df68c",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_light.py",
@@ -937,7 +936,7 @@
   },
   "test_exposure.py 0": {
    "ok": true,
-   "code": "e8b8b7d3f38a5667",
+   "code": "610a351677ac5522",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -971,7 +970,7 @@
   },
   "test_exposure.py 1": {
    "ok": true,
-   "code": "e8b8b7d3f38a5667",
+   "code": "610a351677ac5522",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1005,7 +1004,7 @@
   },
   "test_viewer_frame.py": {
    "ok": true,
-   "code": "9a00103e364a7392",
+   "code": "658a114ac23932c7",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -1017,7 +1016,7 @@
   },
   "test_viewer_frame.py 1": {
    "ok": true,
-   "code": "9a00103e364a7392",
+   "code": "658a114ac23932c7",
    "opened": [
     "drape/export_viewer.py",
     "drape/test_viewer_frame.py",
@@ -1059,7 +1058,7 @@
   },
   "test_stand_out.py": {
    "ok": true,
-   "code": "5405f09448a67f3e",
+   "code": "99dc7eb53ce05968",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -1076,7 +1075,7 @@
   },
   "test_stand_out.py 1": {
    "ok": true,
-   "code": "5405f09448a67f3e",
+   "code": "99dc7eb53ce05968",
    "opened": [
     "drape/cloth_pieces.py",
     "drape/exposure.py",
@@ -1111,7 +1110,7 @@
   },
   "test_stages.py 0": {
    "ok": true,
-   "code": "a6d54a3056907967",
+   "code": "043384ee33ddaf81",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1146,7 +1145,7 @@
   },
   "test_stages.py 1": {
    "ok": true,
-   "code": "a6d54a3056907967",
+   "code": "043384ee33ddaf81",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1231,7 +1230,7 @@
   },
   "test_product_build.py": {
    "ok": true,
-   "code": "6139979c374130a2",
+   "code": "d954edbc31b316b8",
    "opened": [
     "drape/armhole_seam.py",
     "drape/back_neck.py",
@@ -1271,7 +1270,7 @@
   },
   "test_related.py 0": {
    "ok": true,
-   "code": "08ce2f6ae908c210",
+   "code": "6d9f8c2d3199184e",
    "opened": [
     "drape/related.py",
     "drape/related_trace/sitecustomize.py",
@@ -1281,7 +1280,7 @@
   },
   "test_related.py 1": {
    "ok": true,
-   "code": "08ce2f6ae908c210",
+   "code": "6d9f8c2d3199184e",
    "opened": [
     "drape/related.py",
     "drape/related_trace/sitecustomize.py",
@@ -1970,7 +1969,7 @@
   },
   "test_trouser_page.py 0": {
    "ok": true,
-   "code": "37da73acdb4a7358",
+   "code": "a264074c2b5caf51",
    "opened": [
     "drape/body_cross.py",
     "drape/shod_body.py",

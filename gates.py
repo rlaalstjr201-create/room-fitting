@@ -3,7 +3,7 @@ product_build, so that nothing here depends on anyone remembering it (user, 2026
 not forgotten"). Evidence is tied to a hash of what it was made for: change the code or the garment and it is void.
 
   python gates.py tests                     run the tests in TESTS that the changed code reaches (drape/related.py), write evidence/tests.json
-  python gates.py tests all                 run every test in TESTS: needed once before a push
+  python gates.py tests all                 run every test in TESTS, whatever changed (no gate asks for it)
   python gates.py gpu <output.txt>          file the cloth solver's tests, run on the GPU host (drape/HARNESS.md): the EVIDENCE lines
                                             of ppf_tests.py. Needed: test 0 and test 1 PASS, and test 0 FAIL with each planted fault
   python gates.py review                    print the hash of the code as it is, to give to the reviewers
@@ -22,7 +22,7 @@ not forgotten"). Evidence is tied to a hash of what it was made for: change the 
                                             start with its brief, hold none of the notes and show one model (JUDGING.md)
   python gates.py release <name>            the garment's inventory status: "ok" only with every gate met
   python gates.py commit                    (pre-commit hook) refuse staged pipeline code without tests and review
-  python gates.py push                      (pre-push hook) refuse code on which not every test has run"""
+  python gates.py push                      (pre-push hook) refuse code that is not committed as tested, or that a related test has not passed"""
 import sys, os, re, json, hashlib, subprocess, time, pathlib, shutil, secrets, zlib, base64
 
 SAME = 0.002      # share of the six pictures' points that must differ from a refused pack's before new judges are asked
@@ -170,24 +170,20 @@ def unlisted():
 
 
 def tests(every=False):
-    """runs the tests that the code changed since their last result reaches (every: all of them, as before a push); each result is kept as it comes"""
+    """runs the tests that the code changed since their last result reaches (every: all of them); each result is kept as it comes"""
     if told := unlisted():
         print(told)
         return False
-    whole, now, old = sha(code_files()), related().digests(ROOT, code_files()), load(EV / "tests.json")
-    filed = {t: v for t, v in old.get("tests", {}).items() if t in TESTS}
+    now = related().digests(ROOT, code_files())
+    filed = {t: v for t, v in load(EV / "tests.json").get("tests", {}).items() if t in TESTS}
     before = unmet(now, filed)      # once: asked for each test it took 150 s (code review, 2026-12-24)
     todo = [t for t in TESTS if every or t in before or not filed[t]["ok"]]
-    full = None if every else old.get("full")      # the set's last pass does not outlive a failure
     print(f"{len(todo)} of {len(TESTS)} tests: " + ("all" if every else "those the changed code reaches, and those that failed"), flush=True)
     for t, r in related().run(ROOT, now, todo):
         filed[t] = r
-        put(EV / "tests.json", {"full": full, "when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
+        put(EV / "tests.json", {"when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
         print("ok  " if r["ok"] else "FAIL", t, "" if r["ok"] else r["tail"], flush=True)
-    good = all(filed[t]["ok"] for t in TESTS) and not unmet(now, filed)
-    if every and good:
-        put(EV / "tests.json", {"full": whole, "when": time.strftime("%Y-%m-%d %H:%M"), "tests": filed})
-    return good
+    return all(filed[t]["ok"] for t in TESTS) and not unmet(now, filed)
 
 
 def related():
@@ -202,17 +198,17 @@ def unmet(now, filed):
 
 
 def push():
-    """before a push every test has run once on the code as it is, and that code is the committed one: a use that drape/related.py does not see comes out here"""
+    """before a push the code is the committed one and every test that it reaches has passed on it, as at a commit (the whole set until 2026-12-27; user: only what the change reaches)"""
     ours = {p.relative_to(ROOT).as_posix() for p in code_files()}
     changed = subprocess.run(["git", "status", "--porcelain", "-uall", "--no-renames", "-z"], cwd=ROOT, capture_output=True, check=True).stdout.decode("utf-8").split("\0")
     if open_ := [x[3:] for x in changed if x and (x[3:] in ours or x[3:].startswith("drape/") and x[3:].endswith((".py", ".sh")))]:
         print("push refused: the tests ran on the files on disk, and these are not committed as they are there: " + ", ".join(open_))
         return False
-    t = load(EV / "tests.json")
-    if t.get("full") == sha(code_files()) and not unmet(related().digests(ROOT, code_files()), t["tests"]) and all(t["tests"][k]["ok"] for k in TESTS):
-        return True
-    print("push refused: not every test has passed on this code (a commit runs only the related ones): python gates.py tests all")
-    return False
+    filed = load(EV / "tests.json").get("tests", {})
+    if unmet(related().digests(ROOT, code_files()), filed) or not all(filed[k]["ok"] for k in TESTS):
+        print("push refused: a test that this code reaches has not passed on it: python gates.py tests")
+        return False
+    return True
 
 
 def gpu_sha():

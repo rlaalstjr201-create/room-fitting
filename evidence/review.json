@@ -1,15 +1,18 @@
 {
+ "code": "4d4f179acc7d68d3",
+ "reviewers": [
+  "af7825afdb02b8ebe",
+  "a21b28e9a6b5bed2f"
+ ],
  "findings": [
   {
-   "title": "the fault that refuses legs lying together is not caught at seed 2, and LONG .17 or .22 pass",
-   "proved_by": "run at seeds 0 to 8",
+   "title": "LOG.md said only files opened by a non-Python program are missed; data files that tests read are too",
+   "proved_by": "a truth point changed: push passes, tests all fails",
    "fixed": true
   }
  ],
- "code": "9d223a2586942360",
- "reviewers": [
-  "a1a71b69d338751ee",
-  "adb1aef22673239f9"
+ "dropped": [
+  "a syntax error committed past the commit hook makes push end in a traceback and not in 'push refused': the push is still blocked, which is what the change must do"
  ],
- "when": "2026-12-27 11:57"
+ "when": "2026-12-27 16:23"
 }

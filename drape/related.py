@@ -1,7 +1,8 @@
 """Which tests a change of code reaches, so that a commit runs those and not all of them (user, 2026-12-24: "only the related tests at a commit").
 A test uses: itself, what it imports and what that imports, the code files it names in its own text and what those import, and every code file it opened
 when it last ran (related_trace/sitecustomize.py writes them down, in the programs it starts too). Its result holds while all of these are as they were.
-What stays unseen: a file only opened by a program that is no Python, or never opened before. So the whole set runs before a push (gates.py push)."""
+What stays unseen: a file only opened by a program that is no Python, or never opened before.
+Only `gates.py tests all` finds that, and no gate asks for it (user, 2026-12-27: a push too runs only what the change reaches)."""
 import ast
 import hashlib
 import os

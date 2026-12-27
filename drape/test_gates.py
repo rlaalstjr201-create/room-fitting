@@ -3,7 +3,7 @@ released and a commit let through; take away or spoil any one piece, in any orde
 A pack for the blind judge is made only of the garment's own page as it is now, served as it is, all six views different, with the product's own flat photographs; a garment
 turned down is not judged again as it is, nor after a change nobody can see, and it takes two judges, each asked once and each of them content.
 A released garment's entry has its viewer link; a refused one has none. The quality file is made by the gate itself.
-Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, norelated, nopush, stampblind, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
+Run: python drape/test_gates.py [seed]     FAULT=<name of a spoiler>, norelated, nopush, pushfailing, stampblind, pack, framed, judgesfixed, unframed, or a key of JUDGE makes gates.py blind to it: the test must fail"""
 import sys, os, json, pathlib, subprocess, tempfile, importlib.util, contextlib, io, base64, re
 import numpy as np
 REPO = pathlib.Path(__file__).resolve().parents[1]; seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0; FAULT = os.environ.get("FAULT", ""); rng = np.random.default_rng(seed); bad = []
@@ -12,8 +12,13 @@ if FAULT == "remarks":      # what the judges say twice holds nobody up
     src = src.replace("if held := remarks().before_judges(name, EV):", "if held := False:")
 if FAULT == "norelated":      # no test is asked for
     src = src.replace("    return related().stale(ROOT, now, TESTS, filed)", "    return []")
+PUSH = "    if unmet(related().digests(ROOT, code_files()), filed) or not all("
 if FAULT == "nopush":
-    src = src.replace('.get("full") == sha(code_files())', ' is not None')
+    assert src.count(PUSH) == 1
+    src = src.replace(PUSH, "    if not all(")
+if FAULT == "pushfailing":
+    assert src.count(PUSH) == 1
+    src = src.replace(PUSH + 'filed[k]["ok"] for k in TESTS)', "    if unmet(related().digests(ROOT, code_files()), filed)")
 if FAULT == "stampblind":      # a check of the cloth left out of the pass's stamp
     assert src.count('"hem_roll", ') == 1
     src = src.replace('"hem_roll", ', '')
@@ -98,10 +103,10 @@ def judged():
 
 
 def ran():
-    """the one test, passed on the code as it is, and the whole set run"""
+    """the one test, passed on the code as it is"""
     now = g.related().digests(tmp, g.code_files())
     held = {t: {"ok": True, "code": g.related().stamp(g.related().Reach(tmp, now).of(t), now)} for t in g.TESTS}
-    g.put(g.EV / "tests.json", {"full": g.sha(g.code_files()), "tests": held})
+    g.put(g.EV / "tests.json", {"tests": held})
 
 
 def reviewed():
@@ -189,18 +194,21 @@ def committed_():
 
 BASE = git("rev-parse", "HEAD").stdout.strip()
 for changed, reached in (("drape/helper_a.py", True), ("drape/helper_b.py", True), ("helper_r.py", True), ("drape/test_a.py", True), ("drape/lone.py", False), ("drape/helper_c.py", False)):
-    reset()      # only the tests that a change reaches are asked for at a commit, every one before a push
+    reset()      # only the tests that a change reaches are asked for, at a commit and before a push
     committed_()
     ran()
     if not call(g.push)[0]:
-        bad.append("a push of code on which every test ran was refused")
+        bad.append("a push of code on which its test ran was refused")
     (tmp / changed).open("a").write("y = 2\n")
     reviewed()
     git("add", "-A")
     if call(g.commit)[0] == reached:
         bad.append(f"{changed} changed and reviewed: commit {'let through though its test did not run on it' if reached else 'refused though no test uses it'}")
     if call(g.push)[0]:
-        bad.append(f"{changed} changed: pushed though not every test ran on it")
+        bad.append(f"{changed} changed: pushed though the change is not committed")
+    committed_()
+    if call(g.push)[0] == reached:
+        bad.append(f"{changed} changed and committed: push {'let through though its test did not run on it' if reached else 'refused though no test uses it'}")
 reset()
 (tmp / "drape/test_a.py").write_text("print('ran')\n")      # tests() runs it once, files it, and does not run it again
 first, again_, every = call(g.tests), call(g.tests), call(g.tests, True)
@@ -222,10 +230,7 @@ for what, code_, data, committed in (("a failure since", "import os\nassert not 
     if data:
         (tmp / "data_bad").write_text("1")
         if call(g.tests, True)[0] or call(g.push)[0]:
-            bad.append("a push was let through although the last full run on this code failed")
-        g.put(g.EV / "tests.json", dict(g.load(g.EV / "tests.json"), full=g.sha(g.code_files())))      # a later related run may fail on the same code
-        if call(g.push)[0]:
-            bad.append("a push was let through with a failing test filed")
+            bad.append("a push was let through although the last run on this code failed")
         (tmp / "data_bad").unlink()
         call(g.tests, True)
         edit("tests.json", lambda d: d["tests"]["test_a.py 0"].update(code=None))
