@@ -9,7 +9,7 @@ GAP = 6      # pixels
 WHITE, EDGE = .5, .14      # from the cloth's colour to the ground's: how near the wedge between the legs comes in its middle, and where it ends
 ONE = .06      # of the height: so near the hem a row may cross one leg only, where the photo is turned or a hem lies higher
 UNEVEN, TALL = 6, 790      # pixels, and more in trousers taller than that: one leg that ends so much higher than the other would show the ground at its hem
-LONG = .25      # of the height: shorter legs are none, but a hem that was cut or drawn
+LONG = .2      # of the height: legs seen apart over less than that are none, but a hem that was cut or drawn. Wide legs lie side by side far down
 SHADE = .01      # of the height: the cloth's own shade on the ground is no wider
 LEFT, INNER_LEFT, INNER_RIGHT, RIGHT = range(4)      # the columns of `sides`, as seen in the photo
 

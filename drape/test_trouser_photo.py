@@ -5,12 +5,13 @@
       so is any colour on any other
   (4) a button lying beside them and a hole in the cloth change nothing, nor does light cloth; legs that do not part, or only at the hem, and
       trousers cut off by the photo's edge are refused, not guessed
-  (5) the shade the trousers throw on the ground beside them is no cloth: the outer edges are where they were
+  (5) wide legs that lie against each other down to a fifth of the height above the hem are read, two from there on
+  (6) the shade the trousers throw on the ground beside them is no cloth: the outer edges are where they were
 Planted faults that must fail: FAULT=shade (taken for cloth), broad (an edge moved however far), bites (each row by itself), beyond (a pixel too far), ends
 (left at waist and hem), dim (a dark shade taken for cloth), closed (the wedge not looked for), specks (everything that is not ground taken), torn (holes
 left), ground (white taken for the ground), swapped (the inner edges exchanged), joined (not refused), bright (cloth taken for black), one (a row through one
 leg taken for the crotch), light (the ground taken for the lighter), far (a turned photo taken), near (ragged cloth taken), size (as near to a large photo's
-hem), cut (cut off, not refused).
+hem), cut (cut off, not refused), high (legs that lie together refused).
 Run: python drape/test_trouser_photo.py <seed>"""
 import os
 import pathlib
@@ -32,7 +33,7 @@ FAULTS = {"shade": ("    out_of_shade(far[top:bottom + 1], sides)\n", ""), "broa
           "specks": ("(parts == np.bincount(parts.ravel())[1:].argmax() + 1)", "(parts > 0)"),
           "torn": ("mask = binary_fill_holes(", "mask = ("), "ground": ("ground = np.median", "ground = 0 * np.median"),
           "swapped": ("return x[0], x[k], x[k + 1], x[-1]", "return x[0], x[k + 1], x[k], x[-1]"),
-          "joined": ("crotch > (1 - LONG) * len(sides)", "crotch >= len(sides)"),
+          "joined": ("crotch > (1 - LONG) * len(sides)", "crotch >= len(sides)"), "high": ("LONG = .2 ", "LONG = .25 "),
           "bright": ("dark = np.median(", "dark = 0 * np.median("),
           "cut": ("if top == 0 or", "if False and")}
 if FAULT:
@@ -170,11 +171,25 @@ def near(seed, r):
     assert said >= 3, (seed, "cloth of the ground's colour taken")
 
 
+def touching(seed, r, first):
+    """wide legs that lie against each other far below the crotch: read, their outer edges and the part where they are two"""
+    im, top, bottom, crotch, edges = drawn(r)
+    low = bottom - int((.212 if first else r.uniform(.21, .3)) * (bottom - top))
+    ink = im[top + 40, int(edges[top + 40].mean())]
+    for y in range(crotch - 5, low):
+        im[y, int(edges[y, 1]) - 3:int(edges[y, 2]) + 4] = ink
+    a, _, c, sides = P.rows(im)
+    want = edges[a:a + len(sides)]
+    assert abs(c - low) < 14, (seed, "the legs part at", c, "not", low)
+    assert np.abs(sides - want)[4:-4][:, [P.LEFT, P.RIGHT]].max() < 2.5, (seed, "an outer edge")
+    assert np.abs(sides - want)[low - a + 12:-4].max() < 3.5, (seed, "an inner edge")
+
+
 def refused(r):
     im, top, bottom, crotch, edges = drawn(r)
     left = int(edges[bottom, 0]) + 8
     stub = im.copy()      # joined nearly down to the hem
-    low = bottom - int(.15 * (bottom - top))
+    low = bottom - int(.185 * (bottom - top))
     for y in range(crotch - 5, low):
         stub[y, int(edges[y, 1]) - 3:int(edges[y, 2]) + 4] = im[top + 40, int(edges[top + 40].mean())]
     cut = {"below": im[:bottom - 20], "above": im[top + 9:], "at the side": im[:, left:]}
@@ -194,6 +209,7 @@ if __name__ == "__main__":
     for n in range(4):
         turned((start, n), np.random.default_rng((start, 70 + n)))
         larger((start, n), np.random.default_rng((start, 130 + n)))
+        touching((start, n), np.random.default_rng((start, 150 + n)), n == 0)
         near((start, n), np.random.default_rng((start, 110 + n)))
         coloured((start, n), np.random.default_rng((start, 90 + n)))
     refused(np.random.default_rng(start))

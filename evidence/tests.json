@@ -1,6 +1,6 @@
 {
  "full": "0d424dae3d70ce4c",
- "when": "2026-12-27 11:57",
+ "when": "2026-12-27 11:58",
  "tests": {
   "test_lamp_shade.py 0": {
    "ok": true,
@@ -1851,7 +1851,7 @@
   },
   "test_trouser_photo.py 0": {
    "ok": true,
-   "code": "c06e50e6add53aa2",
+   "code": "cd67cf32c45bdae6",
    "opened": [
     "drape/test_trouser_photo.py",
     "drape/trouser_photo.py"
@@ -1860,7 +1860,7 @@
   },
   "test_trouser_photo.py 1": {
    "ok": true,
-   "code": "c06e50e6add53aa2",
+   "code": "cd67cf32c45bdae6",
    "opened": [
     "drape/test_trouser_photo.py",
     "drape/trouser_photo.py"
@@ -1869,7 +1869,7 @@
   },
   "test_trouser_texture.py 0": {
    "ok": true,
-   "code": "e0dec214e1141ff7",
+   "code": "cdd0c7d83d21bef5",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -1984,7 +1984,7 @@
   },
   "test_trouser_texture.py 1": {
    "ok": true,
-   "code": "e0dec214e1141ff7",
+   "code": "cdd0c7d83d21bef5",
    "opened": [
     "drape/back_waist.py",
     "drape/prep_panels_lib.py",
@@ -2081,7 +2081,7 @@
   },
   "test_seam_tone.py 0": {
    "ok": true,
-   "code": "5add9c43d60fab69",
+   "code": "e9a795a1c3e224c8",
    "opened": [
     "drape/seam_tone.py",
     "drape/test_seam_tone.py",
