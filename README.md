@@ -7,7 +7,7 @@ You usually can't tell if clothes work for you until you try them on in a store,
 I'm building it alone and writing the code with Claude. You can't shop with it yet. Of the seven garments below, only the green tee has passed my own judging. Two pairs of trousers are the newest addition and they're still failing.
 
 <p align="center">
-  <img src="docs/media/walk.gif" width="320" alt="A mannequin in a red printed T-shirt walks slowly and stops">
+  <img src="docs/media/walk.gif" width="560" alt="A mannequin in a red printed T-shirt walks, seen from the front and from the side">
 </p>
 <p align="center"><sub>Cloth simulation moves the shirt. I lifted the print from the product photos.</sub></p>
 
@@ -82,26 +82,31 @@ The main problem is that the clothes don't look real enough. The judges keep say
 
 It also breaks on clothes it hasn't seen. On December 16 I tried 20 new tops and not one made it to the end. After fixing the code I reran 10 T-shirts; 5 finished the simulation and 2 of those passed the quality checks. One top takes about 15 minutes; trousers take longer. Jeans build with one command; the checked pair doesn't yet. I can't do hoodies, shirts or anything with a zip.
 
-Nor can I show that the fit is right, because I haven't yet compared a result with a real person of the same build wearing the same garment. Every body you see here is virtual. I'm still checking how accurately a phone video can measure a real one.
+Nor can I show that the fit is right, because I haven't yet compared a result with a real person of the same build wearing the same garment. The bodies are virtual, except in the newest walking clip: that one has a shape I measured from a phone video, and I'm still checking how accurate that is.
 
 My laptop has 16 GB of memory and no NVIDIA GPU, so every simulation has to fit into the free tiers of Kaggle, Modal and Colab.
 
 ## Walking
 
-NVIDIA's [Kimodo](https://github.com/nv-tlabs/kimodo) repository includes an example motion of someone walking slowly. I put it on a 176 cm body and simulated 8 seconds in the printed tee, which took about 18 minutes on a free T4.
+Getting a shirt to walk without looking like rubber took me four days. These are the stages, oldest first.
 
-| Check | Result |
+![Four walking clips side by side, numbered 1 to 4: the first attempt from the front, then three later ones from the side](docs/media/walk-progress.gif)
+
+1. **December 23, thin rubber.** The simulated cloth never lost any energy as it moved, so it kept wobbling. With air drag and the energy cloth loses when it bends, the hem's swing after stopping dropped from 24 mm to 7 mm at most.
+2. **A new body, a new walk, a faster solver.** I switched to [NeDO](https://github.com/zhojyu/nedo) and left the air out at first. The hem swung 8.3 cm back and forth.
+3. **Wind on the back.** I added air, but it stood still while the body walked into it, like a headwind. The back of the shirt stood 10.1 cm off the body, against 4.9 cm when standing.
+4. **Now.** The air close to the body moves along with it. The other fix was in the solver, which had been stopping before each step was fully worked out. Four times as many steps with a quarter of the iterations costs about the same and follows the forces much better. The hem swings 5.4 cm and the back stays at 5.1 cm.
+
+Clip 1 has a different body, walk and solver from the other three, so compare it by eye only.
+
+The current version covers 6.5 seconds and took about 13 minutes on a free T4. The fabric values are a measured cotton jersey's, except the weight: the shop doesn't give one, so I guessed 200 g/m² where the measured jersey was 146.
+
+| Check on the current version | Result |
 |---|---|
-| Cloth passing through cloth | 0 (7 frames checked) |
-| Cloth more than 4 mm inside the body | 0 (41 frames checked) |
-| Stretch, for 99% of the cloth | 8.6% or less at the worst moment |
-| Does the hem follow F = ma? | correlation 0.969, median error 0.07 g (median acceleration 0.40 g) |
+| Cloth passing through cloth | 1 of 17 frames, in 3 spots |
+| Does the hem follow F = ma? | correlation 0.977, median error 0.09 g (0.49 g before the solver fix) |
 
-To see whether that last check means anything, I ran it on simulations I'd broken on purpose, with no gravity, no air, or double the weight. It caught all of them.
-
-My first version wobbled like thin rubber, because the simulated cloth never lost any energy as it moved. Once I added real air drag and the energy cloth loses when it bends, the hem's swing after stopping dropped from 24 mm to 7 mm at most. I haven't modelled the energy lost in stretching.
-
-The example motion barely swings the arms. The shirt is also an older version than the one in the table, and I've never had a moving garment judged.
+It isn't finished. The hem still accelerates about 20% less than the forces say it should, I haven't modelled the energy lost in stretching, and this is one shirt on one body doing one walk. I've never had a moving garment judged.
 
 ## Changing the size or the body
 
@@ -156,10 +161,11 @@ python -m http.server 8765 --bind 127.0.0.1 --directory viewer
 | Tool | Used for | License |
 |---|---|---|
 | [ppf-contact-solver](https://github.com/st-tech/ppf-contact-solver) (ZOZO) | Cloth simulation | Apache-2.0 |
-| [NeDO](https://github.com/zhojyu/nedo) | Pulling the trousers on | Apache-2.0 |
+| [NeDO](https://github.com/zhojyu/nedo) | Pulling the trousers on, the walking shirt | Apache-2.0 |
 | [GarmentCode](https://github.com/maria-korosteleva/GarmentCode) | Sewing patterns | MIT |
 | [Anny](https://github.com/naver/anny) (NAVER) | Virtual bodies | Apache-2.0, body data CC0 |
-| [Kimodo](https://github.com/nv-tlabs/kimodo) (NVIDIA) | Walking motion (example) | Apache-2.0 |
+| [Kimodo](https://github.com/nv-tlabs/kimodo) (NVIDIA) | Walking motion in the first clip (example) | Apache-2.0 |
+| [CMU Motion Capture Database](http://mocap.cs.cmu.edu) | Walking motion in the newer clips | See their site |
 | [BiRefNet](https://github.com/ZhengPeng7/BiRefNet) | Removing photo backgrounds | MIT |
 | [DeepFashion2](https://github.com/switchablenorms/DeepFashion2) | Finding garment outlines | Non-commercial research |
 | [three.js](https://threejs.org) | 3D viewer | MIT |
